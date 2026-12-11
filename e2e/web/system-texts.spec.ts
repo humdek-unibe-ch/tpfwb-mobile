@@ -55,11 +55,26 @@ async function adminToken(): Promise<string> {
     return body.data.access_token;
 }
 
+/**
+ * Saves German overrides. Each entry sends back as `seen_hash` the `override_hash` the catalogue lists now (`""` when
+ * there is no override), or the backend answers `400` (missing) or `409 text_changed` (stale).
+ */
 async function saveSystemTexts(token: string, entries: { key: string; content: string | null }[]): Promise<void> {
+    const headers = { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+    const listed = await fetch(api('/admin/texts/system'), { headers });
+    if (!listed.ok) throw new Error(`GET /admin/texts/system answered ${listed.status}: ${await listed.text()}`);
+    const catalogue = (await listed.json()) as IEnvelope<{
+        entries: { key: string; values: { language_id: number; override_hash: string }[] }[];
+    }>;
+    const seenHash = (key: string): string => {
+        const hash = catalogue.data.entries.find((e) => e.key === key)?.values.find((v) => v.language_id === GERMAN)?.override_hash;
+        if (hash === undefined) throw new Error(`the system texts catalogue does not list ${key} in language ${GERMAN}`);
+        return hash;
+    };
     const resp = await fetch(api('/admin/texts/system'), {
         method: 'PUT',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ entries: entries.map((entry) => ({ ...entry, language_id: GERMAN })) }),
+        headers,
+        body: JSON.stringify({ entries: entries.map((entry) => ({ ...entry, language_id: GERMAN, seen_hash: seenHash(entry.key) })) }),
     });
     if (!resp.ok) throw new Error(`PUT /admin/texts/system answered ${resp.status}: ${await resp.text()}`);
 }
