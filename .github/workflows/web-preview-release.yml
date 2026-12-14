@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# Builds + publishes the selfhelp-mobile-preview image (Expo web export served
+# Builds + publishes the tpfwb-mobile-preview image (Expo web export served
 # under /mobile-preview with a narrow same-origin backend proxy) on a version
 # tag, with an SBOM, a Trivy vulnerability scan, and an UNSIGNED unified-registry
 # release descriptor (mobile-preview-release.json) carrying the real image ref +
 # digest, the advertised mobileRendererVersion, and the curated bundledPlugins.
 #
 # The registry maintainer signs that descriptor with the official key
-# (sh2-plugin-registry/scripts/sign-release.mjs) and commits it under
+# (tpfwb-registry/scripts/sign-release.mjs) and commits it under
 # releases/mobile-preview/ — production never trusts an unsigned/dev-signed
 # release. Image signing (cosign) is wired but only runs when COSIGN_PRIVATE_KEY
 # is set. Mirrors frontend-release.yml.
@@ -26,9 +26,9 @@ permissions:
   security-events: write
 
 env:
-  # The unified registry references the image as `selfhelp-mobile-preview` (not
+  # The unified registry references the image as `tpfwb-mobile-preview` (not
   # the repo slug), so publish under that canonical name.
-  IMAGE: ghcr.io/${{ github.repository_owner }}/selfhelp-mobile-preview
+  IMAGE: ghcr.io/${{ github.repository_owner }}/tpfwb-mobile-preview
 
 jobs:
   release:
@@ -140,7 +140,7 @@ jobs:
       # --- Emit the UNSIGNED unified-registry release descriptor ----------
       # Merges the in-repo channel/build template with the canonical
       # compatibility declaration (release-manifest.json), the real version,
-      # image ref + digest, the resolved @selfhelp/shared + expo/react-native
+      # image ref + digest, the resolved @tpfwb/shared + expo/react-native
       # versions, and the advertised mobileRendererVersion + curated
       # bundledPlugins (from web-preview/preview-plugins.json).
       - name: Generate registry release descriptor + version.json
@@ -157,7 +157,7 @@ jobs:
           const version = process.env.VERSION;
           const image = `${process.env.IMAGE}:${version}`;
           const digest = process.env.DIGEST || '';
-          const shared = pkg.dependencies?.['@selfhelp/shared'];
+          const shared = pkg.dependencies?.['@tpfwb/shared'];
           const expoSdk = pkg.dependencies?.expo;
           const reactNative = pkg.dependencies?.['react-native'];
           // Strip a leading range operator (~ ^ >= v) so the descriptor's
@@ -171,8 +171,8 @@ jobs:
             mobilePackageVersion: p.mobilePackageVersion,
           }));
           const out = {
-            kind: 'selfhelp-mobile-preview-release',
-            id: `selfhelp-mobile-preview-${version}`,
+            kind: 'tpfwb-mobile-preview-release',
+            id: `tpfwb-mobile-preview-${version}`,
             version,
             channel: tmpl.channel ?? 'stable',
             image,
@@ -183,7 +183,7 @@ jobs:
               requiredApiVersion: manifest.requiredApiVersion,
             },
             mobileRendererVersion: snapshot.mobileRendererVersion,
-            // Top-level canonical RN/Expo (mirrors @selfhelp/shared
+            // Top-level canonical RN/Expo (mirrors @tpfwb/shared
             // MobilePreviewRelease + the manager schema): the registry assemble
             // step and the manager plugin gate read these directly, so neither
             // the auto NOR the manual publish path depends on the builtFrom bridge.
@@ -231,6 +231,6 @@ jobs:
           curl -sf -X POST \
             -H "Authorization: Bearer $REGISTRY_DISPATCH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository_owner }}/sh2-plugin-registry/dispatches" \
+            "https://api.github.com/repos/${{ github.repository_owner }}/tpfwb-registry/dispatches" \
             -d "$PAYLOAD"
-          echo "::notice::resolve dispatched for mobile-preview $VERSION — review the staged PR in sh2-plugin-registry."
+          echo "::notice::resolve dispatched for mobile-preview $VERSION — review the staged PR in tpfwb-registry."
