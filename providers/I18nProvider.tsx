@@ -96,7 +96,7 @@ export function I18nProvider({ children }: II18nProviderProps): ReactNode {
             const detected = Localization.getLocales()[0]?.languageTag ?? 'en';
             const locale = resolveInitialLocale(previewLocale, stored, detected);
             if (cancelled) return;
-            (globalThis as { __sh_locale?: string }).__sh_locale = locale;
+            (globalThis as { __tpfwb_locale?: string }).__tpfwb_locale = locale;
             await i18n.changeLanguage(locale);
             useLanguageStore.getState().setLocale(locale, null);
         };
@@ -106,7 +106,7 @@ export function I18nProvider({ children }: II18nProviderProps): ReactNode {
         const unsubscribe = useLanguageStore.subscribe((state, prev) => {
             if (state.locale === prev.locale) return;
             if (!state.locale) return;
-            (globalThis as { __sh_locale?: string }).__sh_locale = state.locale;
+            (globalThis as { __tpfwb_locale?: string }).__tpfwb_locale = state.locale;
             void secureStore.set(SECURE_STORE_KEYS.LANGUAGE_LOCALE, state.locale);
             void i18n.changeLanguage(state.locale);
             void queryClient.invalidateQueries();

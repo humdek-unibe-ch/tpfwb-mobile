@@ -8,7 +8,7 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 
 const ONE_MINUTE = 60_000;
 
-export const QUERY_PERSIST_KEY = 'sh.rq';
+export const QUERY_PERSIST_KEY = 'tpfwb.rq';
 export const QUERY_CACHE_BUSTER = '0.2.0-auth-bootstrap';
 
 export const appQueryClient = new QueryClient({

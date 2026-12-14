@@ -87,7 +87,7 @@ export function getApiClient(): AxiosInstance {
             cfg.headers.set('Authorization', `Bearer ${token}`);
         }
 
-        const locale = (globalThis as { __sh_locale?: string }).__sh_locale;
+        const locale = (globalThis as { __tpfwb_locale?: string }).__tpfwb_locale;
         if (locale && cfg.headers) {
             cfg.headers.set('Accept-Language', locale);
         }

@@ -15,13 +15,13 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 /** Key under which the app keeps the chosen backend in `localStorage` on the web (`constants/secureStore.ts`). */
-export const SERVER_URL_STORAGE_KEY = 'sh.server_url';
+export const SERVER_URL_STORAGE_KEY = 'tpfwb.server_url';
 
 /**
  * Key of the dev flags (`stores/devModeStore.ts`). The dev build draws the app inside a phone bezel unless
  * `deviceFrameEnabled` is false; the specs switch it off so the app fills the 375 × 812 window, as on a phone.
  */
-export const DEV_MODE_STORAGE_KEY = 'sh.dev_mode';
+export const DEV_MODE_STORAGE_KEY = 'tpfwb.dev_mode';
 
 /** The origin the mobile web app is served on. */
 export function mobileBaseUrl(): string {
