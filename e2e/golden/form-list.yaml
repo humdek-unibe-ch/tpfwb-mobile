@@ -28,16 +28,16 @@
 # Parameters (pass them with -e). Maestro lets the `env:` block of a flow win
 # over -e, so that block holds constants only and the parameters have no
 # default there:
-#   APP_ID        required  application id (`com.selfhelp.dev`, or `host.exp.exponent` for Expo Go)
+#   APP_ID        required  application id (`com.tpfwb.dev`, or `host.exp.exponent` for Expo Go)
 #   QA_PASSWORD   required  password of the QA persona
-#   QA_EMAIL      default qa.user@selfhelp.test
+#   QA_EMAIL      default qa.user@tpfwb.test
 #   QA_SERVER_URL default http://127.0.0.1:8000 (typed when a clean session has no backend yet)
-#   LINK_BASE     default selfhelp:// (the prefix of deep links)
+#   LINK_BASE     default tpfwb:// (the prefix of deep links)
 #   EXPO_GO_URL   default empty (the Metro URL of the project; set it to run inside Expo Go)
 #
 # Run against a build of the app (a clean session on every run):
 #   maestro --device <id> test e2e/golden/form-list.yaml \
-#     -e APP_ID=com.selfhelp.dev -e QA_PASSWORD=<password> \
+#     -e APP_ID=com.tpfwb.dev -e QA_PASSWORD=<password> \
 #     -e QA_SERVER_URL=http://127.0.0.1:8000
 #
 # Run inside Expo Go (no build of the app needed). Metro of this project must
@@ -65,10 +65,10 @@ tags:
   - release
 ---
 # 0. Parameters that have a default (see the header).
-- evalScript: "${output.linkBase = typeof LINK_BASE === 'undefined' ? 'selfhelp://' : LINK_BASE}"
+- evalScript: "${output.linkBase = typeof LINK_BASE === 'undefined' ? 'tpfwb://' : LINK_BASE}"
 - evalScript: "${output.expoGoUrl = typeof EXPO_GO_URL === 'undefined' ? '' : EXPO_GO_URL}"
 - evalScript: "${output.serverUrl = typeof QA_SERVER_URL === 'undefined' ? 'http://127.0.0.1:8000' : QA_SERVER_URL}"
-- evalScript: "${output.email = typeof QA_EMAIL === 'undefined' ? 'qa.user@selfhelp.test' : QA_EMAIL}"
+- evalScript: "${output.email = typeof QA_EMAIL === 'undefined' ? 'qa.user@tpfwb.test' : QA_EMAIL}"
 
 # 1. Cold start. A build of the app starts from a clean session; Expo Go is
 #    opened on the project link.

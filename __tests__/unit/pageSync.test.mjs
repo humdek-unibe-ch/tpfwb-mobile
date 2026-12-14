@@ -28,7 +28,7 @@ import {
     placeNotices,
 } from '../../components/renderer/vanishedSectionLogic.ts';
 import { rememberRecordVersion, withRecordVersion } from '../../services/formListQueryKeys.ts';
-import { pageFromPayload } from '@selfhelp/shared';
+import { pageFromPayload } from '@tpfwb/shared';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const source = (path) => readFileSync(join(root, path), 'utf8');

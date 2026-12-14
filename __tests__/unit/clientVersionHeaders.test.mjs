@@ -17,7 +17,7 @@ import {
     CLIENT_TYPE_MOBILE,
     HEADER_CLIENT_TYPE,
     HEADER_CLIENT_VERSION,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import {
     APP_RELEASE_VERSION,

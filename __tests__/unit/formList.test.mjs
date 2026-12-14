@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 import {
     buildDeleteRequest,

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { formatRateLimitMessage } from '@selfhelp/shared';
+import { formatRateLimitMessage } from '@tpfwb/shared';
 
 import { authFailure } from '../../services/authFailure.ts';
 

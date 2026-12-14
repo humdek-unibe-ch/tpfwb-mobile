@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import {
     buildEntryTableColumns,
 } from '../../components/styles/forms/entryTableColumns.ts';
-import { parseFieldsMapCatalog } from '@selfhelp/shared';
+import { parseFieldsMapCatalog } from '@tpfwb/shared';
 
 const SAMPLE = { record_id: 7, id_users: 3, _can_delete: true, entry_date: '2026-06-22', name: 'Ann', mood: 'ok' };
 

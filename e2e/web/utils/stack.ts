@@ -6,10 +6,10 @@ SPDX-License-Identifier: MPL-2.0
  * Where the mobile web specs find their app and their backend, and who they sign in as.
  *
  * `npm run test:dev` (`scripts/test-dev.mjs`) reads the state file of the kept-alive QA stack
- * (`npm run e2e:up` in `sh-selfhelp_frontend`), starts the app's web build and hands the values to
+ * (`npm run e2e:up` in `tpfwb-frontend`), starts the app's web build and hands the values to
  * Playwright as environment variables. Nothing here is typed by hand into a spec, and no password is
  * written to a file: the QA persona credentials come from the environment, whose defaults the launcher
- * takes from the frontend harness (`sh-selfhelp_frontend/scripts/e2e-stack-shared.mjs`, `QA_DEFAULTS`).
+ * takes from the frontend harness (`tpfwb-frontend/scripts/e2e-stack-shared.mjs`, `QA_DEFAULTS`).
  *
  * Docs: `docs/developer/web-e2e.md`.
  */
@@ -25,12 +25,12 @@ export const DEV_MODE_STORAGE_KEY = 'sh.dev_mode';
 
 /** The origin the mobile web app is served on. */
 export function mobileBaseUrl(): string {
-    return process.env.SELFHELP_E2E_MOBILE_URL ?? 'http://localhost:8190';
+    return process.env.TPFWB_E2E_MOBILE_URL ?? 'http://localhost:8190';
 }
 
 /** The backend of the QA stack, or `null` when the specs run without `test:dev`. */
 export function backendUrl(): string | null {
-    const value = process.env.SELFHELP_E2E_BACKEND_URL;
+    const value = process.env.TPFWB_E2E_BACKEND_URL;
     return value ? value : null;
 }
 
@@ -71,12 +71,12 @@ export function requireSignInPreconditions(): { backend: string; creds: IQaCreds
     const backend = backendUrl();
     const creds = qaUserCreds();
     const missing: string[] = [];
-    if (!backend) missing.push('SELFHELP_E2E_BACKEND_URL (the QA stack\'s backend)');
+    if (!backend) missing.push('TPFWB_E2E_BACKEND_URL (the QA stack\'s backend)');
     if (!creds) missing.push('QA_USER_EMAIL and QA_USER_PASSWORD (the qa.user persona)');
     if (!backend || !creds) {
         throw new Error(
             `This sign-in journey cannot run: ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not set. `
-                + 'Run it through `npm run test:dev -- <spec>` with the QA stack up (`npm run e2e:up` in sh-selfhelp_frontend), '
+                + 'Run it through `npm run test:dev -- <spec>` with the QA stack up (`npm run e2e:up` in tpfwb-frontend), '
                 + 'which supplies them, or export them yourself.',
         );
     }

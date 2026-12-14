@@ -6,9 +6,9 @@ SPDX-License-Identifier: MPL-2.0
  * Pictures of every state of a screen, and the console-error rule, for the mobile web specs that run
  * against the kept-alive QA stack (`npm run test:dev`, `docs/developer/web-e2e.md`).
  *
- * This is the mobile copy of `sh-selfhelp_frontend/e2e/utils/shots.ts` (Playwright is not a shared-package
+ * This is the mobile copy of `tpfwb-frontend/e2e/utils/shots.ts` (Playwright is not a shared-package
  * dependency, so a small copy across repositories is accepted). It must match it in the API
- * (`pageShots`, `take(checkId, size, state)`), the size table, the file-name rule, `SELFHELP_E2E_SHOTS` and
+ * (`pageShots`, `take(checkId, size, state)`), the size table, the file-name rule, `TPFWB_E2E_SHOTS` and
  * the console-error rule. Two differences: how "the page is settled" is decided (the app reads
  * `/cms-api/v1/...`, so the helper counts those requests from the moment `pageShots` is called), and that the
  * expected console messages are named per test (`allow`) instead of one global list.
@@ -22,8 +22,8 @@ SPDX-License-Identifier: MPL-2.0
  *   });
  *
  * - `take` sets the viewport of `size`, waits until the page is settled and saves
- *   `<SELFHELP_E2E_SHOTS>/<checkId>-<size>-<state>.png` (lower case, no spaces), only when
- *   `SELFHELP_E2E_SHOTS` names a folder (a worker sets it to `concepts/work/<task>/shots/part-<N>/`).
+ *   `<TPFWB_E2E_SHOTS>/<checkId>-<size>-<state>.png` (lower case, no spaces), only when
+ *   `TPFWB_E2E_SHOTS` names a folder (a worker sets it to `concepts/work/<task>/shots/part-<N>/`).
  *   Pictures are never committed. The mobile web specs take them at `phone`.
  * - A console error or an uncaught page error fails the test when it ends, naming the message, unless the
  *   test declared it with `pageShots(page, { allow: ['signed-out-visitor'] })` ({@link CONSOLE_ALLOWANCES}:
@@ -77,7 +77,7 @@ export interface IPageShotsOptions {
     allow?: readonly TConsoleAllowance[];
 }
 export interface IPageShots {
-    /** Take (and, when `SELFHELP_E2E_SHOTS` is set, save) a picture; returns the file or `null` when nothing is saved. */
+    /** Take (and, when `TPFWB_E2E_SHOTS` is set, save) a picture; returns the file or `null` when nothing is saved. */
     take(checkId: string, size: TShotSize, state: string): Promise<string | null>;
     /** The console errors and page errors seen so far that the test did not declare. */
     problems(): string[];
@@ -153,7 +153,7 @@ export function pageShots(page: Page, options: IPageShotsOptions = {}): IPageSho
             const previous = page.viewportSize();
             await page.setViewportSize(SHOT_SIZES[size]);
             await waitUntilQuiet(traffic, page);
-            const folder = process.env.SELFHELP_E2E_SHOTS;
+            const folder = process.env.TPFWB_E2E_SHOTS;
             let file: string | null = null;
             if (folder) {
                 file = path.join(folder, `${shotName(checkId)}-${size}-${shotName(state)}.png`);

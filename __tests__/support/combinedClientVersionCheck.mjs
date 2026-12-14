@@ -8,11 +8,11 @@ SPDX-License-Identifier: MPL-2.0
  */
 import assert from 'node:assert/strict';
 import axios from 'axios';
-import { getClientUpdateRequired, HEADER_CLIENT_TYPE, HEADER_CLIENT_VERSION } from '@selfhelp/shared';
+import { getClientUpdateRequired, HEADER_CLIENT_TYPE, HEADER_CLIENT_VERSION } from '@tpfwb/shared';
 
 import { APP_RELEASE_VERSION, buildMobileClientHeaders } from '../../services/clientHeaders.ts';
 
-const BASE = process.env.SELFHELP_BACKEND_URL ?? 'http://localhost:8000';
+const BASE = process.env.TPFWB_BACKEND_URL ?? 'http://localhost:8000';
 
 async function main() {
     const headers = buildMobileClientHeaders();

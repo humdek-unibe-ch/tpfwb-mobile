@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Three deterministic guards (no Expo native chain, so they run under
  * `node --test`):
- *   1. The host's `@selfhelp/shared/plugin-sdk` exposes the mobile
+ *   1. The host's `@tpfwb/shared/plugin-sdk` exposes the mobile
  *      host-services bridge (set/get singleton) at the renderer contract
  *      `0.4.0` — this is the surface the SurveyJS WebView shell calls
  *      to perform authenticated requests, the optional `navigate()` (0.3.0) a
@@ -17,7 +17,7 @@ SPDX-License-Identifier: MPL-2.0
  *      shared copy would silently break the plugin, so we assert it here.
  *   2. The curated web-preview snapshot bundles SurveyJS at the expected
  *      versions and advertises `mobileRendererVersion: 0.4.0`, so the
- *      `selfhelp-mobile-preview` image renders the survey natively (RN-on-web)
+ *      `tpfwb-mobile-preview` image renders the survey natively (RN-on-web)
  *      instead of falling back to OpenOnWebFallback.
  *   3. The rules behind `upload` and `requestPermission`
  *      (`services/pluginHostBridge.ts`, pure; the device and the network are
@@ -38,7 +38,7 @@ import {
     setMobileHostServices,
     MOBILE_RENDERER_VERSION,
     isMobileRendererCompatible,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import { toFormData } from '../../services/formRequests.ts';
 import {
@@ -124,15 +124,15 @@ test('web-preview snapshot bundles SurveyJS at the WebView renderer contract', (
     assert.equal(snapshot.mobileRendererVersion, '0.5.0');
     assert.ok(Array.isArray(snapshot.plugins));
 
-    const survey = snapshot.plugins.find((p) => p.pluginId === 'sh2-shp-survey-js');
+    const survey = snapshot.plugins.find((p) => p.pluginId === 'tpfwb-pl-survey_js');
     assert.ok(survey, 'preview snapshot must bundle the SurveyJS plugin');
-    assert.equal(survey.mobilePackage, '@selfhelp/sh2-shp-survey-js-mobile');
+    assert.equal(survey.mobilePackage, '@tpfwb/pl-survey_js-mobile');
     assert.equal(survey.version, survey.mobilePackageVersion);
     assert.match(survey.mobilePackageVersion, /^0\.4\./);
 });
 
 test('the generated plugin lock advertises the same renderer contract as the preview snapshot', () => {
-    const lockPath = fileURLToPath(new URL('../../selfhelp.plugins.mobile.lock.json', import.meta.url));
+    const lockPath = fileURLToPath(new URL('../../tpfwb.plugins.mobile.lock.json', import.meta.url));
     const lock = JSON.parse(readFileSync(lockPath, 'utf-8'));
     assert.equal(lock.mobileRendererVersion, MOBILE_RENDERER_VERSION);
 });
@@ -240,7 +240,7 @@ test('a valid upload sends one multipart body with the text fields and the file 
     const { deps, log } = uploadDeps();
     const answer = await performHostUpload(
         {
-            path: '/cms-api/v1/plugins/sh2-shp-survey-js/answer',
+            path: '/cms-api/v1/plugins/tpfwb-pl-survey_js/answer',
             fields: { survey_id: '12', note: 'hello' },
             files: [audioByUri, { field: 'sketch', name: 'sketch.png', type: 'image/png', base64: 'iVBORw0KGgo=' }],
             query: { page_id: 3 },
@@ -256,7 +256,7 @@ test('a valid upload sends one multipart body with the text fields and the file 
     assert.equal(log.sent.length, 1, 'one request');
     const call = log.sent[0];
     assert.equal(call.method, 'POST', 'POST by default');
-    assert.equal(call.path, '/cms-api/v1/plugins/sh2-shp-survey-js/answer');
+    assert.equal(call.path, '/cms-api/v1/plugins/tpfwb-pl-survey_js/answer');
     assert.deepEqual(call.query, { page_id: 3 });
     assert.deepEqual(call.headers, { 'X-Plugin': 'qa' });
     assert.deepEqual(call.parts, [

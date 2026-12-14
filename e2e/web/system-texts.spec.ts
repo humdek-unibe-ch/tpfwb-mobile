@@ -21,7 +21,7 @@ import { expectSignedIn, openSignIn, submitCredentials } from './utils/signIn';
 
 const GERMAN = 1;
 const LOCALE_KEY = 'sh.language_locale';
-const ADMIN = { email: process.env.QA_ADMIN_EMAIL ?? 'qa.admin@selfhelp.test', password: process.env.QA_ADMIN_PASSWORD ?? '' };
+const ADMIN = { email: process.env.QA_ADMIN_EMAIL ?? 'qa.admin@tpfwb.test', password: process.env.QA_ADMIN_PASSWORD ?? '' };
 
 /** German overrides the journeys look for; each is reset after the run. */
 const OVERRIDES: Record<string, string> = {

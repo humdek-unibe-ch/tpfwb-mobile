@@ -129,7 +129,7 @@ test('holder tab press resolves to first visible child route', async () => {
 });
 
 test('drawer active trail auto-expands ancestors of the current page', async () => {
-    const { expandedIdsForActiveTrail } = await import('@selfhelp/shared');
+    const { expandedIdsForActiveTrail } = await import('@tpfwb/shared');
     const drawerItems = navigation.menus.mobile_drawer.items;
     assert.deepEqual([...expandedIdsForActiveTrail(drawerItems, '/people', 'mobile')], [2]);
     assert.deepEqual([...expandedIdsForActiveTrail(drawerItems, '/index', 'mobile')], []);
@@ -162,7 +162,7 @@ test('bottom tabs are sliced to the menu item_limit', async () => {
 });
 
 test('page in both drawer and bottom tabs is on-menu from either surface', async () => {
-    const { isOnAnyMobileMenuFromPayload } = await import('@selfhelp/shared');
+    const { isOnAnyMobileMenuFromPayload } = await import('@tpfwb/shared');
     const dualNavigation = {
         ...navigation,
         menus: {
@@ -185,7 +185,7 @@ test('page in both drawer and bottom tabs is on-menu from either surface', async
 });
 
 test('active ancestor in drawer is detectable for nested people page', async () => {
-    const { findPageRefInNavigationPayload } = await import('@selfhelp/shared');
+    const { findPageRefInNavigationPayload } = await import('@tpfwb/shared');
     const ref = findPageRefInNavigationPayload(navigation, 5);
     assert.equal(ref?.keyword, 'people');
     const teamRef = findPageRefInNavigationPayload(navigation, 4);
@@ -198,7 +198,7 @@ test('off-menu page opens modal while drawer+bottom tabs remain available', () =
 });
 
 test('self segment is prepended when tab page has content and children', async () => {
-    const { resolveMobileSegmentGroup } = await import('@selfhelp/shared');
+    const { resolveMobileSegmentGroup } = await import('@tpfwb/shared');
     const navigation = {
         menus: {
             mobile_drawer: { items: [] },

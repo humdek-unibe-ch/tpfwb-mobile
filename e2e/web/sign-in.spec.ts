@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Example journey of the mobile web build: a visitor opens the sign-in screen, is refused with a wrong
- * password, and `qa.user` signs in and reaches the start page. Pictures at phone size (`SELFHELP_E2E_SHOTS`).
+ * password, and `qa.user` signs in and reaches the start page. Pictures at phone size (`TPFWB_E2E_SHOTS`).
  *
  * Run: `npm run test:dev -- e2e/web/sign-in.spec.ts` with the QA stack up (`docs/developer/web-e2e.md`).
  * Without the backend or the `qa.user` credentials every test fails and says what to supply (it does not skip:

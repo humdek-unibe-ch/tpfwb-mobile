@@ -21,13 +21,13 @@ test.describe('sign-in journeys without credentials', () => {
     test('fail with a clear message instead of skipping', async () => {
         test.setTimeout(120_000);
         const { results, byTitle } = runNested(['e2e/web/sign-in.spec.ts', '--project=chromium', '--workers=1'], {
-            remove: ['QA_USER_EMAIL', 'QA_USER_PASSWORD', 'SELFHELP_E2E_BACKEND_URL'],
+            remove: ['QA_USER_EMAIL', 'QA_USER_PASSWORD', 'TPFWB_E2E_BACKEND_URL'],
         });
         expect(results.map((result) => result.title).sort(), 'every sign-in test ran').toEqual([...SIGN_IN_TESTS].sort());
         for (const title of SIGN_IN_TESTS) {
             const inner = byTitle(title);
             expect(inner.status, `${title}: not skipped, not passed`).toBe('failed');
-            expect(inner.message).toContain('SELFHELP_E2E_BACKEND_URL');
+            expect(inner.message).toContain('TPFWB_E2E_BACKEND_URL');
             expect(inner.message).toContain('QA_USER_EMAIL and QA_USER_PASSWORD');
             expect(inner.message).toContain('npm run test:dev');
         }
@@ -37,11 +37,11 @@ test.describe('sign-in journeys without credentials', () => {
         test.setTimeout(120_000);
         const { byTitle } = runNested(['e2e/web/sign-in.spec.ts', '--project=chromium', '--workers=1', '--grep', 'sees the sign-in form'], {
             remove: ['QA_USER_PASSWORD'],
-            set: { SELFHELP_E2E_BACKEND_URL: 'http://127.0.0.1:9', QA_USER_EMAIL: 'someone@example.test' },
+            set: { TPFWB_E2E_BACKEND_URL: 'http://127.0.0.1:9', QA_USER_EMAIL: 'someone@example.test' },
         });
         const inner = byTitle(SIGN_IN_TESTS[0]);
         expect(inner.status).toBe('failed');
         expect(inner.message).toContain('QA_USER_EMAIL and QA_USER_PASSWORD');
-        expect(inner.message, 'the backend is set, so it is not named').not.toContain('SELFHELP_E2E_BACKEND_URL');
+        expect(inner.message, 'the backend is set, so it is not named').not.toContain('TPFWB_E2E_BACKEND_URL');
     });
 });

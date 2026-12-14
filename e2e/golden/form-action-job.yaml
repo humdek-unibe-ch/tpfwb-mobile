@@ -14,8 +14,8 @@
 #
 # Run:
 #   maestro test e2e/golden/form-action-job.yaml \
-#     -e APP_ID=com.selfhelp.dev \
-#     -e QA_EMAIL=qa.user@qa.selfhelp.test -e QA_PASSWORD=*** \
+#     -e APP_ID=com.tpfwb.dev \
+#     -e QA_EMAIL=qa.user@qa.tpfwb.test -e QA_PASSWORD=*** \
 #     -e QA_FORM_KEYWORD=qa-feedback
 #
 # Every identifier is env-driven (canonical Testing Rule 14: no
@@ -24,9 +24,9 @@
 # tune them against the real build on the runner.
 appId: ${APP_ID}
 env:
-  APP_ID: com.selfhelp.dev
-  APP_SCHEME: selfhelp
-  QA_EMAIL: qa.user@qa.selfhelp.test
+  APP_ID: com.tpfwb.dev
+  APP_SCHEME: tpfwb
+  QA_EMAIL: qa.user@qa.tpfwb.test
   QA_PASSWORD: change-me
   QA_FORM_KEYWORD: qa-feedback
   QA_FORM_FIELD_PLACEHOLDER: "Your message"

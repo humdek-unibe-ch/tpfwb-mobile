@@ -82,7 +82,7 @@ test('decideWebApp: start, reuse, or refuse an unrelated listener with an action
         const stranger = decideWebApp({ answers: true, holder, holderInfo: processInfo(holder), expoCli: FAKE_CLI, port });
         assert.equal(stranger.action, 'refuse');
         assert.match(stranger.message, new RegExp(`Port ${port} is used by process ${holder}`));
-        assert.match(stranger.message, /SELFHELP_E2E_MOBILE_PORT/);
+        assert.match(stranger.message, /TPFWB_E2E_MOBILE_PORT/);
 
         const unidentified = decideWebApp({ answers: true, holder: null, holderInfo: null, expoCli: FAKE_CLI, port });
         assert.equal(unidentified.action, 'refuse');

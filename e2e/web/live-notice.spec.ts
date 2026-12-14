@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * backend publishes arrives as a notice in the page.
  *
  * The change is a record `qa.user` saves into the seeded QA feedback form with a run-unique value (the
- * stack's backend publishes for real, `SELFHELP_E2E_REAL_HUB`). The test declares no allowance for the stream:
+ * stack's backend publishes for real, `TPFWB_E2E_REAL_HUB`). The test declares no allowance for the stream:
  * a console error about it fails the test, which is how a broken hub shows.
  *
  * Run: `npm run test:dev -- e2e/web/live-notice.spec.ts` with the QA stack up (`docs/developer/web-e2e.md`).

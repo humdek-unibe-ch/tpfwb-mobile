@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 import { managedUsersQueryParams } from '../../services/managedUsersQuery.ts';
 import { buildSubmitRequest, buildUpdateRequest } from '../../services/formRequests.ts';

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { resolveOptions } from '@selfhelp/shared';
+import { resolveOptions } from '@tpfwb/shared';
 
 /**
  * The server fills `label` into every item of an option catalogue when it renders a page (the text of the option in
@@ -53,7 +53,7 @@ test('all mobile option renderers draw the catalogue through the shared resolver
             'utf8',
         );
         assert.match(source, /resolveOptions/, `${file} uses the shared resolver`);
-        assert.match(source, /@selfhelp\/shared/, `${file} imports it from @selfhelp/shared`);
+        assert.match(source, /@tpfwb\/shared/, `${file} imports it from @tpfwb/shared`);
         assert.doesNotMatch(source, /function resolveOptions/, `${file} has no local copy`);
         assert.doesNotMatch(source, /option_labels/, `${file} reads no separate label table`);
         for (const field of fields) {

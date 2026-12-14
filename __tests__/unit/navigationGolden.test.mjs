@@ -16,7 +16,7 @@ import {
     isOnAnyMobileMenuFromPayload,
     resolveHolderRedirectPath,
     resolveMobileSegmentGroup,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import {
     getBottomTabMenuItems,

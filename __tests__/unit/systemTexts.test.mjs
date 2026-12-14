@@ -83,7 +83,7 @@ test('the request goes to GET /texts/mobile with language_id; the provider wraps
 });
 
 test('a mobile plugin reads its text by full key through host.text; unknown keys return the key', () => {
-    const key = 'sh2-shp-survey-js.mobile.not_displayed';
+    const key = 'tpfwb-pl-survey_js.mobile.not_displayed';
     setCurrentSystemTexts(null);
     assert.equal(currentSystemText(key), key);
     assert.equal(currentSystemText('mobile.form_list.retry'), 'Try again');

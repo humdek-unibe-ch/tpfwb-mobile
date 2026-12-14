@@ -15,7 +15,7 @@ import {
     API_VERSION_PREFIX,
     buildPagesResolvePath,
     buildPagesResolveUrl,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pageService = readFileSync(

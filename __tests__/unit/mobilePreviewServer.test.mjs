@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Coverage for the `selfhelp-mobile-preview` static + reverse-proxy server.
+ * Coverage for the `tpfwb-mobile-preview` static + reverse-proxy server.
  *
  * The proxy is the ONLY bridge from the public preview to the private backend,
  * so its allowlist is security-critical. We test the pure decision helpers
@@ -164,7 +164,7 @@ test('boot: static, version, health, allowlist proxy, and refusals', async () =>
     const backendUrl = `http://127.0.0.1:${backend.address().port}`;
 
     // --- Dist dir with an index.html + a CI-style version.json. ---
-    const dist = await mkdtemp(join(tmpdir(), 'sh-preview-'));
+    const dist = await mkdtemp(join(tmpdir(), 'tpfwb-preview-'));
     await writeFile(join(dist, 'index.html'), '<!doctype html><title>preview</title>', 'utf-8');
     await writeFile(
         join(dist, 'version.json'),

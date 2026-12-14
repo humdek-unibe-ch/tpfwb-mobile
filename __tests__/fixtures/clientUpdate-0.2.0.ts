@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  * - A reply with `X-Client-Update: available` triggers one `GET /client-version`
  *   per app start for the soft-hint texts (rule 6.3: no polling).
  * - Logout and a server switch clear both states.
- * - Screen labels come from `sh-mobile-config` via the payload `texts`; the
+ * - Screen labels come from `tpfwb-mobile-config` via the payload `texts`; the
  *   English object below is only the per-key fallback.
  */
 
@@ -23,7 +23,7 @@ import {
     getClientUpdateRequired,
     type IClientUpdateTexts,
     type IClientVersionInfo,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { buildMobileClientHeaders } from '@/services/clientHeaders';
 

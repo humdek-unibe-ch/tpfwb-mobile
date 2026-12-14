@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 import {
     currentFileRequest,
@@ -96,5 +96,5 @@ test('messageForFileDownloadFailure shows the system texts FormList history uses
 test('formListFileDownload exports downloadCurrentFile into the shared cache folder', () => {
     const source = readFileSync(join(here, '../../services/formListFileDownload.ts'), 'utf8');
     assert.match(source, /export async function downloadCurrentFile/);
-    assert.match(source, /selfhelp-history-files/);
+    assert.match(source, /tpfwb-history-files/);
 });

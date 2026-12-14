@@ -23,7 +23,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { BASE_STYLE_REGISTRY } from '@selfhelp/shared/registry';
+import { BASE_STYLE_REGISTRY } from '@tpfwb/shared/registry';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const KNOWN_CATEGORIES = ['auth', 'layout', 'typography', 'media', 'interactive', 'forms', 'composite'];

@@ -16,7 +16,7 @@ import {
     CLIENT_UPDATE_REQUIRED_ERROR,
     HEADER_CLIENT_UPDATE,
     SYSTEM_TEXT_DEFAULTS,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import {
     CLIENT_UPDATE_TEXT_SYSTEM_KEYS,

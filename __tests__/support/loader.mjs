@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
  *   2. extensionless relative imports (`./spacing` → `./spacing.ts`), the
  *      bundler-resolution style Metro/Expo uses.
  *
- * Bare specifiers (`react`, `react-dom/server`, `@selfhelp/shared`) fall
+ * Bare specifiers (`react`, `react-dom/server`, `@tpfwb/shared`) fall
  * through to Node's normal node_modules resolution. Type stripping itself
  * is handled by the Node runtime; this hook only maps specifiers to URLs.
  */

@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import {
     flattenFormRecordPrefillValues,
     parseFormRecordPrefill,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const formSource = readFileSync(
@@ -52,9 +52,9 @@ test('shared parseFormRecordPrefill returns the canonical fixture result', () =>
     });
 });
 
-test('FormUserInput imports parseFormRecordPrefill from @selfhelp/shared', () => {
+test('FormUserInput imports parseFormRecordPrefill from @tpfwb/shared', () => {
     assert.match(formSource, /parseFormRecordPrefill/);
-    assert.match(formSource, /@selfhelp\/shared/);
+    assert.match(formSource, /@tpfwb\/shared/);
     assert.doesNotMatch(formSource, /sectionDataArray\s*=\s*style\.section_data/);
 });
 
