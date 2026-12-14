@@ -6,11 +6,11 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers extending the system.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-06-03.
 Source of truth: Runtime code and the established patterns it follows.
 
-The `sh-selfhelp_shared` package is consumed by both the web frontend and the mobile app via `file:` deps. Bumping types means updating both sides in lockstep.
+The `tpfwb-shared` package is consumed by both the web frontend and the mobile app via `file:` deps. Bumping types means updating both sides in lockstep.
 
 ## When to touch shared
 
@@ -22,12 +22,12 @@ The `sh-selfhelp_shared` package is consumed by both the web frontend and the mo
 
 ## Procedure
 
-1. **Edit** the relevant file under `sh-selfhelp_shared/src/`.
+1. **Edit** the relevant file under `tpfwb-shared/src/`.
 2. **Build** the package:
    ```bash
-   cd sh-selfhelp_shared && npm run build
+   cd tpfwb-shared && npm run build
    ```
-3. **Refresh consumers** — in both `sh-selfhelp_frontend` and `sh-selfhelp_mobile`:
+3. **Refresh consumers** — in both `tpfwb-frontend` and `tpfwb-mobile`:
    ```bash
    rm -rf node_modules/.cache  # web only
    npm install --force         # re-link the file:dep
@@ -40,11 +40,11 @@ The `sh-selfhelp_shared` package is consumed by both the web frontend and the mo
 
 Today the file: dep means "whatever's on disk". When you switch to a private npm registry:
 
-1. Bump `version` in `sh-selfhelp_shared/package.json` following semver.
+1. Bump `version` in `tpfwb-shared/package.json` following semver.
 2. Publish (`npm publish --registry ...`).
-3. Update `@selfhelp/shared` in `package.json` of both consumers.
+3. Update `@tpfwb/shared` in `package.json` of both consumers.
 
-Until then, treat HEAD of `sh-selfhelp_shared` as the contract.
+Until then, treat HEAD of `tpfwb-shared` as the contract.
 
 ## Avoiding drift
 

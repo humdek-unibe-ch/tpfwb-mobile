@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-06-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
@@ -79,7 +79,7 @@ Use the helpers in `components/renderer/useField.ts`:
 | Helper | Use |
 | ------ | --- |
 | `readField<T>(section, name)`              | Plain read with optional generic. |
-| `readBooleanField(section, name, default)` | Coerces SelfHelp's loose booleans (`'1'`, `1`, `true`). |
+| `readBooleanField(section, name, default)` | Coerces TPF Workbench's loose booleans (`'1'`, `1`, `true`). |
 | `useInterpolatedField(section, name, vals)`| Reads + runs `{{...}}` interpolation. Use for any displayed text. |
 
 Never read `section.fields[...]` directly — the helpers handle missing fields and translation-default fallbacks.

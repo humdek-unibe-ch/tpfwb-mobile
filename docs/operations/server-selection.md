@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Operators and deployers.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-12-04.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
@@ -126,9 +126,9 @@ Each customer (instance) gets a build profile in `eas.json`, e.g. `production-tp
         "env": {
             "APP_INSTANCE_SLUG": "tpf",
             "APP_BACKEND_URL": "https://api.tpf.example.com",
-            "APP_BUNDLE_ID": "com.selfhelp.tpf",
-            "APP_PACKAGE_NAME": "com.selfhelp.tpf",
-            "APP_SCHEME": "selfhelp-tpf"
+            "APP_BUNDLE_ID": "com.tpfwb.tpf",
+            "APP_PACKAGE_NAME": "com.tpfwb.tpf",
+            "APP_SCHEME": "tpfwb-tpf"
         }
     }
 }
@@ -137,7 +137,7 @@ Each customer (instance) gets a build profile in `eas.json`, e.g. `production-tp
 `app.config.ts` reads these env vars and:
 - bakes the URL into `Constants.expoConfig.extra.bakedBackendUrl`.
 - makes the dev picker route a no-op (it never mounts).
-- gives each instance its own bundle id, package name, and deep-link scheme so a single device can host both `selfhelp-tpf://` and `selfhelp-mp://`.
+- gives each instance its own bundle id, package name, and deep-link scheme so a single device can host both `tpfwb-tpf://` and `tpfwb-mp://`.
 
 ## Expo Web preview hosting
 

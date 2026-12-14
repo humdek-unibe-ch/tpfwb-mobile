@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Operators and deployers.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-06-03.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
@@ -47,7 +47,7 @@ The Symfony backend stores Expo push tokens per device. To send, POST to `https:
 {
     "to": "ExponentPushToken[xxx]",
     "title": "New message",
-    "body": "Open SelfHelp to read it.",
+    "body": "Open TPF Workbench to read it.",
     "data": { "keyword": "messages" }
 }
 ```

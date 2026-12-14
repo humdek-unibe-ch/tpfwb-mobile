@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-12-04.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
@@ -123,7 +123,7 @@ All API requests go through `services/apiClient.ts`:
   Every label on those screens (title, body, checking text, store and
   dismiss / try-again buttons) comes from the nested `texts` object of
   the 426 body or `/client-version` answer. Editors write and translate
-  them on the `sh-mobile-config` ("Mobile app") settings page. The app
+  them on the `tpfwb-mobile-config` ("Mobile app") settings page. The app
   keeps English copies only as a per-key fallback when a text is missing
   or empty.
 - Logout (`authService.logout`) and a server switch (server picker)
@@ -300,7 +300,7 @@ not-yet-allow-listed dev preview).
 | `sh.dev_mode`                    | `expo-secure-store` | `localStorage` |
 | Persisted React Query cache (`sh.rq`) | `@react-native-async-storage/async-storage` (encrypted only on iOS by default) | not persisted (in-memory only) |
 | Downloaded images (`expo-image` cache, restricted assets included) | device disk + memory cache, emptied on logout / server switch / rejected refresh | no image cache of its own |
-| Files of earlier versions of a list entry, and current list-file downloads from `__links` (`selfhelp-history-files` in the app cache, `services/formListFileDownload.ts`) | device cache folder, emptied on logout / server switch / rejected refresh (a private copy must not outlive the session that was allowed to read it) | not downloaded (the share sheet is native only) |
+| Files of earlier versions of a list entry, and current list-file downloads from `__links` (`tpfwb-history-files` in the app cache, `services/formListFileDownload.ts`) | device cache folder, emptied on logout / server switch / rejected refresh (a private copy must not outlive the session that was allowed to read it) | not downloaded (the share sheet is native only) |
 | Access token (in-memory only)    | `useAuthStore` (Zustand)  — never persisted | same |
 | Authenticated user object        | `useAuthStore` (Zustand) + `['user-data', serverUrl]` cache entry | same |
 | Selected server URL (in-memory)  | `useServerStore` (Zustand), backed by `secureStore` for durability | same |
@@ -384,5 +384,5 @@ to inspect the SecureStore artefact.
 - `hooks/useAclEventStream.ts` — Mercure subscription hook.
 - `app/_layout.tsx` — splash gate + `ServerStatusGate`.
 - `docker-compose.mercure.yml` in the backend repo
-  (`sh-selfhelp_backend/docker-compose.mercure.yml`) — Mercure hub
+  (`tpfwb-backend/docker-compose.mercure.yml`) — Mercure hub
   CORS allow-list (Expo Web origin must be listed).

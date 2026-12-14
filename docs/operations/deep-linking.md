@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Operators and deployers.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-11-13.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
@@ -14,9 +14,9 @@ The app handles three classes of link, all routed through `native/deepLinks.ts`:
 
 | Form | Example | Use |
 | ---- | ------- | --- |
-| Custom scheme       | `selfhelp://home`                          | Internal links, push payloads. |
-| Custom scheme + auth | `selfhelp://validate/42/abc...`            | Email validation / password reset deep-link from emails. |
-| Universal / app link | `https://app.selfhelp.com/messages`        | Tappable URLs that open the app if installed, fall back to web otherwise. |
+| Custom scheme       | `tpfwb://home`                          | Internal links, push payloads. |
+| Custom scheme + auth | `tpfwb://validate/42/abc...`            | Email validation / password reset deep-link from emails. |
+| Universal / app link | `https://app.tpfwb.com/messages`        | Tappable URLs that open the app if installed, fall back to web otherwise. |
 
 `deepLinks.ts` classifies each URL with `classifyDeepLink()` and routes through Expo Router. Auth-flow keywords use the live kebab-case CMS keywords (`validate`, `reset-password`). Validate / reset-password links carry the `user_id` and `token` segments through to the corresponding screens as **snake_case** Expo Router params (`user_id`, `token`) — matching the backend `page_routes` parameter names (issue #30). The canonical reset email link is `/reset/{user_id}/{token}`; the `/reset-password/{user_id}/{token}` alias is accepted too.
 
@@ -43,8 +43,8 @@ in that state, cold or warm, whether it is a route screen (the page is on the
 menu) or a sheet over home (it is not):
 
 ```text
-selfhelp://qa-events?events.page=2
-selfhelp://qa-entries?entries.q=invoice&entries.sort=entry_date:desc
+tpfwb://qa-events?events.page=2
+tpfwb://qa-entries?entries.q=invoice&entries.sort=entry_date:desc
 ```
 
 `<key>` is the `list_key` of the list. The parameters are the ones of the web
@@ -58,27 +58,27 @@ While the screen is open, a new link to it replaces the state of the list. Typin
 in the search box or turning a page does not add a navigation entry, so the
 Android Back button leaves the page, not the previous search.
 
-To try a link on an emulator: `adb shell am start -a android.intent.action.VIEW -d "selfhelp://qa-events?events.page=2"`
+To try a link on an emulator: `adb shell am start -a android.intent.action.VIEW -d "tpfwb://qa-events?events.page=2"`
 (in Expo Go the link is `exp://<host>:<port>/--/qa-events?events.page=2`).
 
 ## Configuring the custom scheme
 
-Set `APP_SCHEME` in the build profile env vars. Per-instance schemes (e.g. `selfhelp-tpf`) prevent collisions when multiple SelfHelp tenants are installed on the same device.
+Set `APP_SCHEME` in the build profile env vars. Per-instance schemes (e.g. `tpfwb-tpf`) prevent collisions when multiple TPF Workbench tenants are installed on the same device.
 
 `app.config.ts` writes the scheme to both iOS and Android.
 
 ## iOS — universal links (AASA)
 
-1. Set `APP_UNIVERSAL_LINK_DOMAIN=app.selfhelp.com` in the build profile.
-2. `app.config.ts` adds `applinks:app.selfhelp.com` to the iOS associated domains.
-3. Serve the AASA file at `https://app.selfhelp.com/.well-known/apple-app-site-association` (no extension, JSON content-type, no redirects):
+1. Set `APP_UNIVERSAL_LINK_DOMAIN=app.tpfwb.com` in the build profile.
+2. `app.config.ts` adds `applinks:app.tpfwb.com` to the iOS associated domains.
+3. Serve the AASA file at `https://app.tpfwb.com/.well-known/apple-app-site-association` (no extension, JSON content-type, no redirects):
 
 ```json
 {
     "applinks": {
         "details": [
             {
-                "appIDs": ["TEAMID.com.selfhelp.tpf"],
+                "appIDs": ["TEAMID.com.tpfwb.tpf"],
                 "components": [
                     { "/": "/*" }
                 ]
@@ -88,7 +88,7 @@ Set `APP_SCHEME` in the build profile env vars. Per-instance schemes (e.g. `self
 }
 ```
 
-Test with `xcrun simctl openurl booted https://app.selfhelp.com/messages` after installing a build that includes the matching associated domain.
+Test with `xcrun simctl openurl booted https://app.tpfwb.com/messages` after installing a build that includes the matching associated domain.
 
 ## Android — App Links (Digital Asset Links)
 
@@ -102,7 +102,7 @@ Test with `xcrun simctl openurl booted https://app.selfhelp.com/messages` after 
         "relation": ["delegate_permission/common.handle_all_urls"],
         "target": {
             "namespace": "android_app",
-            "package_name": "com.selfhelp.tpf",
+            "package_name": "com.tpfwb.tpf",
             "sha256_cert_fingerprints": ["AA:BB:CC:..."]
         }
     }
@@ -111,18 +111,18 @@ Test with `xcrun simctl openurl booted https://app.selfhelp.com/messages` after 
 
 Get the SHA-256 from `eas credentials -p android` after the first build.
 
-Verify with `adb shell pm verify-app-links --re-verify com.selfhelp.tpf`.
+Verify with `adb shell pm verify-app-links --re-verify com.tpfwb.tpf`.
 
 ## Testing without a server
 
 ```bash
 # custom scheme
-npx uri-scheme open "selfhelp://validate/42/abc" --android
-npx uri-scheme open "selfhelp://validate/42/abc" --ios
+npx uri-scheme open "tpfwb://validate/42/abc" --android
+npx uri-scheme open "tpfwb://validate/42/abc" --ios
 
 # universal link
-xcrun simctl openurl booted "https://app.selfhelp.com/messages"
-adb shell am start -W -a android.intent.action.VIEW -d "https://app.selfhelp.com/messages"
+xcrun simctl openurl booted "https://app.tpfwb.com/messages"
+adb shell am start -W -a android.intent.action.VIEW -d "https://app.tpfwb.com/messages"
 ```
 
 ## Adding a new auth-style deep link

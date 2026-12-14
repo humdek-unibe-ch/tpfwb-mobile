@@ -6,15 +6,15 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Mobile developers, technical operators, build maintainers.
 Status: active.
-Applies to: SelfHelp2 Expo/React Native mobile app (`sh-selfhelp_mobile`) `>=0.1.20`.
+Applies to: TPF Workbench Expo/React Native mobile app (`tpfwb-mobile`) `>=0.1.20`.
 Last verified: 2026-12-08 (page navigation helpers in `services/`); 2026-12-03 (client version header); 2026-12-01 (off-menu modal decision); the rest 2026-11-11.
 Source of truth: `index.js`, `config/webPreviewBoot.ts`, `config/webPreviewContract.ts`, `config/webPreviewSession.ts`, `config/webPreview.ts`, `app/_layout.tsx`, `providers/I18nProvider.tsx`, `components/shell/LanguageSwitcher.tsx`, `components/shell/PageModalHost.tsx`, `services/pageNavigation.ts`, `components/preview/PreviewSyncBridge.tsx`, `components/preview/PreviewDraftBanner.tsx`, `components/dev/PhoneFrame.tsx`, `services/previewBridgeState.ts`, `services/previewPreferenceSync.ts`, `stores/pageModalStore.ts`, `services/navigationUtils.ts`, `web-preview/server.mjs`, `web-preview/preview-plugins.json`, `web-preview/Dockerfile`, `scripts/plugins-sync.mjs`, `components/renderer/OpenOnWebFallback.tsx`, `.github/workflows/web-preview-release.yml`.
 
 The **mobile preview** is the Expo app built as a **web export** and served as a
-standalone, manager-distributed Docker image (`selfhelp-mobile-preview`). A CMS
+standalone, manager-distributed Docker image (`tpfwb-mobile-preview`). A CMS
 admin embeds it in an iframe inside the page editor to see a page rendered with
 the real mobile renderer. It is the mobile half of the cross-repo **Mobile
-Preview Service** (core `>=0.1.19`, `@selfhelp/shared >=1.14.25`, manager
+Preview Service** (core `>=0.1.19`, `@tpfwb/shared >=1.14.25`, manager
 `>=1.6.5`, frontend `>=0.1.31`).
 
 The initial validated embed query is retained in versioned `sessionStorage`.
@@ -25,10 +25,10 @@ document reload or Fast Refresh module reset recover the preview session, backen
 override, language/draft flags, and bridge origin. It is restored only inside an
 iframe and is cleared automatically with the browser tab.
 
-> Operator/route view: [`sh-manager` → operator/update.md](../../../sh-manager/docs/operator/update.md)
+> Operator/route view: [`tpfwb-manager` → operator/update.md](../../../tpfwb-manager/docs/operator/update.md)
 > ("Mobile-preview updates") and operator/domains-and-ports.md ("How the address
 > is wired"). Cross-repo version contract:
-> [`sh-selfhelp_backend` → developer/cross-repo-compatibility-matrix.md](../../../sh-selfhelp_backend/docs/developer/cross-repo-compatibility-matrix.md).
+> [`tpfwb-backend` → developer/cross-repo-compatibility-matrix.md](../../../tpfwb-backend/docs/developer/cross-repo-compatibility-matrix.md).
 
 The preview image is built from the same release as the native app, so it
 sends `X-Client-Version` with every backend call and needs no exemption from
@@ -83,7 +83,7 @@ Booleans accept `1/true/yes/on` and `0/false/no/off` (case-insensitive); anythin
 else falls back to the default. Empty strings normalize to `null`. `modal` also
 accepts the literal `auto`; unknown/blank values fall back to `auto`. The
 `previewShell` / `parentOrigin` param **names** come from the shared bridge
-contract (`@selfhelp/shared`), the single source of truth shared with the web
+contract (`@tpfwb/shared`), the single source of truth shared with the web
 frame and the Live Preview shell.
 
 ### 2a. Device frame and viewport binding (`components/dev/PhoneFrame.tsx`)
@@ -189,13 +189,13 @@ shell embeds the frame with `previewShell=1` (the activation is read from the
 cached web-preview runtime, so it survives the in-app navigations that drop the
 query string).
 
-When active it implements the shared bridge contract (`@selfhelp/shared`):
+When active it implements the shared bridge contract (`@tpfwb/shared`):
 
 - **Reports navigations up.** On every Expo Router path change (and when the boot
-  modal opens an off-menu page) it `postMessage`s `selfhelp-preview:navigated` to
+  modal opens an off-menu page) it `postMessage`s `tpfwb-preview:navigated` to
   the shell with the current page **keyword** (and the preview locale), so the
   shell can drive the **web** frame to the same page.
-- **Accepts navigate commands down.** On `selfhelp-preview:navigate` from the
+- **Accepts navigate commands down.** On `tpfwb-preview:navigate` from the
   shell it follows with **no reload** (the scoped preview session and app state are
   preserved), applying the **same off-menu rule as in-app navigation** (§3a /
   `usePageNavigation`): an **on-menu** keyword routes full-screen (soft
@@ -208,7 +208,7 @@ When active it implements the shared bridge contract (`@selfhelp/shared`):
   command it just sent (its per-frame "expected keyword" guard); this bridge also
   skips a command for the page it is already on. So web↔mobile never ping-pong.
 - **READY waits for the initial route.** The listener is installed during
-  bootstrap, but `selfhelp-preview:ready` is emitted only after server/auth
+  bootstrap, but `tpfwb-preview:ready` is emitted only after server/auth
   bootstrap and after the requested initial page or modal is visible. This keeps
   the shell's immediate `NAVIGATE` reply from racing `GateController`'s initial
   `router.replace()`.
@@ -251,11 +251,11 @@ is in. Hidden for published previews and the normal app.
 
 A dependency-free Node server (built-ins only, so the image stays slim). It:
 
-- **Serves** the Expo web export under `SELFHELP_PREVIEW_BASE_URL` (default
+- **Serves** the Expo web export under `TPFWB_PREVIEW_BASE_URL` (default
   `/mobile-preview`) with an SPA fallback to `index.html` and path-traversal
   protection.
 - **Reverse-proxies** a NARROW allowlist of `<base>/api/*` requests to the
-  private backend (`SELFHELP_BACKEND_INTERNAL_URL`), stripping the `<base>/api`
+  private backend (`TPFWB_BACKEND_INTERNAL_URL`), stripping the `<base>/api`
   prefix so the backend sees a normal `/cms-api/...` path. This mirrors the
   backend `MobilePreviewAccessGuard` (defense in depth):
   - **GET** allowlist: `/cms-api/v1/pages`, `/cms-api/v1/languages`,
@@ -277,9 +277,9 @@ A dependency-free Node server (built-ins only, so the image stays slim). It:
   `bundledPlugins`) and `/healthz` (+ `<base>/healthz`) for the manager's health
   probe.
 
-Env: `PORT` (default `8080`), `SELFHELP_BACKEND_INTERNAL_URL` (required to
-proxy), `SELFHELP_PREVIEW_BASE_URL` (default `/mobile-preview`),
-`SELFHELP_PREVIEW_DIST_DIR` (default `./dist`). The allowlist helpers
+Env: `PORT` (default `8080`), `TPFWB_BACKEND_INTERNAL_URL` (required to
+proxy), `TPFWB_PREVIEW_BASE_URL` (default `/mobile-preview`),
+`TPFWB_PREVIEW_DIST_DIR` (default `./dist`). The allowlist helpers
 (`isProxyAllowed`, `resolveBackendPath`, `ALLOWED_GET_PREFIXES`,
 `ALLOWED_GET_EXACT`, `isAssetRoute`, `ALLOWED_POST_EXACT`) are exported for
 `node --test`.
@@ -291,7 +291,7 @@ so a page that uses, e.g., SurveyJS looks right in the preview.
 
 - `web-preview/preview-plugins.json` is the **snapshot** baked into the image:
   `mobileRendererVersion` (the renderer contract the image is built against,
-  mirroring `@selfhelp/shared` `MOBILE_RENDERER_VERSION`) plus a `plugins[]` list
+  mirroring `@tpfwb/shared` `MOBILE_RENDERER_VERSION`) plus a `plugins[]` list
   (`pluginId`, `version`, `mobilePackage`, `mobilePackageVersion`).
 - The build runs `scripts/plugins-sync.mjs --snapshot <file>` against that JSON
   (NOT a live instance): it adds each plugin's mobile package to `package.json`
@@ -308,7 +308,7 @@ declares `compatibility.mobile` (renderer contract) plus `reactNative`/`expoSdk`
 excludes the image's `mobileRendererVersion`, warns when a compatible plugin is
 not in the bundled set (it then uses the web fallback), and informs for web-only
 plugins. See the backend
-[`versioning-and-compatibility.md`](../../../sh-selfhelp_backend/docs/plugins/versioning-and-compatibility.md).
+[`versioning-and-compatibility.md`](../../../tpfwb-backend/docs/plugins/versioning-and-compatibility.md).
 
 ## 6. Local development & live-reload
 
@@ -333,7 +333,7 @@ Two ways to develop the preview UI:
   APP_WEB_PREVIEW=1 npx expo export --platform web   # -> dist/
   node web-preview/server.mjs                         # serves dist/ + proxy
   # or build the image:
-  docker build -f web-preview/Dockerfile -t selfhelp-mobile-preview .
+  docker build -f web-preview/Dockerfile -t tpfwb-mobile-preview .
   ```
 
 Run the pure contract/server tests with `node --test` (parser +
@@ -345,6 +345,6 @@ allowlist/path helpers).
 the image, attaches SBOM / Trivy / cosign, emits the signed
 `mobile-preview-release.json` (incl. `bundledPlugins` + `mobileRendererVersion`)
 and a `release-manifest.json` (with `supports.core`), writes `dist/version.json`,
-and `repository_dispatch`es the registry (`sh2-plugin-registry`) to auto-stage
+and `repository_dispatch`es the registry (`tpfwb-registry`) to auto-stage
 the release under `registry.json#mobilePreview[]`. See the registry's
 `mobile-preview-release.schema.json`.

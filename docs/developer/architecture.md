@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-12-08 (architecture cleanup part 3: F576 exception list empty).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
@@ -30,7 +30,7 @@ flowchart LR
         pages --- db
     end
 
-    subgraph shared [sh-selfhelp_shared]
+    subgraph shared [tpfwb-shared]
         sharedRegistry[Typed style registry]
         sharedTypes[Per-style + page + auth types]
         sharedApi[Endpoint catalog]
@@ -40,7 +40,7 @@ flowchart LR
         sharedAssets[resolveAssetUrl]
     end
 
-    subgraph mobile [sh-selfhelp_mobile]
+    subgraph mobile [tpfwb-mobile]
         api_client[axios + JWT + X-Client-Type/Version]
         secure[expo-secure-store refresh]
         picker[Dev server picker]
@@ -100,7 +100,7 @@ sequenceDiagram
 
 ### Layer rules (ESLint)
 
-`eslint.config.js` blocks `selfhelp/layers/*` enforce rule 1.4c at severity `error` (part of `npm run lint -- --max-warnings=0`):
+`eslint.config.js` blocks `tpfwb/layers/*` enforce rule 1.4c at severity `error` (part of `npm run lint -- --max-warnings=0`):
 
 | Rule | Applies to | Forbids |
 | --- | --- | --- |
