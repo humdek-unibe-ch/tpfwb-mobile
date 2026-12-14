@@ -28,7 +28,7 @@
             "@config/*": ["./config/*"],
             "@constants/*": ["./constants/*"]
         },
-        "types": ["expo", "react-native", "node"]
+        "types": ["expo", "expo/types", "react-native", "node"]
     },
     "include": [
         "**/*.ts",
