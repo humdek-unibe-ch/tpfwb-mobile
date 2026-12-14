@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Mobile developers and testers.
 Status: active.
 Applies to: TPF Workbench mobile app (`tpfwb-mobile`), the web build only.
-Last verified: 2026-12-07.
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-12-07.
 Source of truth: `scripts/test-dev.mjs`, `scripts/web-app-process.mjs`, `playwright.config.ts`, `e2e/web/`, `e2e/web/utils/shots.ts`, `e2e/web/utils/stack.ts`, `e2e/web/utils/signIn.ts`, `e2e/web/utils/nested.ts`, `package.json`, `tpfwb-backend/docker-compose.test.yml`.
 
 A quick proof of a screen you changed: Playwright drives the app's **web build** (React Native Web, in Chromium at phone size) against the **kept-alive QA stack** of the web frontend, and can save a picture of every state. Running one spec takes well under a minute, against minutes for the native Maestro flows. The native flows in `e2e/golden/*.yaml` (see [development.md](development.md)) are unchanged; this is a second, faster layer, not a replacement.
@@ -28,7 +28,7 @@ A quick proof of a screen you changed: Playwright drives the app's **web build**
 
 ## How the app finds the QA backend
 
-A dev build of the app asks for a backend in the server picker and keeps the choice in `localStorage` under `sh.server_url` on the web (`providers/ServerProvider.tsx`, `services/secureStore.ts`). `playwright.config.ts` gives every browser context that storage (`serverStorageState()` in `e2e/web/utils/stack.ts`) with the stack's `backendUrl`, so the picker never shows and no manual step is needed. It also sets `sh.dev_mode` to `{"deviceFrameEnabled":false}`: the dev build otherwise draws the app inside a phone bezel, which takes room from the 375 × 812 window. A context you open yourself with `browser.newContext()` has to pass `storageState: serverStorageState()`.
+A dev build of the app asks for a backend in the server picker and keeps the choice in `localStorage` under `tpfwb.server_url` on the web (`providers/ServerProvider.tsx`, `services/secureStore.ts`). `playwright.config.ts` gives every browser context that storage (`serverStorageState()` in `e2e/web/utils/stack.ts`) with the stack's `backendUrl`, so the picker never shows and no manual step is needed. It also sets `tpfwb.dev_mode` to `{"deviceFrameEnabled":false}`: the dev build otherwise draws the app inside a phone bezel, which takes room from the 375 × 812 window. A context you open yourself with `browser.newContext()` has to pass `storageState: serverStorageState()`.
 
 The QA persona `qa.user` signs in with `QA_USER_EMAIL` and `QA_USER_PASSWORD` from the environment. When they are not set, `test:dev` takes the defaults from the frontend harness (`QA_DEFAULTS` in `tpfwb-frontend/scripts/e2e-stack-shared.mjs`), so no password is written into this repository. A sign-in journey run without the backend or the credentials (for example `npx playwright test` without `test:dev`) **fails** and names what is missing and how to supply it (`requireSignInPreconditions()` in `e2e/web/utils/stack.ts`); it does not skip, because a skipped journey looks like a pass. `e2e/web/credentials-required.spec.ts` runs `sign-in.spec.ts` with those variables removed and checks the failure and its message.
 

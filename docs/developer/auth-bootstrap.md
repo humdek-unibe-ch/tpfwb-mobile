@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-04.
+Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-12-04.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Boot Order
@@ -293,12 +293,12 @@ not-yet-allow-listed dev preview).
 
 | Key                              | Native (iOS/Android) | Expo Web preview |
 |----------------------------------|----------------------|------------------|
-| `sh.refresh_token`               | `expo-secure-store` (Keychain on iOS, EncryptedSharedPreferences on Android) | `localStorage` |
-| `sh.server_url` (dev picker)     | `expo-secure-store` | `localStorage` |
-| `sh.language_locale`             | `expo-secure-store` | `localStorage` |
-| `sh.device_token` (push)         | `expo-secure-store` | `localStorage` (unused on web) |
-| `sh.dev_mode`                    | `expo-secure-store` | `localStorage` |
-| Persisted React Query cache (`sh.rq`) | `@react-native-async-storage/async-storage` (encrypted only on iOS by default) | not persisted (in-memory only) |
+| `tpfwb.refresh_token`               | `expo-secure-store` (Keychain on iOS, EncryptedSharedPreferences on Android) | `localStorage` |
+| `tpfwb.server_url` (dev picker)     | `expo-secure-store` | `localStorage` |
+| `tpfwb.language_locale`             | `expo-secure-store` | `localStorage` |
+| `tpfwb.device_token` (push)         | `expo-secure-store` | `localStorage` (unused on web) |
+| `tpfwb.dev_mode`                    | `expo-secure-store` | `localStorage` |
+| Persisted React Query cache (`tpfwb.rq`) | `@react-native-async-storage/async-storage` (encrypted only on iOS by default) | not persisted (in-memory only) |
 | Downloaded images (`expo-image` cache, restricted assets included) | device disk + memory cache, emptied on logout / server switch / rejected refresh | no image cache of its own |
 | Files of earlier versions of a list entry, and current list-file downloads from `__links` (`tpfwb-history-files` in the app cache, `services/formListFileDownload.ts`) | device cache folder, emptied on logout / server switch / rejected refresh (a private copy must not outlive the session that was allowed to read it) | not downloaded (the share sheet is native only) |
 | Access token (in-memory only)    | `useAuthStore` (Zustand)  — never persisted | same |
@@ -315,7 +315,7 @@ Implementation details:
   `@tanstack/query-async-storage-persister` with
   `@react-native-async-storage/async-storage` so cached page content
   survives a cold launch even before the network comes back. The
-  persister is keyed by `QUERY_PERSIST_KEY = 'sh.rq'` and busted by
+  persister is keyed by `QUERY_PERSIST_KEY = 'tpfwb.rq'` and busted by
   `QUERY_CACHE_BUSTER` whenever the schema changes.
 - Expo Web preview intentionally skips persisted query-cache restore and
   keeps the cache in-memory only. Auth/session still persist through
@@ -348,8 +348,8 @@ In dev/preview, the Floating Debug Panel exposes:
   `[sh:session]`, `[sh:ServerProvider]`, and `[sh:AuthProvider]`.
 
 On Expo Web you can open the browser DevTools Storage tab and look at
-`localStorage` directly to confirm `sh.refresh_token` and
-`sh.server_url` are present. On native, use the Expo dev menu's
+`localStorage` directly to confirm `tpfwb.refresh_token` and
+`tpfwb.server_url` are present. On native, use the Expo dev menu's
 "Inspect storage" or run `adb shell run-as <package> ls files/` (Android)
 to inspect the SecureStore artefact.
 

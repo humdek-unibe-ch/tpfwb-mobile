@@ -8,13 +8,13 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 export const SECURE_STORE_KEYS = {
-    AUTH_SESSION: 'sh.auth_session',
-    REFRESH_TOKEN: 'sh.refresh_token',
-    SERVER_URL: 'sh.server_url',
-    LANGUAGE_LOCALE: 'sh.language_locale',
-    DEVICE_TOKEN: 'sh.device_token',
-    DEV_MODE: 'sh.dev_mode',
-    THEME_MODE: 'sh.theme_mode',
+    AUTH_SESSION: 'tpfwb.auth_session',
+    REFRESH_TOKEN: 'tpfwb.refresh_token',
+    SERVER_URL: 'tpfwb.server_url',
+    LANGUAGE_LOCALE: 'tpfwb.language_locale',
+    DEVICE_TOKEN: 'tpfwb.device_token',
+    DEV_MODE: 'tpfwb.dev_mode',
+    THEME_MODE: 'tpfwb.theme_mode',
 } as const;
 
 export type TSecureStoreKey = (typeof SECURE_STORE_KEYS)[keyof typeof SECURE_STORE_KEYS];
