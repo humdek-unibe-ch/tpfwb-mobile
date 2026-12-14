@@ -43,7 +43,7 @@ import { withVisitorLanguage } from '@/services/visitorLanguage';
 interface IRetriableConfig extends InternalAxiosRequestConfig {
     _retry?: boolean;
     _skipAuthRefresh?: boolean;
-    _shStartedAt?: number;
+    _tpfwbStartedAt?: number;
 }
 
 let client: AxiosInstance | null = null;
@@ -93,7 +93,7 @@ export function getApiClient(): AxiosInstance {
         }
         cfg.params = withVisitorLanguage(cfg.url, cfg.params as object | undefined);
 
-        (cfg as IRetriableConfig)._shStartedAt = Date.now();
+        (cfg as IRetriableConfig)._tpfwbStartedAt = Date.now();
         debugLogger.info(
             `→ ${cfg.method?.toUpperCase() ?? 'GET'} ${logFullUrl(cfg)}`,
             'api',
@@ -111,7 +111,7 @@ export function getApiClient(): AxiosInstance {
                 resp.config?.baseURL ?? useServerStore.getState().serverUrl
             );
             const cfg = resp.config as IRetriableConfig;
-            const ms = cfg._shStartedAt ? Date.now() - cfg._shStartedAt : null;
+            const ms = cfg._tpfwbStartedAt ? Date.now() - cfg._tpfwbStartedAt : null;
             debugLogger.info(
                 `← ${resp.status} ${cfg.method?.toUpperCase() ?? 'GET'} ${logFullUrl(cfg)}${
                     ms !== null ? ` (${ms}ms)` : ''
@@ -132,7 +132,7 @@ export function getApiClient(): AxiosInstance {
             }
             const cfg = error.config as IRetriableConfig | undefined;
             const status = error.response?.status;
-            const ms = cfg?._shStartedAt ? Date.now() - cfg._shStartedAt : null;
+            const ms = cfg?._tpfwbStartedAt ? Date.now() - cfg._tpfwbStartedAt : null;
             debugLogger.warn(
                 `× ${status ?? 'ERR'} ${cfg?.method?.toUpperCase() ?? '?'} ${
                     cfg ? logFullUrl(cfg) : '?'
