@@ -8,10 +8,10 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Reads the live plugin manifest from `/cms-api/v1/plugins/manifest`
  * (`--backend`) OR a committed curated snapshot file (`--snapshot`, used by the
- * `selfhelp-mobile-preview` image build so the bundled set is deterministic and
+ * `tpfwb-mobile-preview` image build so the bundled set is deterministic and
  * does not depend on a live instance) and writes:
  *
- *   1. `selfhelp.plugins.mobile.lock.json` — pinned mobile plugin
+ *   1. `tpfwb.plugins.mobile.lock.json` — pinned mobile plugin
  *      entries (deterministic CI input). Also carries `bundledPlugins[]` (the
  *      descriptor-facing coverage view) and, when the source declares it,
  *      `mobileRendererVersion` (the mobile renderer contract the image targets).
@@ -45,7 +45,7 @@ SPDX-License-Identifier: MPL-2.0
  *     --snapshot web-preview/preview-plugins.json
  *
  * Environment:
- *   SELFHELP_API_TOKEN — optional bearer token for the manifest endpoint
+ *   TPFWB_API_TOKEN — optional bearer token for the manifest endpoint
  *                        (required when the backend requires auth).
  *
  * Exit code:
@@ -66,7 +66,7 @@ if (!profile) {
 
 let backendUrl = '';
 let dryRun = false;
-let lockPath = 'selfhelp.plugins.mobile.lock.json';
+let lockPath = 'tpfwb.plugins.mobile.lock.json';
 let registeredPath = 'components/styles/registered.ts';
 let packagePath = 'package.json';
 // Curated snapshot mode (web-preview image build): read a committed
@@ -100,7 +100,7 @@ if (!backendUrl && !snapshotPath) {
     process.exit(1);
 }
 
-const token = process.env.SELFHELP_API_TOKEN;
+const token = process.env.TPFWB_API_TOKEN;
 
 async function fetchManifest(url) {
     const endpoint = `${url.replace(/\/+$/, '')}/cms-api/v1/plugins/manifest`;
@@ -208,7 +208,7 @@ function buildRegisteredFile(lock) {
         ' */',
         '',
         "import type { TPluginStyleImplMap } from '@/components/renderer/types';",
-        "import type { IPluginSyncEntry } from '@selfhelp/shared/plugin-sdk';",
+        "import type { IPluginSyncEntry } from '@tpfwb/shared/plugin-sdk';",
         "import { registerPluginSyncEntries } from '@/services/syncApply';",
         '',
     ];

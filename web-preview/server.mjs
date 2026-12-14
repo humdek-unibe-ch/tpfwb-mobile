@@ -3,13 +3,13 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Static + reverse-proxy server for the `selfhelp-mobile-preview` image.
+ * Static + reverse-proxy server for the `tpfwb-mobile-preview` image.
  *
  * Responsibilities:
  *   1. Serve the Expo web export under `BASE_URL` (default `/mobile-preview`)
  *      with an SPA fallback to `index.html`.
  *   2. Reverse-proxy a NARROW allowlist of `BASE_URL/api/*` requests to the
- *      private backend (`SELFHELP_BACKEND_INTERNAL_URL`), stripping the
+ *      private backend (`TPFWB_BACKEND_INTERNAL_URL`), stripping the
  *      `BASE_URL/api` prefix so the backend sees a normal `/cms-api/...` path.
  *      This is the only path from the public preview to the private backend.
  *      Core routes are GET-only (plus the one-time-code exchange POST and the
@@ -30,9 +30,9 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Env:
  *   - PORT (default 8080)
- *   - SELFHELP_BACKEND_INTERNAL_URL (e.g. http://backend:8080) — required to proxy
- *   - SELFHELP_PREVIEW_BASE_URL (default /mobile-preview)
- *   - SELFHELP_PREVIEW_DIST_DIR (default ./dist)
+ *   - TPFWB_BACKEND_INTERNAL_URL (e.g. http://backend:8080) — required to proxy
+ *   - TPFWB_PREVIEW_BASE_URL (default /mobile-preview)
+ *   - TPFWB_PREVIEW_DIST_DIR (default ./dist)
  */
 
 import { createServer as createHttpServer, request as httpRequest } from 'node:http';
@@ -373,14 +373,14 @@ export function createPreviewServer(options = {}) {
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
     const port = Number(process.env.PORT ?? 8080);
     const server = createPreviewServer({
-        distDir: process.env.SELFHELP_PREVIEW_DIST_DIR
-            ? resolve(process.env.SELFHELP_PREVIEW_DIST_DIR)
+        distDir: process.env.TPFWB_PREVIEW_DIST_DIR
+            ? resolve(process.env.TPFWB_PREVIEW_DIST_DIR)
             : resolve(process.cwd(), 'dist'),
-        backendUrl: process.env.SELFHELP_BACKEND_INTERNAL_URL ?? null,
-        baseUrl: process.env.SELFHELP_PREVIEW_BASE_URL ?? DEFAULT_BASE_URL,
+        backendUrl: process.env.TPFWB_BACKEND_INTERNAL_URL ?? null,
+        baseUrl: process.env.TPFWB_PREVIEW_BASE_URL ?? DEFAULT_BASE_URL,
     });
     server.listen(port, () => {
         // eslint-disable-next-line no-console
-        console.log(`[mobile-preview] serving on :${port} (base ${process.env.SELFHELP_PREVIEW_BASE_URL ?? DEFAULT_BASE_URL})`);
+        console.log(`[mobile-preview] serving on :${port} (base ${process.env.TPFWB_PREVIEW_BASE_URL ?? DEFAULT_BASE_URL})`);
     });
 }

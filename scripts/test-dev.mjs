@@ -5,17 +5,17 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * `npm run test:dev -- <spec files or --grep ...>`: run Playwright specs of `e2e/web/` against the mobile
- * app's web build, which talks to the kept-alive QA stack of `sh-selfhelp_frontend` (`npm run e2e:up`).
+ * app's web build, which talks to the kept-alive QA stack of `tpfwb-frontend` (`npm run e2e:up`).
  *
  *   npm run test:dev -- e2e/web/sign-in.spec.ts
- *   SELFHELP_E2E_SHOTS=<folder> npm run test:dev -- e2e/web/sign-in.spec.ts
+ *   TPFWB_E2E_SHOTS=<folder> npm run test:dev -- e2e/web/sign-in.spec.ts
  *   npm run test:dev:stop                      stop the web app this script started
  *
  * What it does, in order:
- *   1. reads the state file of the QA stack (`SELFHELP_E2E_STATE_FILE`, default
- *      `<frontend>/.e2e-stack/state.json`; the frontend is `SELFHELP_FRONTEND_DIR`, else the sibling
+ *   1. reads the state file of the QA stack (`TPFWB_E2E_STATE_FILE`, default
+ *      `<frontend>/.e2e-stack/state.json`; the frontend is `TPFWB_FRONTEND_DIR`, else the sibling
  *      checkout) and refuses to run without it;
- *   2. uses the web app when THIS checkout's own already runs on `SELFHELP_E2E_MOBILE_PORT` (default 8190:
+ *   2. uses the web app when THIS checkout's own already runs on `TPFWB_E2E_MOBILE_PORT` (default 8190:
  *      a node process running its Expo CLI), else starts `expo start` (Metro, so an edit of a component
  *      shows in the next run without a rebuild) detached and waits until its web bundle is built (the first
  *      start takes minutes, later ones seconds). Any other program on the port is an error that names it,
@@ -42,15 +42,15 @@ const IS_WIN = process.platform === 'win32';
 const requireFromHere = createRequire(import.meta.url);
 
 // Pid file and log live in the package cache: git and the header check ignore it.
-const WORK_DIR = path.join(MOBILE_ROOT, 'node_modules', '.cache', 'selfhelp-e2e-web');
+const WORK_DIR = path.join(MOBILE_ROOT, 'node_modules', '.cache', 'tpfwb-e2e-web');
 const WEB_FILE = path.join(WORK_DIR, 'web.json');
 const WEB_LOG = path.join(WORK_DIR, 'web.log');
 
-const FRONTEND_DIR = path.resolve(process.env.SELFHELP_FRONTEND_DIR || path.join(MOBILE_ROOT, '..', 'sh-selfhelp_frontend'));
+const FRONTEND_DIR = path.resolve(process.env.TPFWB_FRONTEND_DIR || path.join(MOBILE_ROOT, '..', 'tpfwb-frontend'));
 const STATE_FILE = path.resolve(
-    process.env.SELFHELP_E2E_STATE_FILE || path.join(FRONTEND_DIR, '.e2e-stack', 'state.json'),
+    process.env.TPFWB_E2E_STATE_FILE || path.join(FRONTEND_DIR, '.e2e-stack', 'state.json'),
 );
-const WEB_PORT = Number(process.env.SELFHELP_E2E_MOBILE_PORT || 8190);
+const WEB_PORT = Number(process.env.TPFWB_E2E_MOBILE_PORT || 8190);
 const WEB_URL = `http://localhost:${WEB_PORT}`;
 const START_TIMEOUT_MS = 15 * 60 * 1000;
 const EXPO_CLI = requireFromHere.resolve('expo/bin/cli');
@@ -159,14 +159,14 @@ if (args.includes('--stop')) {
 const state = readJson(STATE_FILE);
 if (!state?.backendUrl || !state?.frontendUrl) {
     fail(
-        'test:dev needs the kept-alive QA stack: start the QA stack: `npm run e2e:up` in sh-selfhelp_frontend '
-            + `(state file looked for: ${STATE_FILE}; SELFHELP_E2E_STATE_FILE moves it).`,
+        'test:dev needs the kept-alive QA stack: start the QA stack: `npm run e2e:up` in tpfwb-frontend '
+            + `(state file looked for: ${STATE_FILE}; TPFWB_E2E_STATE_FILE moves it).`,
     );
 }
 if (!(await answers(state.backendUrl))) {
     fail(
         `The QA stack's backend ${state.backendUrl} does not answer (a stale state file?): run \`npm run e2e:down\` and `
-            + 'start the QA stack again: `npm run e2e:up` in sh-selfhelp_frontend.',
+            + 'start the QA stack again: `npm run e2e:up` in tpfwb-frontend.',
     );
 }
 if (args.length === 0) {
@@ -291,8 +291,8 @@ const child = spawn(process.execPath, [cli, 'test', '--project=chromium', ...wor
     env: {
         ...process.env,
         ...qaEnv,
-        SELFHELP_E2E_MOBILE_URL: WEB_URL,
-        SELFHELP_E2E_BACKEND_URL: state.backendUrl,
+        TPFWB_E2E_MOBILE_URL: WEB_URL,
+        TPFWB_E2E_BACKEND_URL: state.backendUrl,
     },
     stdio: 'inherit',
     shell: false,

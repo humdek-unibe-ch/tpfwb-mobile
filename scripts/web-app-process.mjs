@@ -133,6 +133,6 @@ export function decideWebApp({ answers, holder, holderInfo, expoCli, port }) {
     return {
         action: 'refuse',
         message: `Port ${port} is used by ${who}, which is not this checkout's mobile web app (a node process running its Expo CLI), so nothing was started or reused and no journey ran. `
-            + 'Stop that program, or choose another port with SELFHELP_E2E_MOBILE_PORT.',
+            + 'Stop that program, or choose another port with TPFWB_E2E_MOBILE_PORT.',
     };
 }

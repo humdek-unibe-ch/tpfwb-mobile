@@ -3,11 +3,11 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# selfhelp-mobile-preview image: an Expo web export of the mobile app served
+# tpfwb-mobile-preview image: an Expo web export of the mobile app served
 # under /mobile-preview, with a narrow same-origin reverse proxy to the private
 # backend. Build context is the mobile repo root:
 #
-#   docker build -f web-preview/Dockerfile -t selfhelp-mobile-preview:dev .
+#   docker build -f web-preview/Dockerfile -t tpfwb-mobile-preview:dev .
 #
 # The curated official-plugin set is baked in at build time via the snapshot
 # (web-preview/preview-plugins.json) so the bundled plugins render natively;
@@ -58,8 +58,8 @@ WORKDIR /app
 
 ENV NODE_ENV=production \
     PORT=8080 \
-    SELFHELP_PREVIEW_BASE_URL=/mobile-preview \
-    SELFHELP_PREVIEW_DIST_DIR=/app/dist
+    TPFWB_PREVIEW_BASE_URL=/mobile-preview \
+    TPFWB_PREVIEW_DIST_DIR=/app/dist
 
 # The server uses only Node built-ins, so no npm install is needed at runtime.
 COPY --from=builder /app/dist ./dist

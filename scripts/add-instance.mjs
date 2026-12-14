@@ -4,13 +4,13 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Scaffolds a new SelfHelp instance build profile in eas.json.
+ * Scaffolds a new TPF Workbench instance build profile in eas.json.
  *
  * Usage:
  *   node scripts/add-instance.mjs <slug> <prettyName> <backendUrl> [universalLinkDomain]
  *
  * Example:
- *   node scripts/add-instance.mjs unibe "Unibe SelfHelp" https://selfhelp.unibe.ch app.selfhelp.unibe.ch
+ *   node scripts/add-instance.mjs unibe "Unibe TPF Workbench" https://selfhelp.unibe.ch app.selfhelp.unibe.ch
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -44,9 +44,9 @@ eas.build[profileKey] = {
         APP_INSTANCE_SLUG: slug,
         APP_NAME_OVERRIDE: prettyName,
         APP_BACKEND_URL: backendUrl,
-        APP_BUNDLE_ID: `com.selfhelp.${slug}`,
-        APP_PACKAGE_NAME: `com.selfhelp.${slug}`,
-        APP_SCHEME: `selfhelp-${slug}`,
+        APP_BUNDLE_ID: `com.tpfwb.${slug}`,
+        APP_PACKAGE_NAME: `com.tpfwb.${slug}`,
+        APP_SCHEME: `tpfwb-${slug}`,
         ...(universalDomain ? { APP_UNIVERSAL_LINK_DOMAIN: universalDomain } : {}),
     },
 };
