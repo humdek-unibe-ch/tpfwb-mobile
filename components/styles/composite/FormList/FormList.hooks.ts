@@ -31,7 +31,7 @@ import {
     type IFormListVersionData,
     type TFormListRestoreData,
     type TFormListUrlChange,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { useRouteParams } from '@/components/renderer/RouteParamsContext';
 import { useSystemText } from '@/providers/SystemTextsProvider';

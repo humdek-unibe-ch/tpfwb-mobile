@@ -5,15 +5,15 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Convert Mantine semantic field values (size, color, radius, spacing,
  * justify, align, …) into the Uniwind class equivalents declared in
- * `@selfhelp/shared`'s shared Tailwind preset.
+ * `@tpfwb/shared`'s shared Tailwind preset.
  *
  * The preset extends `theme.extend.colors`, `spacing`, `borderRadius`,
  * `fontSize` from the shared token tables, so e.g. `text-blue-6` and
  * `p-md` resolve identically on web and mobile.
  */
 
-import { SPACING_TO_TAILWIND } from '@selfhelp/shared';
-import type { TCanonicalSpacing } from '@selfhelp/shared';
+import { SPACING_TO_TAILWIND } from '@tpfwb/shared';
+import type { TCanonicalSpacing } from '@tpfwb/shared';
 
 export function sizeToTextClass(size: string | undefined): string | undefined {
     if (!size) return undefined;

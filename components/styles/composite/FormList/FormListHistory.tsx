@@ -12,7 +12,7 @@ import {
     type IFormListRestorePreview,
     type IFormListRestoreResult,
     type IFormListRevision,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { useWritePreview } from '@/hooks/useWritePreview';
 import { downloadHistoricalFile } from '@/services/formListFileDownload';

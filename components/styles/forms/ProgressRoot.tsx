@@ -8,13 +8,13 @@ import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
-import { RADIUS_PX } from '@selfhelp/shared';
-import type { TCanonicalRadius } from '@selfhelp/shared';
+import { RADIUS_PX } from '@tpfwb/shared';
+import type { TCanonicalRadius } from '@tpfwb/shared';
 
 /**
  * ProgressRoot — OSS fallback: a segmented RN bar container. HeroUI Native
  * **Pro** override (RF-28): `ProgressBar` / `ProgressCircle`, swapped in by the
- * Pro mobile build via the `@selfhelp/mobile-pro-ui` adapter seam.
+ * Pro mobile build via the `@tpfwb/mobile_pro_ui` adapter seam.
  */
 export function ProgressRoot({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();

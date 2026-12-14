@@ -21,8 +21,8 @@ SPDX-License-Identifier: MPL-2.0
  * `STYLE_REGISTRY` fails this compile until an impl is added below.
  */
 
-import type { TStylePlatform } from '@selfhelp/shared';
-import { getStylePluginId, isKnownStyleName, isStyleSupportedOnPlatform } from '@selfhelp/shared/registry';
+import type { TStylePlatform } from '@tpfwb/shared';
+import { getStylePluginId, isKnownStyleName, isStyleSupportedOnPlatform } from '@tpfwb/shared/registry';
 
 import { DebugWrapper } from './DebugWrapper';
 import { styleImpls } from '@/components/styles';

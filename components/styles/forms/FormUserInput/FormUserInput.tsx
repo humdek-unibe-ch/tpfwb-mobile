@@ -23,7 +23,7 @@ import {
     flattenFormRecordPrefillValues,
     parseFormRecordPrefill,
     type TMobileSystemTextKey,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';

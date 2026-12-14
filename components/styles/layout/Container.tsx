@@ -7,8 +7,8 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField } from '@/components/renderer/useField';
-import { CONTAINER_SIZE_PX } from '@selfhelp/shared';
-import type { TMantineSize } from '@selfhelp/shared';
+import { CONTAINER_SIZE_PX } from '@tpfwb/shared';
+import type { TMantineSize } from '@tpfwb/shared';
 
 export function Container({ section, values }: IStyleProps): React.ReactElement {
     const size = readField<TMantineSize>(section, 'size') ?? 'md';

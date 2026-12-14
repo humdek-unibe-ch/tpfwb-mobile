@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * reshapes what the server sent (labels, cell text, which panel to show, the
  * URL state a deep link asks for, what a restore would do) and is free of
  * React Native so `node --test` covers it (`__tests__/unit/formList.test.mjs`).
- * The URL grammar and the cache keys come from `@selfhelp/shared`, the same
+ * The URL grammar and the cache keys come from `@tpfwb/shared`, the same
  * code the web renderer runs.
  */
 import {
@@ -39,7 +39,7 @@ import {
     type TFormListMode,
     type TFormListUrlChange,
     type TMobileSystemTextKey,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import type { TSystemText } from '@/services/systemTexts';
 

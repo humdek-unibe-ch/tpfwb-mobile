@@ -8,7 +8,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
-import { formatRateLimitMessage } from '@selfhelp/shared';
+import { formatRateLimitMessage } from '@tpfwb/shared';
 import { useInterpolatedField } from '@/components/renderer/useField';
 import { verifyTwoFactor } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';

@@ -21,7 +21,7 @@ import { useInterpolatedField } from '@/components/renderer/useField';
 import { mobileStyleProps } from '@/components/ui/mobileStyleProps';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useSystemText } from '@/providers/SystemTextsProvider';
-import type { TMobileSystemTextKey } from '@selfhelp/shared';
+import type { TMobileSystemTextKey } from '@tpfwb/shared';
 
 interface ISystemSurfaceProps extends IStyleProps {
     /** The system text shown when the section sets no title. */

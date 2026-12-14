@@ -7,8 +7,8 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { BasicStyle } from '@/components/renderer/BasicStyle';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readNumberField } from '@/components/renderer/useField';
-import { SPACING_PX } from '@selfhelp/shared';
-import type { TCanonicalSpacing } from '@selfhelp/shared';
+import { SPACING_PX } from '@tpfwb/shared';
+import type { TCanonicalSpacing } from '@tpfwb/shared';
 import { readSizingStyle } from './_sizing';
 
 /**

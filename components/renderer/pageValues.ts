@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { IPluginStylePage } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginStylePage } from '@tpfwb/shared/plugin-sdk';
 
 /**
  * The values every section of a page receives (core and plugin styles). Not

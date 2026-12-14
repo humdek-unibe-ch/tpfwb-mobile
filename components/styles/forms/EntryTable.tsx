@@ -32,7 +32,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useMemo, useState } from 'react';
 import { Alert, Pressable, View, Text } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import { asRecordVersion } from '@selfhelp/shared';
+import { asRecordVersion } from '@tpfwb/shared';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, readField, useInterpolatedField } from '@/components/renderer/useField';

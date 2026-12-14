@@ -6,7 +6,7 @@ import { Text } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
-import { colorToHex } from '@selfhelp/shared';
+import { colorToHex } from '@tpfwb/shared';
 import { useAppColors } from '@/hooks/useAppColors';
 
 export function Highlight({ section, values }: IStyleProps): React.ReactElement {

@@ -6,7 +6,7 @@ import { Slider as HeroSlider } from 'heroui-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readNumberField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
-import { colorToHex } from '@selfhelp/shared';
+import { colorToHex } from '@tpfwb/shared';
 import { useFieldBinding } from './_useFieldBinding';
 import { FieldShell } from './_FieldShell';
 import { parseRangeValue, serializeRangeValue } from './_sliderValue';
@@ -19,7 +19,7 @@ import { parseRangeValue, serializeRangeValue } from './_sliderValue';
  * on `onChangeEnd`. This is the OSS rendering.
  *
  * HeroUI Native **Pro** override (RF-34): the `WheelPicker` family where it fits,
- * swapped in by the Pro mobile build via the `@selfhelp/mobile-pro-ui` adapter seam.
+ * swapped in by the Pro mobile build via the `@tpfwb/mobile_pro_ui` adapter seam.
  */
 export function RangeSlider({ section, values }: IStyleProps): React.ReactElement {
     const name = readField<string>(section, 'name') ?? '';

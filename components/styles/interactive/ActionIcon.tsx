@@ -7,7 +7,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { navigateToPage } from '@/services/pageNavigation';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
-import type { TMantineSize } from '@selfhelp/shared';
+import type { TMantineSize } from '@tpfwb/shared';
 import { mobileStyleProps, mobileIntentPalette } from '@/components/ui/mobileStyleProps';
 import { resolveGlyphIcon, looksLikeIconName } from '@/components/ui/glyphIcon';
 

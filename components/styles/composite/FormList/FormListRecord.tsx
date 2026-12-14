@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import type { IFormListSelected, IFormListState, IFormStaleVersionData } from '@selfhelp/shared';
+import type { IFormListSelected, IFormListState, IFormStaleVersionData } from '@tpfwb/shared';
 
 import { BasicStyle } from '@/components/renderer/BasicStyle';
 import type { TSectionLike } from '@/components/renderer/types';

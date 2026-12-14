@@ -17,7 +17,7 @@ import {
     resolveHolderRedirectPath,
     resolveMobileSegmentGroup,
     findPageRefInNavigationPayload,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { LoadingScreen } from '@/components/feedback/LoadingScreen';
 import { ErrorScreen } from '@/components/feedback/ErrorScreen';

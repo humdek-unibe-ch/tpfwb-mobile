@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Reads the unprefixed portable style fields plus any `mobile_*` overrides off a
  * CMS section and resolves them, through the shared semantic mapper in
- * `@selfhelp/shared`, into normalized HeroUI Native adapter props.
+ * `@tpfwb/shared`, into normalized HeroUI Native adapter props.
  *
  * Field reading delegates to the shared `resolveSharedStyleProps`, the single
  * source of truth for the canonical field names and their narrowed domains
@@ -22,7 +22,7 @@ import {
     type ISharedStyleProps,
     type THeroUiButtonVariant,
     type TSemanticState,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import type { TSectionLike } from '@/components/renderer/types';
 import { readBooleanField, readField } from '@/components/renderer/useField';
 

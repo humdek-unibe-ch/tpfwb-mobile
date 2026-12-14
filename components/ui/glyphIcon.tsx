@@ -17,7 +17,7 @@ SPDX-License-Identifier: MPL-2.0
  * but never render a raw `IconSomething` string to the user.
  *
  * All lucide components are imported STATICALLY so Metro only bundles the
- * icons we actually ship. The `MOBILE_ICON_SET` names in `@selfhelp/shared`
+ * icons we actually ship. The `MOBILE_ICON_SET` names in `@tpfwb/shared`
  * must all exist in `GLYPH_ICONS` (PageMenuIcon relies on it).
  */
 

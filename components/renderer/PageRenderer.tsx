@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useMemo, useState } from 'react';
 import { ScrollView } from 'react-native';
-import type { IPageContent, IPageSectionWithFields } from '@selfhelp/shared';
+import type { IPageContent, IPageSectionWithFields } from '@tpfwb/shared';
 
 import { useAppColors } from '@/hooks/useAppColors';
 import { useLanguageStore } from '@/stores/languageStore';

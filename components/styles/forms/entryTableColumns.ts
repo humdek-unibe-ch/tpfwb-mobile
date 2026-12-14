@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * picked from a locale map here.
  */
 
-import { parseFieldsMapCatalog } from '@selfhelp/shared';
+import { parseFieldsMapCatalog } from '@tpfwb/shared';
 
 export interface IEntryTableColumn {
     key: string;

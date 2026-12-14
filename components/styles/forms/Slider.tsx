@@ -6,7 +6,7 @@ import { Slider as HeroSlider } from 'heroui-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readNumberField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
-import { colorToHex } from '@selfhelp/shared';
+import { colorToHex } from '@tpfwb/shared';
 import { useFieldBinding } from './_useFieldBinding';
 import { FieldShell } from './_FieldShell';
 import { parseSliderValue } from './_sliderValue';

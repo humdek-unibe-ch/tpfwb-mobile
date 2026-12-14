@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Mobile style implementation map. Keys come straight from
- * `STYLE_REGISTRY` in `@selfhelp/shared`.
+ * `STYLE_REGISTRY` in `@tpfwb/shared`.
  *
  * Components missing from this map fall back to `UnknownStyle` (visible
  * in dev as a yellow warning, silent in production).

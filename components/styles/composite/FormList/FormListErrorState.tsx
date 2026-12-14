@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { View } from 'react-native';
-import type { IFormListFailure } from '@selfhelp/shared';
+import type { IFormListFailure } from '@tpfwb/shared';
 
 import { ListBanner, ListButton } from './FormListPrimitives';
 import { styles, type IListPalette } from './FormList.styles';

@@ -33,8 +33,8 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readNumberField, useInterpolatedField } from '@/components/renderer/useField';
 import { useAssetSource } from '@/components/renderer/useAssetSource';
-import { RADIUS_PX } from '@selfhelp/shared';
-import type { TCanonicalRadius } from '@selfhelp/shared';
+import { RADIUS_PX } from '@tpfwb/shared';
+import type { TCanonicalRadius } from '@tpfwb/shared';
 
 const FIT_MAP: Record<string, ImageContentFit> = {
     cover: 'cover',

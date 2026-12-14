@@ -28,7 +28,7 @@ import {
     type IFormListRow,
     type IFormListSelected,
     type IFormStaleVersionData,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { readBooleanField, readStringField, useInterpolatedField } from '@/components/renderer/useField';

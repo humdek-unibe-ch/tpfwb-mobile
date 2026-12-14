@@ -18,7 +18,7 @@ SPDX-License-Identifier: MPL-2.0
  * typed in the app. An empty heading field means a group without a heading, not
  * a fallback. Filtering is a case-insensitive substring on name and licence.
  */
-import type { IAboutItem } from '@selfhelp/shared';
+import type { IAboutItem } from '@tpfwb/shared';
 import type { TSectionLike } from '@/components/renderer/types';
 import { readStringField } from '@/components/renderer/useField';
 import { stripHtmlToText } from '@/components/renderer/sanitizeContent';

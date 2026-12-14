@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { resolveMantineVariant } from '@selfhelp/shared';
+import { resolveMantineVariant } from '@tpfwb/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { registerAccount } from '@/services/authService';

@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { useMemo } from 'react';
-import type { IMobilePluginStyleProps } from '@selfhelp/shared/plugin-sdk';
+import type { IMobilePluginStyleProps } from '@tpfwb/shared/plugin-sdk';
 
 import { useSystemText } from '@/providers/SystemTextsProvider';
 import { resolvePreviewRequest } from '@/services/previewPolicy';

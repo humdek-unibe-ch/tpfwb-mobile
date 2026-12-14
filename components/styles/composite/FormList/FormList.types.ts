@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { IFormListHistoricalFile, IFormListQuickActionInfo, IFormListRow } from '@selfhelp/shared';
+import type { IFormListHistoricalFile, IFormListQuickActionInfo, IFormListRow } from '@tpfwb/shared';
 
 /** The record a delete dialog is asking about. */
 export interface IFormListDeleteTarget {

@@ -10,7 +10,7 @@ import {
     formatRateLimitMessage,
     getRateLimitRetryAfter,
     resolveMantineVariant,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
 import { apiErrorText } from '@/services/authFailure';

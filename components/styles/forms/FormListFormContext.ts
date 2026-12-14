@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
  * a list the context is absent and the form behaves as it always did.
  */
 import { createContext, useContext } from 'react';
-import type { IFormStaleVersionData } from '@selfhelp/shared';
+import type { IFormStaleVersionData } from '@tpfwb/shared';
 
 /** The result of a save the list was told about. */
 export interface IFormListFormSaved {

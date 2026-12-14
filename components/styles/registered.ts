@@ -12,10 +12,10 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import type { TPluginStyleImplMap } from '@/components/renderer/types';
-import type { IPluginSyncEntry } from '@selfhelp/shared/plugin-sdk';
+import type { IPluginSyncEntry } from '@tpfwb/shared/plugin-sdk';
 import { registerPluginSyncEntries } from '@/services/syncApply';
 
-import { registerMobile as plugin0 } from '@selfhelp/sh2-shp-survey-js-mobile';
+import { registerMobile as plugin0 } from '@tpfwb/pl-survey_js-mobile';
 
 const registrations = [
     plugin0(),
@@ -58,7 +58,7 @@ export const registeredPluginStyleImpls: TPluginStyleImplMap = buildStyleImpls()
 export const registeredPluginStyleOwners: Record<string, string> = buildOwners();
 
 export const registeredPluginVersions: Record<string, string> = {
-    "sh2-shp-survey-js": "0.4.0",
+    "tpfwb-pl-survey_js": "0.4.0",
 };
 
 export const registeredPluginSyncEntries: IPluginSyncEntry[] = buildSyncEntries();

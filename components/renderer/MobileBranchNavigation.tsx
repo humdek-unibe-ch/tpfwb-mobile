@@ -8,8 +8,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { INavigationPayload } from '@selfhelp/shared';
-import { pageUrlToMobileRoute, resolveMobileSegmentGroup } from '@selfhelp/shared';
+import type { INavigationPayload } from '@tpfwb/shared';
+import { pageUrlToMobileRoute, resolveMobileSegmentGroup } from '@tpfwb/shared';
 import { useAppColors } from '@/hooks/useAppColors';
 import { PageMenuIcon } from '@/components/shell/PageMenuIcon';
 

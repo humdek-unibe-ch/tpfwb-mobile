@@ -7,14 +7,14 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
-import { colorToHex, resolveOptions } from '@selfhelp/shared';
+import { colorToHex, resolveOptions } from '@tpfwb/shared';
 import { useFieldBinding } from './_useFieldBinding';
 import { FieldShell } from './_FieldShell';
 
 /**
  * Radio — OSS fallback: a stack of tappable RN radio rows. HeroUI Native **Pro**
  * override (Pro catalog, mobile-mapping §8): `RadioButtonGroup`, swapped in by
- * the Pro mobile build via the `@selfhelp/mobile-pro-ui` adapter seam.
+ * the Pro mobile build via the `@tpfwb/mobile_pro_ui` adapter seam.
  */
 export function Radio({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();

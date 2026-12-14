@@ -13,7 +13,7 @@ import { useAppColors } from '@/hooks/useAppColors';
 /**
  * Rating — OSS fallback (tappable React Native stars). HeroUI Native **Pro**
  * override (RF-27): `Rating`, swapped in by the Pro mobile build via the
- * `@selfhelp/mobile-pro-ui` adapter seam. Same CMS fields either way.
+ * `@tpfwb/mobile_pro_ui` adapter seam. Same CMS fields either way.
  */
 export function Rating({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();

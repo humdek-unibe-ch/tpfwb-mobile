@@ -2,9 +2,9 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { IBaseStyle, IPageSectionWithFields, TStyle } from '@selfhelp/shared';
-import type { TStyleRegistryKey } from '@selfhelp/shared/registry';
-import type { IMobilePluginStyleProps } from '@selfhelp/shared/plugin-sdk';
+import type { IBaseStyle, IPageSectionWithFields, TStyle } from '@tpfwb/shared';
+import type { TStyleRegistryKey } from '@tpfwb/shared/registry';
+import type { IMobilePluginStyleProps } from '@tpfwb/shared/plugin-sdk';
 
 export type TSectionLike = IPageSectionWithFields | (TStyle & Partial<IBaseStyle>);
 
@@ -25,7 +25,7 @@ export type TStyleComponent = React.ComponentType<IStyleProps>;
  * `STYLE_REGISTRY`. The map is **non-Partial** — TypeScript fails the
  * build if a registered core style is missing or an extra one is added.
  * Add the registry entry in
- * `sh-selfhelp_shared/src/registry/styles.registry.ts` first, then
+ * `tpfwb-shared/src/registry/styles.registry.ts` first, then
  * implement here.
  */
 export type TStyleImplMap = Record<TStyleRegistryKey, TStyleComponent>;

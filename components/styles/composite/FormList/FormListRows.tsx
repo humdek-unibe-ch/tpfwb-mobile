@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import type { IFormListColumn, IFormListRow, IFormListState } from '@selfhelp/shared';
+import type { IFormListColumn, IFormListRow, IFormListState } from '@tpfwb/shared';
 
 import { BasicStyle } from '@/components/renderer/BasicStyle';
 import { FormListCell } from './FormListCell';

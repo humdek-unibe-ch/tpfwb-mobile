@@ -5,8 +5,8 @@ SPDX-License-Identifier: MPL-2.0
 import { View } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { readField } from '@/components/renderer/useField';
-import { SPACING_PX } from '@selfhelp/shared';
-import type { TCanonicalSpacing } from '@selfhelp/shared';
+import { SPACING_PX } from '@tpfwb/shared';
+import type { TCanonicalSpacing } from '@tpfwb/shared';
 
 export function Space({ section }: IStyleProps): React.ReactElement {
     const size = readField<string>(section, 'size') ?? 'md';

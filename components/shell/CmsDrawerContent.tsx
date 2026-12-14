@@ -15,12 +15,12 @@ import { router, usePathname } from 'expo-router';
 import { Image, Pressable, Text, View } from 'react-native';
 import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { DrawerContentScrollView } from '@react-navigation/drawer';
-import type { INavigationMenuItem } from '@selfhelp/shared';
+import type { INavigationMenuItem } from '@tpfwb/shared';
 import {
     expandedIdsForActiveTrail,
     isMenuItemActiveOnMobile,
     resolveBrandingPresentation,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { useNavigation } from '@/hooks/useNavigation';
 import { useAppColors } from '@/hooks/useAppColors';

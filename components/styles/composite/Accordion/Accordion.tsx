@@ -15,8 +15,8 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { Accordion as HeroAccordion } from 'heroui-native';
-import { mapAccordionVariantToHeroUiVariant, mapRadiusToPx } from '@selfhelp/shared';
-import type { TSemanticRadius } from '@selfhelp/shared';
+import { mapAccordionVariantToHeroUiVariant, mapRadiusToPx } from '@tpfwb/shared';
+import type { TSemanticRadius } from '@tpfwb/shared';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';

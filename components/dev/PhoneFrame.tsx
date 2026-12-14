@@ -35,7 +35,7 @@ import { Platform } from 'react-native';
 import { runtimeConfig } from '@/config/runtime';
 import { useDevModeStore, type TPreviewDevice, type TPreviewOrientation } from '@/stores/devModeStore';
 
-const STYLE_TAG_ID = 'sh-phone-frame-style';
+const STYLE_TAG_ID = 'tpfwb-phone-frame-style';
 const ROOT_SELECTOR = 'body > #root, body > #__next';
 const PORTAL_SELECTOR = 'body > div:not(#root):not(#__next)';
 
@@ -135,24 +135,24 @@ function buildFrameCss(device: TPreviewDevice, orientation: TPreviewOrientation)
         align-items: center !important;
         justify-content: center !important;
         overflow: hidden !important;
-        --sh-frame-width: ${widthExpression} !important;
-        --sh-frame-aspect-ratio: ${width} / ${height} !important;
-        --sh-frame-radius: ${base.radius}px !important;
-        --sh-frame-border: ${base.border}px !important;
+        --tpfwb-frame-width: ${widthExpression} !important;
+        --tpfwb-frame-aspect-ratio: ${width} / ${height} !important;
+        --tpfwb-frame-radius: ${base.radius}px !important;
+        --tpfwb-frame-border: ${base.border}px !important;
     }
     ${ROOT_SELECTOR},
     ${PORTAL_SELECTOR} {
         flex: 0 0 auto !important;
         flex-grow: 0 !important;
         flex-shrink: 0 !important;
-        width: var(--sh-frame-width) !important;
-        min-width: var(--sh-frame-width) !important;
-        max-width: var(--sh-frame-width) !important;
-        aspect-ratio: var(--sh-frame-aspect-ratio) !important;
+        width: var(--tpfwb-frame-width) !important;
+        min-width: var(--tpfwb-frame-width) !important;
+        max-width: var(--tpfwb-frame-width) !important;
+        aspect-ratio: var(--tpfwb-frame-aspect-ratio) !important;
         height: auto !important;
         min-height: auto !important;
         max-height: calc(100vh - 32px) !important;
-        border-radius: var(--sh-frame-radius) !important;
+        border-radius: var(--tpfwb-frame-radius) !important;
         overflow: hidden !important;
         background-color: #ffffff !important;
         box-sizing: border-box !important;
@@ -160,7 +160,7 @@ function buildFrameCss(device: TPreviewDevice, orientation: TPreviewOrientation)
     }
     ${ROOT_SELECTOR} {
         box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4) !important;
-        border: var(--sh-frame-border) solid #1f2933 !important;
+        border: var(--tpfwb-frame-border) solid #1f2933 !important;
     }
     ${PORTAL_SELECTOR} {
         position: fixed !important;

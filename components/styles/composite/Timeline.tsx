@@ -12,7 +12,7 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
  * its own themed marker + connecting rail (so the dots/line stay aligned and
  * legible in both colour schemes without cross-component pixel math). HeroUI
  * Native **Pro** override (RF-31): `Stepper` (vertical), swapped in by the Pro
- * mobile build via the `@selfhelp/mobile-pro-ui` adapter seam. Same CMS fields
+ * mobile build via the `@tpfwb/mobile_pro_ui` adapter seam. Same CMS fields
  * either way.
  */
 export function Timeline({ section, values }: IStyleProps): React.ReactElement {

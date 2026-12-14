@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * OSS tier adapter set. This module is what the `@selfhelp/mobile-pro-ui`
+ * OSS tier adapter set. This module is what the `@tpfwb/mobile_pro_ui`
  * specifier resolves to in the default (OSS) build — see the tsconfig
  * `paths` alias and the Metro `extraNodeModules` alias in `metro.config.js`.
  * Pro builds point that same specifier at the private package instead.
@@ -50,7 +50,7 @@ export const ossAdapters: IMobileUiAdapters = {
  * The OSS tier contributes no Pro overrides — its base set is complete. This
  * export exists so the active seam (`adapters/index.ts`) can compose
  * `ossAdapters + proOverrides` uniformly: in an OSS build the
- * `@selfhelp/mobile-pro-ui` specifier resolves here, yielding an empty override
+ * `@tpfwb/mobile_pro_ui` specifier resolves here, yielding an empty override
  * set (pure OSS); in a Pro build it resolves to the private package's overrides.
  */
 export const proOverrides: Partial<IMobileUiAdapters> = {};

@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { IFormListQuickActionInfo, IFormListRow } from '@selfhelp/shared';
+import type { IFormListQuickActionInfo, IFormListRow } from '@tpfwb/shared';
 
 import { ListButton } from './FormListPrimitives';
 import type { IListPalette } from './FormList.styles';

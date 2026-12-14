@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * `PluginVersionMismatchBanner` — mobile counterpart of the web
- * banner in `sh-selfhelp_frontend/src/app/components/cms/plugins/
+ * banner in `tpfwb-frontend/src/app/components/cms/plugins/
  * plugin-version-mismatch-banner/PluginVersionMismatchBanner.tsx`.
  *
  * Mounts non-blocking inside the root layout (under `RootStackInner`)

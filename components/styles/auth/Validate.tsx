@@ -7,7 +7,7 @@ import { Alert, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { resolveMantineVariant } from '@selfhelp/shared';
+import { resolveMantineVariant } from '@tpfwb/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
 import { apiErrorText } from '@/services/authFailure';

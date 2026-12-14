@@ -21,7 +21,7 @@ import {
     menuItemToPageItem,
     resolveTabPressHref,
 } from '@/services/navigationUtils';
-import { isBottomTabMenuItemActive, type INavigationMenuItem, type IPageItem } from '@selfhelp/shared';
+import { isBottomTabMenuItemActive, type INavigationMenuItem, type IPageItem } from '@tpfwb/shared';
 
 import { PageMenuIcon } from './PageMenuIcon';
 

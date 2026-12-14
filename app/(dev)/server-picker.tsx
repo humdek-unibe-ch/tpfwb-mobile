@@ -75,7 +75,7 @@ export default function ServerPicker(): React.ReactElement {
             <ScrollView contentContainerStyle={{ padding: 24 }}>
                 <Text style={{ fontSize: 22, fontWeight: '700', marginBottom: 8 }}>Pick a backend</Text>
                 <Text style={{ color: '#666', marginBottom: 24 }}>
-                    Choose where to fetch SelfHelp content from. This must be the Symfony backend URL, not a
+                    Choose where to fetch TPF Workbench content from. This must be the Symfony backend URL, not a
                     Next.js page URL like http://127.0.0.1:3000/t1.
                 </Text>
 

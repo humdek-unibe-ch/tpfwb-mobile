@@ -7,7 +7,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, readNumberField } from '@/components/renderer/useField';
-import { gridSpanToReactNativeColumn } from '@selfhelp/shared';
+import { gridSpanToReactNativeColumn } from '@tpfwb/shared';
 import { readSizingStyle } from './_sizing';
 
 /**

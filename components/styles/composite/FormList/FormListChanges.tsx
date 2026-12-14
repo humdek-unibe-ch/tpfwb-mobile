@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { Text, View } from 'react-native';
-import type { IFormListHistoricalFile, TFormListChange } from '@selfhelp/shared';
+import type { IFormListHistoricalFile, TFormListChange } from '@tpfwb/shared';
 
 import type { IChangeVersions } from '@/services/formListFiles';
 import { ListButton, ListText } from './FormListPrimitives';

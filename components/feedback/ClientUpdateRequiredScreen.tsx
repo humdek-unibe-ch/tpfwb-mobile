@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Blocking screen when the backend answers `426 client_update_required`.
  *
  * On mount it first tries an over-the-air update. If none applies, it shows
- * the server's texts (from `sh-mobile-config` via the 426 body), an optional
+ * the server's texts (from `tpfwb-mobile-config` via the 426 body), an optional
  * store button, and try-again.
  */
 

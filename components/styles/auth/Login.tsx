@@ -7,7 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { formatRateLimitMessage, resolveMantineVariant } from '@selfhelp/shared';
+import { formatRateLimitMessage, resolveMantineVariant } from '@tpfwb/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
 import { login } from '@/services/authService';

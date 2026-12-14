@@ -7,15 +7,15 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readNumberField } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
-import { colorToHex, RADIUS_PX } from '@selfhelp/shared';
-import type { TCanonicalRadius, TMantineSize } from '@selfhelp/shared';
+import { colorToHex, RADIUS_PX } from '@tpfwb/shared';
+import type { TCanonicalRadius, TMantineSize } from '@tpfwb/shared';
 
 const SIZE_TO_HEIGHT: Record<TMantineSize, number> = { xs: 4, sm: 6, md: 10, lg: 14, xl: 20 };
 
 /**
  * Progress — OSS fallback: an RN bar (View width %). HeroUI Native **Pro**
  * override (RF-28): `ProgressBar` / `ProgressCircle`, swapped in by the Pro
- * mobile build via the `@selfhelp/mobile-pro-ui` adapter seam. Same CMS fields.
+ * mobile build via the `@tpfwb/mobile_pro_ui` adapter seam. Same CMS fields.
  */
 export function Progress({ section }: IStyleProps): React.ReactElement {
     const colors = useAppColors();

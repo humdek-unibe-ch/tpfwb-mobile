@@ -14,9 +14,9 @@ SPDX-License-Identifier: MPL-2.0
  *
  * When active it mirrors the web `PreviewShellBridge`:
  *   - reports every in-app navigation up to the shell
- *     (`selfhelp-preview:navigated` with the page keyword + the preview locale),
+ *     (`tpfwb-preview:navigated` with the page keyword + the preview locale),
  *     so the shell can drive the WEB frame to the same page;
- *   - accepts a `selfhelp-preview:navigate` command from the shell and follows it
+ *   - accepts a `tpfwb-preview:navigate` command from the shell and follows it
  *     with NO reload, applying the same app-wide rule as in-app navigation: an
  *     ON-MENU page routes full-screen (soft Expo Router `replace`) while an
  *     OFF-MENU page (footer-only / unassigned / headless / unknown) opens as a
@@ -24,8 +24,8 @@ SPDX-License-Identifier: MPL-2.0
  *     normal mobile app. A missing keyword lands on the standard page-not-found
  *     state.
  *   - mirrors the shared colour scheme both ways: it applies a
- *     `selfhelp-preview:set-preferences` push from the shell and reports local
- *     theme changes with `selfhelp-preview:preferences-changed`. Language is
+ *     `tpfwb-preview:set-preferences` push from the shell and reports local
+ *     theme changes with `tpfwb-preview:preferences-changed`. Language is
  *     URL-bound and applied by a clean frame remount, never through this live
  *     bridge.
  *
@@ -50,7 +50,7 @@ import {
     isPreviewBridgeMessage,
     type IPreviewPreferences,
     type TPreviewBridgeMessage,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { isKeywordOnResolvedMobileMenu } from '@/services/navigationUtils';
 import { navigateToResolvedPath } from '@/services/pageNavigation';

@@ -11,8 +11,8 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { useMemo } from 'react';
-import { replaceCalcedValues } from '@selfhelp/shared';
-import type { IContentField } from '@selfhelp/shared';
+import { replaceCalcedValues } from '@tpfwb/shared';
+import type { IContentField } from '@tpfwb/shared';
 import { stripHtmlToText, parseInlineRich, type IInlineNode } from './sanitizeContent';
 
 /**
