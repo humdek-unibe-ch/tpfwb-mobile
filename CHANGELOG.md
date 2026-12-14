@@ -4,19 +4,84 @@ SPDX-License-Identifier: MPL-2.0
 */
 # Changelog
 
-## 0.3.0
+## 0.1.0 - 2026-12-12
 
-**Text store** (task `2026-12-04-text-store`, parts 1 and 6; `@selfhelp/shared` **1.38.0**, pairs with core
+First version as TPF Workbench (`tpfwb-mobile`). The entries of the earlier versions follow below, under "Before TPF Workbench".
+
+Formerly: `sh-selfhelp_mobile`, SelfHelp mobile 0.1.0 to 0.3.0; entries below.
+
+### What this package contains (summary of the work before the rebrand)
+
+#### Pages and styles
+
+- Expo Router app that draws the finished page tree from the backend
+- HeroUI Native / Uniwind renderers for CMS styles (layout, typography, interactive, form, media)
+- `buildSectionClasses` with `style-section-{id}`, `css_mobile` allow-list and spacing
+- Shared design tokens and Mantine-to-Uniwind class mapping
+- Version / impressum style from the server `about` block
+- System texts from `GET /texts/mobile` with English fallback from `@tpfwb/shared`
+- Option catalogues drawn from server-filled `label` values (`resolveOptions`)
+
+#### Forms and lists
+
+- Form submit and update with `expected_version` and field-error mapping
+- Entry table / show-user-input from server column labels
+- Form list history with language badges only when a cell has a language
+- Historical file requests naming a file language only when present
+- Quick actions and record restore flows on the client
+
+#### Auth and tokens
+
+- Login, logout, refresh, 2FA and password flows through `services/`
+- Secure token storage (`expo-secure-store`) and session restore
+- Dev / preview multi-tenant server picker; production single-tenant bake-in
+- Client version check screens (`426` / update-available) with store links
+- Avatar initials from `avatar_initials` only
+
+#### Live sync
+
+- Mercure `syncTopics` / `changed` listeners (no legacy `topic` / `acl-changed`)
+- Page lock and live-notice handling on the web build
+- Live Preview bridge for CMS draft sync, theme and language
+
+#### Plugins bridge
+
+- Mobile plugin host services: upload, permissions, plugin storage, `users.searchManaged`, `text`
+- Plugin id pattern allows `_` (`tpfwb-pl-survey_js`)
+- Curated web-preview plugin bundle and lock snapshot
+- SurveyJS mobile package pin
+
+#### Offline and caches
+
+- React Query persistence with AsyncStorage
+- Plugin device storage with per-plugin byte caps
+- Fingerprint-based OTA runtime version
+
+#### Builds
+
+- EAS profiles for development, preview and production instances
+- Web export and `tpfwb-mobile-preview` image for CMS Live Preview
+- App library list generated into `config/appLibraries.generated.json`
+- Playwright phone-size journey specs on the web build (`npm run test:dev`)
+- Brand asset one-home: `assets/brand/` + `BRAND_ASSETS` in `app.config.ts`
+
+## Before TPF Workbench
+
+The entries of the versions before the rebrand, as they were written, one heading level down. Names in them are the new ones (the map renamed them); version numbers are the old ones.
+
+### 0.3.0
+
+**Text store** (task `2026-12-04-text-store`, parts 1 and 6; `@tpfwb/shared` **1.38.0**, pairs with core
 **0.3.0**, whose minimum mobile release is 0.3.0):
 
 - `package.json` version 0.3.0 (the backend's new minimum app version; older apps get `426`).
   `release-manifest.json` `supports.core` raised to `>=0.3.0 <0.4.0`. Built against the local
-  `selfhelp-shared-1.38.0.tgz` (`file:` pin); the pin to the published `1.38.0` and the regenerated
+  `tpfwb-shared-1.38.0.tgz` (`file:` pin); the pin to the published `1.38.0` and the regenerated
   `config/appLibraries.generated.json` follow with the release (F151).
 
 - Changed (task `2026-12-04-text-store`, part 6): the built-in words of the app are `mobile.*` system texts read
   from `GET /cms-api/v1/texts/mobile` (`providers/SystemTextsProvider.tsx`, `useSystemText`, sync tag `texts`), with
-  the generated English of `@selfhelp/shared` as fallback; the entry table, form list, auth screens, error screen,
+  the generated English of `@tpfwb/shared` as fallback; the entry table, form list, auth screens, error screen,
   page list, system surfaces and plugin version banner carry no English literal (`noBuiltInLabels.test.mjs`).
   Every visitor request carries the chosen `language_id`. The app shows `message` and never the `error` code. The
   update screens fall back to the nine `mobile.update_*` texts; a 0.2.0 reader still reads the localized `426`
@@ -27,7 +92,7 @@ SPDX-License-Identifier: MPL-2.0
 
 - Changed (task `2026-12-04-text-store`, part 1): the Select, Radio and SegmentedControl renderers draw the
   `label` the server fills into every option of the catalogue (`options`, `radio_options`, `combobox_options`,
-  `segmented_control_data`), else the option's value, through `resolveOptions(catalog)` of `@selfhelp/shared`; the
+  `segmented_control_data`), else the option's value, through `resolveOptions(catalog)` of `@tpfwb/shared`; the
   separate `option_labels` field is gone. A cell without a language has id 0 and languages start at 1: a form
   list's plain values reach the record parser as a row without a language (`FormUserInput`), the history draws a
   language badge only for a cell that has a language (`showsLanguageBadge`) and a historical file request names a
@@ -42,7 +107,7 @@ SPDX-License-Identifier: MPL-2.0
   and `services/navigationUtils.ts`; plugin host UI adapters are injected from
   `NativeBootstrap`. The ESLint F576 exception list is empty.
 
-- Added (task `2026-12-07-structure-checks`): ESLint layer rules in `eslint.config.js` (`selfhelp/layers/*`)
+- Added (task `2026-12-07-structure-checks`): ESLint layer rules in `eslint.config.js` (`tpfwb/layers/*`)
   enforce rule 1.4c — no `fetch`, axios default import or `getApiClient` outside `services/`;
   `services/`, `stores/` and `native/` import no component. Docs: `docs/developer/architecture.md`, `development.md`.
 
@@ -52,7 +117,7 @@ SPDX-License-Identifier: MPL-2.0
 
 - Added: quick screen proof on the web build. `npm run test:dev -- e2e/web/<spec>.spec.ts` runs Playwright
   (Chromium, phone size) against the web app and the kept-alive QA stack of the web frontend (`npm run e2e:up`),
-  with pictures of every state (`SELFHELP_E2E_SHOTS`) and a console-error rule; `npm run test:dev:stop` stops the
+  with pictures of every state (`TPFWB_E2E_SHOTS`) and a console-error rule; `npm run test:dev:stop` stops the
   web app. New dev dependency `@playwright/test`. The Maestro flows and `npm test` are unchanged
   (`docs/developer/web-e2e.md`). Fix round 1: `test:dev` reuses and stops only this checkout's own web app
   (identified by command line and start time, so an unrelated listener on the port is an error and a reused pid
@@ -62,7 +127,7 @@ SPDX-License-Identifier: MPL-2.0
   the QA stack (`e2e/web/live-notice.spec.ts`; the backend's test hub lists the origins).
 
 - Changed: one-shape mobile contracts for `2026-12-04-sh1-leftovers` P5.
-  Pins `@selfhelp/shared` **1.37.0** (the published package),
+  Pins `@tpfwb/shared` **1.37.0** (the published package),
   removes legacy form-result handling (`redirect_url`/extra success message fields),
   listens to Mercure `syncTopics`/`changed` only (no `topic` fallback and no
   `acl-changed` listener), reads avatar initials from `avatar_initials` only,
@@ -73,14 +138,14 @@ SPDX-License-Identifier: MPL-2.0
 - Fixed: a refused form write shows the server's field errors. A `422` with
   `data.reason = 'invalid_form_data'` maps `data.errors[]` to the input named
   by `field` (`services/formResults.ts`, through `getFormInvalidData` of
-  `@selfhelp/shared`); the retired `field_errors` key is no longer read, from a
+  `@tpfwb/shared`); the retired `field_errors` key is no longer read, from a
   refusal or from a 2xx answer (a 2xx answer is the success shape only). The
   shared build has no field `meta` and the
   `row-conditions` fixture copy no longer carries `"meta": null`.
 
-- Changed: bundles SurveyJS **0.4.0** (`@selfhelp/sh2-shp-survey-js-mobile`
+- Changed: bundles SurveyJS **0.4.0** (`@tpfwb/pl-survey_js-mobile`
   0.4.0, SurveyJS 3.2.5 in the WebView) in `web-preview/preview-plugins.json`,
-  `selfhelp.plugins.mobile.lock.json`, `package.json` and the generated
+  `tpfwb.plugins.mobile.lock.json`, `package.json` and the generated
   `registered.ts` / `appLibraries.generated.json`. A host on SurveyJS 0.4.0
   stores the survey in the section field `survey_js`, which the 0.3.3
   renderer did not read ("The SurveyJS section is missing a selected
@@ -93,16 +158,16 @@ SPDX-License-Identifier: MPL-2.0
   screen that tries an over-the-air update first, then the store link and
   try-again. Soft updates use `X-Client-Update: available` and one
   dismissible banner per app start. All update-screen and hint labels come
-  from `sh-mobile-config` via the nested `texts` payload (English fallbacks
-  only when a key is missing). Pins `@selfhelp/shared` **1.35.0**.
+  from `tpfwb-mobile-config` via the nested `texts` payload (English fallbacks
+  only when a key is missing). Pins `@tpfwb/shared` **1.35.0**.
   `app.config.ts` takes `version` from `package.json` and uses
   `runtimeVersion: { policy: 'fingerprint' }`.
 
-- Changed: pins `@selfhelp/shared` **1.33.0** (the typed plugin `page`, `host.ui`,
+- Changed: pins `@tpfwb/shared` **1.33.0** (the typed plugin `page`, `host.ui`,
   `IMobilePluginStyleProps`, the upload and storage limits, mobile renderer `0.5.0`).
 
-- Changed: the app advertises mobile renderer `0.5.0` (`selfhelp.plugins.mobile.lock.json`,
-  `web-preview/preview-plugins.json`), the `@selfhelp/shared` `MOBILE_RENDERER_VERSION` for the typed `page`
+- Changed: the app advertises mobile renderer `0.5.0` (`tpfwb.plugins.mobile.lock.json`,
+  `web-preview/preview-plugins.json`), the `@tpfwb/shared` `MOBILE_RENDERER_VERSION` for the typed `page`
   and `host.ui` below, so a plugin that relies on them can declare `compatibility.mobile` `>=0.5.0`.
 
 - Fixed: muted text (`MobileText` `emphasis="muted"`) was black and nearly
@@ -114,7 +179,7 @@ SPDX-License-Identifier: MPL-2.0
   `MobileText`, `MobileCard`, ...) are handed to plugin styles through the host
   services, so a plugin draws its native chrome (an error box, a button) in
   HeroUI and the app's light/dark theme. Optional: an older app has no
-  `ui`, and the plugin keeps a plain fallback. Needs `@selfhelp/shared` with
+  `ui`, and the plugin keeps a plain fallback. Needs `@tpfwb/shared` with
   `IMobileHostServices.ui`.
 
 - Added: plugin styles get the typed `page` of the plugin SDK
@@ -122,7 +187,7 @@ SPDX-License-Identifier: MPL-2.0
   route) through `components/renderer/PluginStyleHost.tsx`, like the web host.
   Every section's values also carry `color_scheme` (the app's Light/Dark/Auto,
   resolved; `components/renderer/pageValues.ts`). The SurveyJS survey follows
-  the app's language and light/dark mode with it. Needs `@selfhelp/shared` with
+  the app's language and light/dark mode with it. Needs `@tpfwb/shared` with
   `IMobilePluginStyleProps`.
 
 - Fixed: `host.upload` (C27) lost its text fields on web (Expo web, CMS mobile
@@ -135,10 +200,10 @@ SPDX-License-Identifier: MPL-2.0
   once the pages list had loaded, before the menu. It now waits for both
   (`opensAsOffMenuModal`) and routes full-screen meanwhile.
 
-## 0.2.0
+### 0.2.0
 
 **December revision rework** (task `2026-11-27-december-revision-rework`, part 7;
-pins `@selfhelp/shared` **1.32.0**, pairs with core **0.2.0**):
+pins `@tpfwb/shared` **1.32.0**, pairs with core **0.2.0**):
 
 - On-behalf form writes (contract C6): a form with `allow_on_behalf` shows a
   participant picker (search + paging over `GET /users/managed`) when the
@@ -152,12 +217,12 @@ pins `@selfhelp/shared` **1.32.0**, pairs with core **0.2.0**):
   `formList.historyDownload*` i18n keys as FormList history.
 - `release-manifest.json` `supports.core` raised to `>=0.2.0 <0.3.0`.
 
-## 0.1.41
+### 0.1.41
 
 **Plugin resource hooks** (task `2026-11-25-plugin-resource-hooks`, part 5;
-pins published `@selfhelp/shared` 1.31.0):
+pins published `@tpfwb/shared` 1.31.0):
 
-- Pins `@selfhelp/shared` **1.31.0** (`package.json`, lockfile,
+- Pins `@tpfwb/shared` **1.31.0** (`package.json`, lockfile,
   `config/appLibraries.generated.json`).
 - Live sync treats `res:<type>:<id>` like other page dependency tags and
   invalidates query keys from each bundled plugin's declarative `sync` map
@@ -168,7 +233,7 @@ pins published `@selfhelp/shared` 1.31.0):
   registers them with the sync applyer.
 
 **Mobile plugin host services, renderer 0.4.0** (same task, part 15, contracts
-C27 to C30; pairs with `@selfhelp/shared` 1.31.0):
+C27 to C30; pairs with `@tpfwb/shared` 1.31.0):
 
 - The host services bridge (`services/pluginHostServices.ts`) gains four
   optional members a plugin feature-detects: `upload` (multipart through the
@@ -185,42 +250,42 @@ C27 to C30; pairs with `@selfhelp/shared` 1.31.0):
   now asks through `expo-audio` (the library a recording uses); the plugin host
   imports no `expo-audio` or `expo-camera` itself.
 - Record history in a form list names a version a plugin wrote "via plugin"
-  (`SOURCE_WORDS`, pairs with `@selfhelp/shared` 1.31.0).
+  (`SOURCE_WORDS`, pairs with `@tpfwb/shared` 1.31.0).
 - `app.config.ts`: the iOS purpose texts for camera and microphone now say the
   permissions are for photos, videos and recorded audio as answers in forms and
   surveys.
 - `toFormData` moved from `services/formsService.ts` to `services/formRequests.ts`
   so the form writes and the plugin upload build multipart bodies the same way.
-- `web-preview/preview-plugins.json` and `selfhelp.plugins.mobile.lock.json`
+- `web-preview/preview-plugins.json` and `tpfwb.plugins.mobile.lock.json`
   advertise `mobileRendererVersion` `0.4.0`.
 
-## 0.1.40
+### 0.1.40
 
 **Language independent** (task `2026-11-24-language-independent`, part 4):
 
-- Pins the published `@selfhelp/shared` 1.30.0 (`package.json`, lockfile,
+- Pins the published `@tpfwb/shared` 1.30.0 (`package.json`, lockfile,
   `config/appLibraries.generated.json`).
 - Form list history badges use `isLanguageIndependent` so language id 1 (the
   language-independent sentinel) no longer shows a language label.
 - List-form prefill falls back to `LANGUAGE_INDEPENDENT_ID` when the store has
   no language yet, instead of a bare `1`.
 
-## 0.1.39
+### 0.1.39
 
 **Live sync follow-ups** (task `2026-11-23-live-sync-follow-ups`, part 5;
-needs `@selfhelp/shared` 1.29.0 and a core with the follow-up lock contract):
+needs `@tpfwb/shared` 1.29.0 and a core with the follow-up lock contract):
 
 - Stops the 5-minute user-data poll. The Mercure stream, `X-Acl-Stamp` and a
   foreground catch-up remain the backstops (rule 6.3 / F261).
 - Reads pages through shared `pageFromPayload` / `IPagePayload` and drops the
   local copy (`services/pagePayload.ts`).
-- Pins the published `@selfhelp/shared` 1.29.0 (`package.json`, lockfile,
+- Pins the published `@tpfwb/shared` 1.29.0 (`package.json`, lockfile,
   `config/appLibraries.generated.json`).
 
-## 0.1.38
+### 0.1.38
 
 **Live sync and the open page** (task `2026-11-20-live-sync-and-edit-lock`, part 5;
-needs `@selfhelp/shared` 1.28.0 and a core with live sync):
+needs `@tpfwb/shared` 1.28.0 and a core with live sync):
 
 - The Mercure stream also serves guests (public topic) and subscribes to
   `syncTopics`; it runs only while the app is in the foreground and catches up on
@@ -240,29 +305,29 @@ needs `@selfhelp/shared` 1.28.0 and a core with live sync):
 - A page read from the server keeps its `sync` block (what it depends on, until
   when it is valid); the block comes next to the page in the reply and was dropped
   before, so an open page did not update by itself.
-- Pins the published `@selfhelp/shared` 1.28.0 (`package.json`, lockfile,
+- Pins the published `@tpfwb/shared` 1.28.0 (`package.json`, lockfile,
   `config/appLibraries.generated.json`); the version tests read the pin from
   `package.json` instead of a fixed number.
 
-## 0.1.37
+### 0.1.37
 
 **Entry List with Form is its own form** (pairs with core `0.1.45`, shared
 `1.25.0`, frontend `0.1.72`): when `list.form_section_id` equals the list
 section id, create/edit draw the list's input children through `FormUserInput`
 with `section_id = <list id>` (`resolveListFormSection`). A `data-view` or a
 list with a foreign `data_table` still has no form. Nested form children are
-not used. Pins `@selfhelp/shared` 1.25.0 in `package.json` /
+not used. Pins `@tpfwb/shared` 1.25.0 in `package.json` /
 `config/appLibraries.generated.json`; `release-manifest.json` `supports.core`
-is `>=0.1.45 <0.2.0`. Lockfile resolves published `@selfhelp/shared` 1.25.0.
+is `>=0.1.45 <0.2.0`. Lockfile resolves published `@tpfwb/shared` 1.25.0.
 
-## 0.1.36
+### 0.1.36
 
 **List-file download errors (F178):** a failed press on a public `__links`
 list-file href is caught and shown with the same messages as FormList history
 (`You may not…` / `no longer available` / `could not be downloaded`); no
 unhandled rejection.
 
-## 0.1.35
+### 0.1.35
 
 **CMS app media and publish (F165):** list `file`/`image` cells use the server
 `{ files: [...] }` shape (section-scoped URLs); `image` columns load thumbnails
@@ -272,7 +337,7 @@ the historical-file route. A press on a public `__links` `/lists/…/files/…`
 href downloads through the authenticated current-file route and the share sheet
 (F178); other links still use `Linking.openURL`.
 
-### Added
+#### Added
 - **Entry lists on the phone.** The `entry-form-list` and `data-view` styles draw
   the list the server computed (`GET /lists/{section_id}/state`): search, sort,
   filter controls with counts, paging, a reset, and a readable error state when
@@ -319,7 +384,7 @@ href downloads through the authenticated current-file route and the share sheet
   and the screen offers to review the change, to keep their own version and save
   over the other, or to load the latest version. Delete, quick action and
   restore are protected the same way.
-- **Deep links keep their query.** `selfhelp://events?events.page=2&events.q=ana`
+- **Deep links keep their query.** `tpfwb://events?events.page=2&events.q=ana`
   opens the page in that state, cold or warm, also when the page opens as a sheet
   over home. `navigateToPage(target, extraParams)` and the page sheet carry the
   parameters.
@@ -327,7 +392,7 @@ href downloads through the authenticated current-file route and the share sheet
   search, quick action, edit, delete, and the public list without management
   controls).
 
-### Changed
+#### Changed
 - **A list knows which record the page shows.** A page with a declared route
   (`/team/{record_id}`) repeats its route parameters in the list request, and
   they are part of the cache key: the layout of a record can read
@@ -350,7 +415,7 @@ href downloads through the authenticated current-file route and the share sheet
 - **A tap on a button or a list control while the keyboard is open** is
   delivered at once on every CMS page (`keyboardShouldPersistTaps="handled"`).
 
-### Fixed
+#### Fixed
 - **The older record styles name the version they act on.** `form-record`,
   `entry-record-form`, `entry-table` and `entry-record-delete` send the version of
   the record the page was built with (a save also the one the previous save
@@ -371,7 +436,7 @@ href downloads through the authenticated current-file route and the share sheet
   removes that field's error, and the "required fields" banner disappears when
   none is left.
 
-### Dependency
+#### Dependency
 - New runtime dependencies `expo-file-system` (~55.0.23, already installed
   transitively, now declared) and `expo-sharing` (~55.0.21) for the download of
   earlier-version files. Both ship with Expo Go; a production store build needs
@@ -379,10 +444,10 @@ href downloads through the authenticated current-file route and the share sheet
 - `release-manifest.json` `supports.core` is `>=0.1.44 <0.2.0`: the lists read
   `GET /lists/{section_id}/state` and the save, delete and restore calls send
   `expected_version`, which core 0.1.44 ships.
-- Requires `@selfhelp/shared` 1.24.0 (the list types, the URL grammar and the
+- Requires `@tpfwb/shared` 1.24.0 (the list types, the URL grammar and the
   error helpers). `package.json` (dependencies), the lockfile and
   `config/appLibraries.generated.json` name 1.24.0; the `overrides` entry now
-  follows the dependency (`"$@selfhelp/shared"`), because a literal version
+  follows the dependency (`"$@tpfwb/shared"`), because a literal version
   there makes npm refuse a packed artifact (`EOVERRIDE`). A registry-backed `npm ci`
   therefore needs 1.24.0 to be published first (order of the release: shared,
   then the consumers, then the tags); until then the build is verified against
@@ -391,16 +456,16 @@ href downloads through the authenticated current-file route and the share sheet
   generate:app-libraries` is run after that install, because the committed list
   names the installed version (`appLibraries.test.mjs` checks it).
 
-## 0.1.34
+### 0.1.34
 
-### Added
+#### Added
 - **Restricted assets load in the app.** Image, video, audio, avatar, card,
   background and drawer-logo requests to the backend asset route
   (`/cms-api/v1/assets/{uuid}`) carry the user's bearer token, so assets limited
   to groups show for their members. Other hosts never receive the token.
 - **Login rate-limit message.** Login, 2FA and password reset show the CMS
   `alert_rate_limited` text (`{minutes}` filled in) when the backend returns
-  `429`. Requires `@selfhelp/shared` 1.22.1.
+  `429`. Requires `@tpfwb/shared` 1.22.1.
 - **About this platform.** The `version` style draws one designed card from the
   backend `about` block: title and product badge, a segmented control per
   non-empty group with counts, a filter input, and rows with name, licence badge
@@ -409,7 +474,7 @@ href downloads through the authenticated current-file route and the share sheet
   only. Headings and filter labels (`label_filter`, `label_no_match`) are
   translatable style fields. Before, `version` drew nothing on the device. A
   backend that sends no `about` still draws nothing. Requires
-  `@selfhelp/shared` 1.23.0.
+  `@tpfwb/shared` 1.23.0.
 - **The app's own library list.** `scripts/generate-app-libraries.mjs` writes
   `config/appLibraries.generated.json` from the `dependencies` in `package.json`
   and the installed packages (version and licence). The file is committed, so EAS
@@ -417,7 +482,7 @@ href downloads through the authenticated current-file route and the share sheet
   `npm run check:app-libraries` fail when it is out of date. After changing
   dependencies run `npm run generate:app-libraries` and commit the result.
 
-### Changed
+#### Changed
 - **Title and Badge placeholders.** An empty or whitespace-only title or badge
   label shows `Title` / `Badge`, like the web renderer.
 - **Conditions are no longer evaluated on the device.** The backend removes a
@@ -431,15 +496,15 @@ href downloads through the authenticated current-file route and the share sheet
   (UUID shape only). For assets to show in the live preview the backend's
   `MobilePreviewAccessGuard` must also list `assets_serve_by_uuid`.
 
-### Dependency
+#### Dependency
 - `release-manifest.json` `supports.core` is `>=0.1.43 <0.2.0`: the app sends
   the bearer token with uploaded-asset requests, the behaviour core 0.1.43
   ships with private uploads.
-- `@selfhelp/shared` is pinned to `1.23.0` (dependencies and overrides in
+- `@tpfwb/shared` is pinned to `1.23.0` (dependencies and overrides in
   `package.json`): the `version` style carries `about` and its heading fields.
   The `supports.*` ranges in `release-manifest.json` are unchanged.
 
-### Fixed
+#### Fixed
 - **Login and 2FA errors are announced** to screen readers
   (`accessibilityRole="alert"`, polite live region), like password reset.
 - **Restricted images no longer stay on the device after sign-out.** Logout, a
@@ -453,9 +518,9 @@ href downloads through the authenticated current-file route and the share sheet
   `Image.prefetch` cannot send the bearer header, so the pre-check is skipped there
   for a request that needs one.
 
-## 0.1.33
+### 0.1.33
 
-### Fixed
+#### Fixed
 - **`mailto:` / `tel:` / `sms:` links** — Button and Link open these schemes via
   the OS (`Linking.openURL`) instead of treating them as in-app page paths.
   CMS-in-CMS contact / team templates can dial and mail from native again.
@@ -477,21 +542,21 @@ href downloads through the authenticated current-file route and the share sheet
 - **CMS-surface pages** — rejected in the public mobile shell (backend is
   authoritative; client guard is defensive).
 
-### Dependency
-- Pins `@selfhelp/shared` `1.21.6`. Registry pairing uses `supports.core`
+#### Dependency
+- Pins `@tpfwb/shared` `1.21.6`. Registry pairing uses `supports.core`
   `>=0.1.36` (package SemVer may remain `0.1.33`). Do not install shared `2.x` /
   `3.x` tags from feature-branch staging.
 
-### User-owned option labels
+#### User-owned option labels
 
 - Select, radio, combobox, and segmented-control renderers use the canonical
-  `@selfhelp/shared` option resolver. Stable codes remain the submitted values;
+  `@tpfwb/shared` option resolver. Stable codes remain the submitted values;
   translated `option_labels` drive display text and legacy `text`/`label`
   catalogs keep their labels.
 
-### Navigation overhaul — strict v2 contract (breaking)
+#### Navigation overhaul — strict v2 contract (breaking)
 
-Adopts the strict navigation payload from core `0.1.33` and `@selfhelp/shared`
+Adopts the strict navigation payload from core `0.1.33` and `@tpfwb/shared`
 `1.21.5` (wave previously staged as shared `2.0.0`; every menu-item key always
 present, `config` removed, typed `preset` / `max_depth` / `item_limit` on menus):
 
@@ -517,10 +582,10 @@ present, `config` removed, typed `preset` / `max_depth` / `item_limit` on menus)
   (>60 px, vertical scroll unaffected) navigates to the next/previous page of
   the same branch segment group.
 
-### CMS-in-CMS polish wave — entry-table rename (breaking, same release)
+#### CMS-in-CMS polish wave — entry-table rename (breaking, same release)
 
 Adopts the `show-user-input` → `entry-table` style rename from core `0.1.33`
-and `@selfhelp/shared` `1.21.5` (wave previously staged as shared `3.0.0`):
+and `@tpfwb/shared` `1.21.5` (wave previously staged as shared `3.0.0`):
 
 - The renderer is `components/styles/forms/EntryTable.tsx` (+
   `entryTableColumns.ts`), dispatched on `style_name: 'entry-table'` with the
@@ -532,7 +597,7 @@ and `@selfhelp/shared` `1.21.5` (wave previously staged as shared `3.0.0`):
   button keeps honouring `_can_delete`, and the Edit action appears when
   `edit_url` is set and `_can_edit !== false`.
 
-Consumes `@selfhelp/shared` `1.21.5` (the DB-routing / CMS-apps / navigation /
+Consumes `@tpfwb/shared` `1.21.5` (the DB-routing / CMS-apps / navigation /
 entry-binding wave previously staged as shared `2.0.0`–`3.0.1`). Raised
 `supports.core` through `>=0.1.36` for `load_record_from` + field-based entry
 binding while the **package version stays `0.1.33`** — that is intentional:
@@ -540,9 +605,9 @@ mobile-preview image SemVer did not need a separate bump for every core minor
 in this wave; use `release-manifest.json` `supports.core` (not the package
 patch) to judge core pairing.
 
-## 0.1.32
+### 0.1.32
 
-### Menu-builder navigation (breaking cleanup)
+#### Menu-builder navigation (breaking cleanup)
 
 Replaces the page-level `mobile_nav_render` / exclusive global shell model with
 first-class menus from `GET /cms-api/v1/navigation`:
@@ -563,16 +628,16 @@ first-class menus from `GET /cms-api/v1/navigation`:
 - Removed exclusive `globalNavRender` store, standalone `menu.tsx` route, and
   `SegmentedChildPages`.
 
-Consumes `@selfhelp/shared` `1.21.0` (`INavigationPayload`, branch-nav helpers,
+Consumes `@tpfwb/shared` `1.21.0` (`INavigationPayload`, branch-nav helpers,
 `isOnAnyMobileMenuFromPayload`). Raised `supports.core` `>=0.1.31` → `>=0.1.32`.
 
-## 0.1.31
+### 0.1.31
 
-### Navigation pages, nav rendering & page icons (host issue #30)
+#### Navigation pages, nav rendering & page icons (host issue #30)
 
 Pages can act as navigation hubs with per-platform icons and render types.
 Mobile adds `lucide-react-native` and a `PageMenuIcon` component that draws the
-page's `mobile_icon` from the curated `MOBILE_ICON_SET` (`@selfhelp/shared`),
+page's `mobile_icon` from the curated `MOBILE_ICON_SET` (`@tpfwb/shared`),
 with a text-glyph fallback, used by the drawer, bottom tabs, and segmented child
 pages. A mobile navigation renderer registry (`segmented-tabs` default,
 `bottom-tabs`, `drawer`, `hero-cards`) reads `mobile_nav_render` and a page with
@@ -581,7 +646,7 @@ block (`CmsPageScreen`); deeper levels drill down via the Expo Router stack. The
 global shell (bottom-tabs vs drawer) is configurable via `useMobileShellStore`
 (default `bottom-tabs`).
 
-Consumes `@selfhelp/shared >=1.19.0` (the `navigation` module +
+Consumes `@tpfwb/shared >=1.19.0` (the `navigation` module +
 `mobile_icon`/`mobile_nav_render` on `IPageItem`/`IPageContent`; caret bumped
 `^1.18.0` → `^1.19.0`).
 
@@ -590,7 +655,7 @@ contract (`IPageContent.modal_width`/`modal_height`). Those fields are **web
 only** — the mobile app opens an `open_in_modal` page as a normal screen — so this
 is a dependency-floor bump with **no mobile behavior change**.
 
-### DB-driven public routing for deep links (host issue #30)
+#### DB-driven public routing for deep links (host issue #30)
 
 Public page resolution moves from client-side slug parsing to the host's new
 DB-driven resolver. `pageService` gains `resolvePageByPath(path)` which calls the
@@ -602,12 +667,12 @@ routes.
 
 Because public pages and deep links are now resolved through `/pages/resolve`,
 which first ships in core `0.1.31`, `supports.core` is raised `>=0.1.19` →
-`>=0.1.31`. Pairs with `@selfhelp/shared >=1.18.0` (route-metadata types +
+`>=0.1.31`. Pairs with `@tpfwb/shared >=1.18.0` (route-metadata types +
 `PAGES.RESOLVE`).
 
-## 0.1.30
+### 0.1.30
 
-### show-user-input headers honour the data-column display name (issue #56 v2)
+#### show-user-input headers honour the data-column display name (issue #56 v2)
 
 The mobile `show-user-input` card list rendered raw data keys as labels. After
 the host's Interpolation v2 switch, entries are keyed by the immutable
@@ -624,11 +689,11 @@ on an older host (entries keyed by name, no `field_labels`) every branch falls
 back to the key, preserving the previous behaviour, so `supports.core` stays
 `>=0.1.19 <0.2.0`.
 
-## 0.1.29
+### 0.1.29
 
-### Fix installed Live Preview native-link replay on web
+#### Fix installed Live Preview native-link replay on web
 
-The installed `selfhelp-mobile-preview` image could still stall on the mobile
+The installed `tpfwb-mobile-preview` image could still stall on the mobile
 pane's "Starting up..." screen after successfully loading the iframe and
 exchanging the one-time preview code. The remaining trigger was not the backend
 or the exchange response: `NativeBootstrap` was still running the native
@@ -642,11 +707,11 @@ initial-link subscription and OTA startup check for web runtimes. Native iOS and
 Android still install the same startup side effects as before. No backend
 contract change; `supports.core` stays `>=0.1.19 <0.2.0`.
 
-## 0.1.28
+### 0.1.28
 
-### Fix the production Live Preview navigation throttle for the full embed query
+#### Fix the production Live Preview navigation throttle for the full embed query
 
-The installed `selfhelp-mobile-preview` image could still hang on the
+The installed `tpfwb-mobile-preview` image could still hang on the
 "Starting up…" splash with Chromium logging *"Throttling navigation to prevent
 the browser from hanging"* even after 0.1.27 stripped the one-time
 `previewSession` code. In production the remaining embed params (`embed`,
@@ -662,9 +727,9 @@ language, modal mode, and bridge origin are unchanged; only Expo Router stops
 seeing preview-only query params. No backend contract change; `supports.core`
 stays `>=0.1.19 <0.2.0`.
 
-## 0.1.27
+### 0.1.27
 
-### Fix the Live Preview "Starting up…" hang (previewSession navigation flood)
+#### Fix the Live Preview "Starting up…" hang (previewSession navigation flood)
 
 The embedded mobile Live Preview could hang indefinitely on the "Starting up…"
 splash with Chromium logging *"Throttling navigation to prevent the browser from
@@ -694,11 +759,11 @@ contract change; `supports.core` stays `>=0.1.19 <0.2.0`. Verify after updating
 that `/mobile-preview/version.json` reports `0.1.27` and the embedded frame
 reaches the requested page instead of stalling on "Starting up…".
 
-## 0.1.26
+### 0.1.26
 
-### Re-ship the production Live Preview fix (clean image rebuild)
+#### Re-ship the production Live Preview fix (clean image rebuild)
 
-Version-only bump that re-publishes the `selfhelp-mobile-preview` image so the
+Version-only bump that re-publishes the `tpfwb-mobile-preview` image so the
 0.1.25 production-preview fix actually reaches running instances.
 
 Background: 0.1.25 fixed the READY/NAVIGATED loop that struck the **installed**
@@ -717,12 +782,12 @@ reports `0.1.26` after updating.
 
 No code or contract change versus 0.1.25; `supports.core` stays `>=0.1.19`.
 
-## 0.1.25
+### 0.1.25
  - fix mobile preview for production
 
-## 0.1.24
+### 0.1.24
 
-### Live Preview no longer publishes its temporary startup route
+#### Live Preview no longer publishes its temporary startup route
 
 The embedded web preview now waits until its requested initial page is visible
 and the bridge has announced `READY` before sending `NAVIGATED` messages to the
@@ -731,16 +796,16 @@ shell's canonical page while `GateController` is still applying its initial
 `router.replace()`, which could trigger Chromium's navigation throttling and
 leave the mobile pane stuck on "Starting the mobile preview…".
 
-### Web preview no longer initializes Expo push notifications
+#### Web preview no longer initializes Expo push notifications
 
 The web build now resolves notification helpers to a platform-specific no-op
 module that does not import `expo-notifications`. This removes Expo's unsupported
 web push-token listener warning while leaving Android and iOS notification
 registration unchanged.
 
-## 0.1.23
+### 0.1.23
 
-### Off-menu pages open as a modal — now a GLOBAL rule
+#### Off-menu pages open as a modal — now a GLOBAL rule
 
 The "an OFF-MENU page (no drawer/tab entry) opens as a MODAL sheet over the
 current page, an ON-MENU page routes full-screen" rule used to live only in
@@ -762,9 +827,9 @@ now behaves identically in the native app **and** inside the web-export live
 preview, where the route guard intentionally defers to the preview boot router —
 previously letting an off-menu survey redirect render full-screen in the preview.
 
-## 0.1.22
+### 0.1.22
 
-### Host-owned navigation for plugin in-content redirects (live preview parity)
+#### Host-owned navigation for plugin in-content redirects (live preview parity)
 
 Adds `IMobileHostServices.navigate(target, external?)` to the mobile host-services
 bridge (`services/pluginHostServices.ts`), implemented with Expo Router
@@ -777,20 +842,20 @@ This fixes the **live preview** symptom where a survey redirect behaved
 "weirdly" while it worked in the standalone app: the plugin's web fallback did a
 same-window `location.assign`, which navigated (and broke) the embedded preview
 iframe instead of the app. With host navigation the redirect routes through the
-app router in BOTH surfaces. Requires `@selfhelp/shared` `^1.17.0`
+app router in BOTH surfaces. Requires `@tpfwb/shared` `^1.17.0`
 (`MOBILE_RENDERER_VERSION` `0.3.0`), which the preview image now advertises.
 
-### Re-adds SurveyJS to the curated preview bundle (at 0.3.3)
+#### Re-adds SurveyJS to the curated preview bundle (at 0.3.3)
 
-`web-preview/preview-plugins.json` bundles `sh2-shp-survey-js@0.3.3` again (it was
+`web-preview/preview-plugins.json` bundles `tpfwb-pl-survey_js@0.3.3` again (it was
 dropped in 0.1.21 while the mobile package's npm publish was unblocked). The
 0.3.3 survey renderer ships the self-contained-font fix (no `fonts.gstatic.com`)
 and the host-navigation redirect fix, so the live preview renders the survey with
 no blocked font requests and correct redirects.
 
-## 0.1.20
+### 0.1.20
 
-### Live Preview: bottom tab bar no longer disappears with the device frame off
+#### Live Preview: bottom tab bar no longer disappears with the device frame off
 
 Fixes the CMS **Live Preview** symptom where the mobile pane rendered the page
 content and the drawer menu worked, but the **bottom tab bar was missing** —
@@ -808,7 +873,7 @@ The frame-off path now injects a small base stylesheet that binds
 framed mode bounds the root. The app scrolls internally and the tab bar stays
 pinned to the bottom, with or without the device frame. No contract change.
 
-### Live Preview: hide the desktop scrollbar so the preview looks like a device
+#### Live Preview: hide the desktop scrollbar so the preview looks like a device
 
 The web preview showed a permanent desktop scrollbar track down the right edge,
 which made the embedded mobile pane read like a web page rather than a phone —
@@ -820,9 +885,9 @@ trackpad, touch, and keyboard; only the visible track is removed. The rule is
 scoped to that injected tag, so it only affects the dev / web-preview builds,
 never production native. No contract change.
 
-## 0.1.19
+### 0.1.19
 
-### Live Preview: theme syncs live, language is URL-bound (no more loop)
+#### Live Preview: theme syncs live, language is URL-bound (no more loop)
 
 Fixes the CMS **Live Preview** symptom where the embedded mobile frame stayed on
 "Starting up…" with the console looping endlessly, the network log flooding with
@@ -868,7 +933,7 @@ The fix splits the two preferences by cost:
   stored choice → device locale, and the in-app language switcher still calls
   `setLanguage`.
 
-### Off-menu pages open as a modal on direct navigation too
+#### Off-menu pages open as a modal on direct navigation too
 
 - **`app/(app)/[keyword].tsx`** now applies the same app-wide rule as in-app
   navigation (`usePageNavigation`): visiting an OFF-MENU page directly (typed URL,
@@ -877,9 +942,9 @@ The fix splits the two preferences by cost:
   full-screen, and the Live Preview embed is exempt (its own router already owns
   the modal decision).
 
-## 0.1.18
+### 0.1.18
 
-### Live Preview: the embedded frame can no longer hang on "Starting up…"
+#### Live Preview: the embedded frame can no longer hang on "Starting up…"
 
 Fixes the long-standing CMS **Live Preview** symptom where clicking *reload*
 (or toggling the mobile pane) left the embedded mobile frame stuck on the
@@ -898,31 +963,31 @@ loaded fine.
   ceiling timer that always releases the splash. Internal-only; no API, schema,
   or bridge-contract change.
 
-## 0.1.17
+### 0.1.17
 
-### Live Preview: shared theme + language with the web pane
+#### Live Preview: shared theme + language with the web pane
 
 The embedded mobile frame now mirrors the colour scheme and language of the CMS
 **Live Preview** web pane, both ways.
 
 - **Theme + language sync (`components/preview/PreviewSyncBridge.tsx`).** The
-  bridge applies a `selfhelp-preview:set-preferences` push from the shell (flips
+  bridge applies a `tpfwb-preview:set-preferences` push from the shell (flips
   `useThemeStore` and switches language via `setLanguage`, no reload) and reports
   a local change made in the mobile profile back with
-  `selfhelp-preview:preferences-changed`, so changing dark/light or the language
+  `tpfwb-preview:preferences-changed`, so changing dark/light or the language
   in either pane updates the other. A per-frame guard stops the two panes from
-  ping-ponging. Requires `@selfhelp/shared >= 1.15.3`; pairs with frontend
+  ping-ponging. Requires `@tpfwb/shared >= 1.15.3`; pairs with frontend
   `>= 0.1.39`.
 
-## 0.1.16
+### 0.1.16
 
-### Live Preview: off-menu pages open as a modal during synced navigation
+#### Live Preview: off-menu pages open as a modal during synced navigation
 
 Closes the gap where navigating the synced **Live Preview** to an off-menu page
 showed it full-screen instead of as a modal.
 
 - **Off-menu navigate commands open a modal (`components/preview/PreviewSyncBridge.tsx`).**
-  An inbound `selfhelp-preview:navigate` from the shell now applies the **same
+  An inbound `tpfwb-preview:navigate` from the shell now applies the **same
   app-wide rule as in-app navigation** (`components/shell/usePageNavigation.ts`):
   an **off-menu** keyword (footer-only / unassigned / headless / unknown, e.g.
   `impressum`) opens as a **modal sheet** over the current page instead of routing
@@ -937,9 +1002,9 @@ showed it full-screen instead of as a modal.
   "not supported on web" noise and the listener is a no-op. Native iOS/Android push
   behaviour is unchanged.
 
-## 0.1.15
+### 0.1.15
 
-### App-wide off-menu page modals, status-aware page errors, in-frame debug FAB
+#### App-wide off-menu page modals, status-aware page errors, in-frame debug FAB
 
 Generalises the preview-only "off-menu page opens as a modal" behaviour into
 **core app navigation**, gives CMS pages the same not-found / no-access /
@@ -979,19 +1044,19 @@ inside the embedded CMS **Live Preview** frame (pairs with frontend `>= 0.1.36`)
   editor can switch language from the mobile profile; the CMS toolbar's language
   control still works (both drive the same `setLanguage`, last action wins).
 
-## 0.1.14
+### 0.1.14
 
-### CMS Live Preview sync bridge + draft banner
+#### CMS Live Preview sync bridge + draft banner
 
-Adopts the `@selfhelp/shared >= 1.15.2` Live Preview bridge contract so the
+Adopts the `@tpfwb/shared >= 1.15.2` Live Preview bridge contract so the
 embedded mobile preview stays on the **same page** as the web frame, and makes
 draft mode unmistakable inside the device frame (supports the redesigned CMS
 **Live Preview**, frontend `>= 0.1.35`).
 
 - **Sync bridge (`components/preview/PreviewSyncBridge.tsx`).** When the frame is
   embedded with `previewShell=1`, it reports every in-app navigation up to the
-  Live Preview shell (`selfhelp-preview:navigated`, with the page keyword) and
-  accepts a `selfhelp-preview:navigate` command down from the shell — performing a
+  Live Preview shell (`tpfwb-preview:navigated`, with the page keyword) and
+  accepts a `tpfwb-preview:navigate` command down from the shell — performing a
   **soft** Expo Router `replace` (no reload) so the mobile frame follows the web
   one and vice-versa. The shell owns the canonical page and ignores the echo of a
   command it just sent, so web↔mobile never ping-pong. Messages are only
@@ -1011,9 +1076,9 @@ draft mode unmistakable inside the device frame (supports the redesigned CMS
   preview session, backend override, draft/language settings, and bridge origin
   instead of dropping into the development server picker.
 
-## 0.1.13
+### 0.1.13
 
-### Reload-resilient CMS Live Preview session + dark-mode login fix
+#### Reload-resilient CMS Live Preview session + dark-mode login fix
 
 Makes the in-browser mobile preview survive reloads and HMR (so the redesigned
 CMS **Live Preview**, frontend `>= 0.1.34`, no longer bricks or freezes when a
@@ -1035,9 +1100,9 @@ frame reloads), and fixes the login accent in dark mode.
   falling back to the theme primary in dark mode so the button and the
   reset/register links stay legible; light mode is unchanged.
 
-## 0.1.12
+### 0.1.12
 
-### Off-menu pages open as a modal in the CMS Live Preview
+#### Off-menu pages open as a modal in the CMS Live Preview
 
 Supports the new full-screen CMS **Live Preview** (frontend `>= 0.1.33`): a page
 that is **not on the navigation menu** has no menu entry to reach it, so the
@@ -1061,13 +1126,13 @@ as before.
 - **`isKeywordOnMenu` nav helper** added to `components/shell/navigationUtils.ts`
   and covered, with the `modal` parsing, by the contract unit tests.
 
-## 0.1.11
+### 0.1.11
 
-### Mobile preview web image (`selfhelp-mobile-preview`)
+#### Mobile preview web image (`tpfwb-mobile-preview`)
 
 Adds a dedicated **web-export build mode** so the Expo app can be served as the
 in-browser mobile preview embedded by the CMS page editor. This is the mobile
-half of the cross-repo Mobile Preview Service (core >= 0.1.19, `@selfhelp/shared`
+half of the cross-repo Mobile Preview Service (core >= 0.1.19, `@tpfwb/shared`
 >= 1.14.25, manager >= 1.6.5).
 
 - **`APP_WEB_PREVIEW` build mode + embed contract.** `config/webPreviewContract.ts`
@@ -1097,18 +1162,18 @@ half of the cross-repo Mobile Preview Service (core >= 0.1.19, `@selfhelp/shared
   + `release-manifest.json`, and `repository_dispatch`es the registry to auto-stage
   the release. The descriptor now also emits **top-level**, range-cleaned
   `reactNativeVersion` / `expoSdkVersion` (alongside the raw `builtFrom.*`
-  provenance), matching `@selfhelp/shared` `MobilePreviewRelease` (>= 1.14.26) and
+  provenance), matching `@tpfwb/shared` `MobilePreviewRelease` (>= 1.14.26) and
   the registry schema — so the manager's dual-axis plugin gate reads them on both
   the auto-staging AND the manual `assemble-release --from` publish path.
 - **Preview session exchange uses the shared contract.**
   `services/mobilePreviewSession.ts` now imports `MOBILE_PREVIEW_ENDPOINTS.EXCHANGE`
-  and `IMobilePreviewExchangeResponse` from `@selfhelp/shared` instead of a local
+  and `IMobilePreviewExchangeResponse` from `@tpfwb/shared` instead of a local
   path constant + ad-hoc envelope type, so the one-time-code → scoped-JWT exchange
   stays in lockstep with the backend contract.
 
-## 0.1.10
+### 0.1.10
 
-### Fix anonymous page load: stop the `preview=true` 401 loop, reach login again
+#### Fix anonymous page load: stop the `preview=true` 401 loop, reach login again
 
 Adapts the client to the backend anonymous-access hardening (core >= 0.1.18),
 which now rejects an anonymous `preview=true` request with `401`. Two coupled
@@ -1128,9 +1193,9 @@ fixes so the app loads cleanly and can always reach the login screen:
   settle into its error→login redirect. Now a genuine 401/403 surfaces, the
   screen redirects to `/(public)/login`, and the loop is gone.
 
-## 0.1.9
+### 0.1.9
 
-### Dark-mode parity for the remaining auth + form renderers
+#### Dark-mode parity for the remaining auth + form renderers
 
 The cross-repo style audit (2026-06-22) found five renderers that bypassed the
 theme seam and re-inlined hard-coded hex, so they rendered black-on-dark
@@ -1157,14 +1222,14 @@ theme seam and re-inlined hard-coded hex, so they rendered black-on-dark
   hard-coded `#dee2e6` to theme tokens.
 - **`components/styles/media/ImageStyle.tsx`.** Dropped the dead `width`/`height`
   field reads (no such DB fields — image sizing is web-only `web_width` /
-  `web_height`), matching the `IImageStyle` cleanup in `@selfhelp/shared` 1.14.23.
+  `web_height`), matching the `IImageStyle` cleanup in `@tpfwb/shared` 1.14.23.
 
-## 0.1.8
+### 0.1.8
 
-### Select multi-select + bottom-sheet theming, nicer timeline
+#### Select multi-select + bottom-sheet theming, nicer timeline
 
 Live verification surfaced three mobile issues; all fixed and re-verified in
-light + dark. Requires `@selfhelp/shared` ≥ 1.14.19.
+light + dark. Requires `@tpfwb/shared` ≥ 1.14.19.
 
 - **`components/ui/adapters/oss/MobileSelect.tsx`.** Now supports multi-select
   (`multiple`, from the CMS `is_multiple` field) via HeroUI Native's
@@ -1185,12 +1250,12 @@ light + dark. Requires `@selfhelp/shared` ≥ 1.14.19.
   (was a hard-coded `#228be6` dot and a pale, disconnected `#dee2e6` rail that
   looked broken in dark mode).
 
-## 0.1.7
+### 0.1.7
 
-### Mobile-only (HeroUI Native) style capabilities
+#### Mobile-only (HeroUI Native) style capabilities
 
 Renders the new `mobile_*` CMS fields (backend migration `Version20260622145334`,
-`@selfhelp/shared` ≥ 1.14.18) — HeroUI Native props that have no web/Mantine
+`@tpfwb/shared` ≥ 1.14.18) — HeroUI Native props that have no web/Mantine
 equivalent, so authors tune the native look from the CMS. Verified open → select
 → close and theme legibility on Expo-web in light **and** dark.
 
@@ -1223,9 +1288,9 @@ equivalent, so authors tune the native look from the CMS. Verified open → sele
 - **`components/styles/forms/Checkbox.tsx` + `MobileCheckbox.tsx`.** Read
   `mobile_checkbox_variant` and forward it as HeroUI Native `variant`.
 
-## 0.1.6
+### 0.1.6
 
-### Interactive renderers: working `select`, `datepicker`, `color-input`, `tabs`
+#### Interactive renderers: working `select`, `datepicker`, `color-input`, `tabs`
 
 Live Expo-web verification surfaced four interactive renderers that did not
 function on mobile: the `select` dropdown never opened, `datepicker` /
@@ -1256,7 +1321,7 @@ now work and stay theme-aware in both schemes.
   `TabsContext`): renders its interpolated label + children stacked, so it still
   shows content when used outside a `Tabs` container.
 
-### Dark-mode + `shared_color` fixes across the form/interactive renderers
+#### Dark-mode + `shared_color` fixes across the form/interactive renderers
 
 Live Expo-web verification of the `qa-style-showcase` page in dark mode surfaced
 seven renderers that painted with literal hexes (white-on-dark surfaces, an
@@ -1274,7 +1339,7 @@ mobile exactly like on web.
   `[off, on]` tuple (off = theme `border`), so the "on" track honours the
   authored accent (was always blue). `selectedColor` is declared as a local
   module augmentation of `IMobileSwitchProps` in
-  `components/ui/adapters/types.ts` until it lands in `@selfhelp/shared`.
+  `components/ui/adapters/types.ts` until it lands in `@tpfwb/shared`.
 - **`components/styles/forms/Slider.tsx` / `RangeSlider.tsx`.** Tint
   `HeroSlider.Fill` from `shared_color` (was always blue).
 - **`components/styles/forms/Radio.tsx`.** Option labels use `colors.text`
@@ -1284,11 +1349,11 @@ mobile exactly like on web.
   `colors.surfaceMuted` instead of a hard-coded `#e9ecef` (was a light bar on a
   dark page).
 
-### Form capability pass: text-input / textarea keyboard knobs + progress radius
+#### Form capability pass: text-input / textarea keyboard knobs + progress radius
 
 The mobile `text-input` and `textarea` renderers now honour the new
 cross-platform `shared_max_length` and the `mobile_*` native keyboard knobs, and
-`progress-root` honours `shared_radius`. Requires `@selfhelp/shared` ≥ 1.14.17.
+`progress-root` honours `shared_radius`. Requires `@tpfwb/shared` ≥ 1.14.17.
 
 - **`components/ui/adapters/oss/MobileInput.tsx` / `MobileTextarea.tsx`.** Pass
   through the new `maxLength` + `autoCapitalize` adapter props (input also already
@@ -1302,7 +1367,7 @@ cross-platform `shared_max_length` and the `mobile_*` native keyboard knobs, and
   the bar's `borderRadius` via the shared `RADIUS_PX` token), mirroring the
   single `progress` renderer.
 
-### Inline rich-text reaches mobile (text style)
+#### Inline rich-text reaches mobile (text style)
 
 CMS inline formatting (bold / italic / underline / link) authored on the web now
 renders on the mobile app — the cross-platform goal. React Native `<Text>` cannot
@@ -1315,7 +1380,7 @@ nested `<Text>` runs instead of stripping the markup to plain text.
   typography (size/colour/align) stays on the outer `<Text>`.
 - **`components/renderer/sanitizeContent.ts`.** Added `parseInlineRich`,
   `hasInlineFormatting`, and the `IInlineNode` type — behaviour-identical local
-  copies of the `@selfhelp/shared` 1.14.14 `content` helpers (same transitional
+  copies of the `@tpfwb/shared` 1.14.14 `content` helpers (same transitional
   pattern as `stripHtmlToText`). Block tags + `<br>` collapse to spaces; JSON
   payloads pass through untouched.
 - **`components/renderer/useField.ts`.** Added `useInlineFormattedField`, the
@@ -1328,7 +1393,7 @@ nested `<Text>` runs instead of stripping the markup to plain text.
   `blockquote_content`) and `ListItem.tsx` (`list_item_content`) also render the
   inline subset via `<InlineText>` instead of stripping it.
 
-### Mobile rich-text editor (lightweight toolbar)
+#### Mobile rich-text editor (lightweight toolbar)
 
 The `rich-text-editor` style is now an actual editor on mobile instead of a raw
 HTML `TextInput`. A themed toolbar applies the same safe inline subset the
@@ -1345,7 +1410,7 @@ renderers understand, so what an author formats is what the page shows.
 - **Tests.** `__tests__/unit/richTextMarkup.test.mjs` (new) covers the wrapping,
   empty-selection, clamping, and round-trip cases.
 
-### Text / media / interactive field pass
+#### Text / media / interactive field pass
 
 Mobile renderers now read the new fields added by backend migration
 `Version20260622110041`:
@@ -1360,7 +1425,7 @@ Mobile renderers now read the new fields added by backend migration
 - **`audio`** / **`video`** — `has_controls` / `media_loop` / `media_autoplay`
   (+ `media_muted` for video) playback toggles; `video` reads `video_src`.
 
-### Carousel renders child sections as slides
+#### Carousel renders child sections as slides
 
 `components/styles/media/Carousel/*` — the carousel paged an empty `sources`
 field and therefore rendered nothing. It now pages through its **child sections**
@@ -1368,7 +1433,7 @@ field and therefore rendered nothing. It now pages through its **child sections*
 container width with `onLayout` so snapping aligns, and themes the active /
 inactive dots with `useAppColors`. Swipe + prev/next arrows verified.
 
-### Dark-mode polish
+#### Dark-mode polish
 
 Replaced hardcoded light colours that looked wrong on dark backgrounds with
 `useAppColors` tokens: `Kbd` (surface/border/text), `Highlight` (surrounding
@@ -1376,12 +1441,12 @@ text + dark ink on the light marker), `Indicator` (badge ring now matches the
 page background instead of glaring white), the carousel dots, and the
 `video`/`audio` empty states.
 
-## 0.1.5
+### 0.1.5
 
-### Layout styles cross-platform pass (box, container, paper, center, group, stack, flex, grid, grid-column, simple-grid, space, divider, scroll-area)
+#### Layout styles cross-platform pass (box, container, paper, center, group, stack, flex, grid, grid-column, simple-grid, space, divider, scroll-area)
 
 Aligns the mobile layout renderers with backend migration `Version20260622063129`
-and `@selfhelp/shared` `1.14.13`. The layout styles carried most sizing/behaviour
+and `@tpfwb/shared` `1.14.13`. The layout styles carried most sizing/behaviour
 under `web_*`, so on mobile they were barely configurable (and several renderers
 read field names the migration renamed, so they had silently stopped working).
 Every portable property now reads the promoted `shared_*` field through the shared
@@ -1419,7 +1484,7 @@ mapper.
   shared mapper.
 - **`flex` / `group` / `stack` / `grid` / `center`.** Gained the cross-platform
   width/height (center also min/max) via the sizing helper.
-- **`css_mobile` colour lockstep (via `@selfhelp/shared` `1.14.13`).** The web
+- **`css_mobile` colour lockstep (via `@tpfwb/shared` `1.14.13`).** The web
   `css`/`css_mobile` dropdown offers the standard Tailwind colour scale
   (`bg-blue-500`, `text-white`, …), but those names are oklch-based and unknown to
   the RN/Uniwind preset, so colour demos on the showcase page rendered with **no
@@ -1431,12 +1496,12 @@ mapper.
   author's dropdown colour picks now actually paint on Expo/RN. Locked in by new
   cases in `__tests__/unit/sectionClasses.test.mjs`.
 
-## 0.1.4
+### 0.1.4
 
-### `card` / `card-segment` / `checkbox` / `chip` / `code` / `title` / `register` style-polish wave
+#### `card` / `card-segment` / `checkbox` / `chip` / `code` / `title` / `register` style-polish wave
 
 Aligns the mobile renderers with the backend `Version20260619191224` field wave
-and `@selfhelp/shared` `1.14.10`. Field-name promotions, new cross-platform
+and `@tpfwb/shared` `1.14.10`. Field-name promotions, new cross-platform
 config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
 
 - **`card` (`components/styles/layout/Card.tsx`).** Renders the new optional
@@ -1451,7 +1516,7 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   intentionally not read.
 - **`checkbox` (`Checkbox.tsx` + `MobileCheckbox` adapter).** Honours the promoted
   `shared_label_position` on mobile (was web-only) through the new additive
-  `IMobileCheckboxProps.labelPosition` (`@selfhelp/shared` 1.14.10); `left` places
+  `IMobileCheckboxProps.labelPosition` (`@tpfwb/shared` 1.14.10); `left` places
   the label before the box (`flex-row-reverse`).
 - **`chip` (`Chip.tsx`).** The resting (unselected) look now honours
   `shared_chip_variant` (renamed from `web_chip_variant`) via the new shared
@@ -1479,9 +1544,9 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   missing-id case). (`components/renderer/PageRenderer.tsx`,
   `components/styles/auth/Register.tsx`)
 
-## 0.1.3
+### 0.1.3
 
-### `accordion` / `accordion-item` HeroUI Native rebuild
+#### `accordion` / `accordion-item` HeroUI Native rebuild
 - **The accordion is rebuilt on the HeroUI Native `Accordion` compound**
   (`Accordion` / `.Item` / `.Trigger` / `.Indicator` / `.Content`) — themed,
   animated, with separators — replacing the hand-rolled `View`/`Pressable`/`Text`
@@ -1493,16 +1558,16 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   through `useAppColors()` and the surfaces/animations through the theme-aware
   HeroUI components, so the accordion is legible in light + dark.
 - **More cross-platform config.** The mobile accordion now honours
-  `shared_accordion_variant` (via `@selfhelp/shared`
+  `shared_accordion_variant` (via `@tpfwb/shared`
   `mapAccordionVariantToHeroUiVariant` → HeroUI `default`/`surface`) and
   `shared_radius` (surface container radius), in addition to `shared_multiple`.
 - **Optional item subtitle.** `accordion-item` renders the new `description`
-  content field as a muted subtitle under the label. Requires `@selfhelp/shared`
+  content field as a muted subtitle under the label. Requires `@tpfwb/shared`
   `1.14.8`.
 
-## 0.1.2
+### 0.1.2
 
-### `alert` / `badge` / `avatar` / `login` style-polish wave
+#### `alert` / `badge` / `avatar` / `login` style-polish wave
 - **Alert is now dismissible on mobile.** The `web_with_close_button` field was
   renamed to the cross-platform `closable` (common scope) in the backend, so the
   mobile `Alert` renderer now honours it: when set it shows a themed `×` dismiss
@@ -1537,12 +1602,12 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   this wave. These renderers read the new/renamed fields by name through the
   existing shared mapper; the fields themselves ship in the backend `0.1.15`
   style-schema contract (migration `Version20260619131830`).
-- **Aligned `@selfhelp/shared` to the published `1.14.7`** (was `^1.14.5` with a
+- **Aligned `@tpfwb/shared` to the published `1.14.7`** (was `^1.14.5` with a
   stale, never-published `1.15.0` lingering in `node_modules`) so the mobile app
   and the web frontend now consume the exact same published contract version.
   `1.14.7` adds the `IMobileButtonProps.accentColor` passthrough used below.
 
-### Adapter & login polish (HeroUI Native on `react-native-web`)
+#### Adapter & login polish (HeroUI Native on `react-native-web`)
 - **Visible input borders.** `MobileInput` and `MobileTextarea`
   (`components/ui/adapters/oss/`) now set an explicit themed `borderColor` /
   `backgroundColor` / text + placeholder colour via the `style` prop. HeroUI
@@ -1559,7 +1624,7 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   button and its links stay consistent. The links open the headless
   `reset-password` / `register` pages in a modal (`LoginAuxModal`).
 
-### Content sanitization (single global chokepoint)
+#### Content sanitization (single global chokepoint)
 - **All interpolated display text is sanitized.** `useInterpolatedField`
   (`components/renderer/useField.ts`) now runs every value through
   `stripHtmlToText` (`components/renderer/sanitizeContent.ts`) after
@@ -1568,7 +1633,7 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   fields survive. Covered by `__tests__/unit/sanitizeContent.test.mjs` (+ updated
   `useField.test.mjs`).
 
-### Dark-mode legibility across renderers
+#### Dark-mode legibility across renderers
 - **Renderers resolve authored colours through theme tokens.** Typography
   (`TextStyle`, `Title`, `Blockquote`, `Code`), layout (`Divider`), media
   (`Figure`), interactive (`Notification`), composite (`ListItem`,
@@ -1577,16 +1642,16 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   (lighter palette shade on dark backgrounds, theme text token as the default)
   instead of hard-coded near-black hexes, fixing dark-mode legibility.
 
-### Dev experience
+#### Dev experience
 - **Suppress the benign `[colorKit.RGB]` warning.** HeroUI Native's colour
   parser logs `[colorKit.RGB] An error occurred …` on `react-native-web`, which
   Expo surfaced as a stuck, un-closable LogBox toast. Added a `BENIGN_PATTERNS`
   entry in `config/devWarnings.ts` so it is filtered before reaching the console /
   LogBox.
 
-## 0.1.1
+### 0.1.1
 
-### Theme selector, account sheet, and themed debug tree
+#### Theme selector, account sheet, and themed debug tree
 - **Three-way colour scheme (`light` / `dark` / `auto`).** New `stores/themeStore.ts`
   (persisted via `secureStore`) drives `Uniwind.setTheme` from `ThemeProvider`,
   defaulting to `auto` (follow the OS). New `hooks/useAppColors.ts` exposes a
@@ -1607,12 +1672,12 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   Expo LogBox overlay was stacking on top of the UI on web. Dev-only; native and
   production builds are unaffected.
 
-### Mobile CMS rendering plan — adapter contract & functional controls
-- **Single-source mobile UI adapter contract.** Bumped `@selfhelp/shared` to
+#### Mobile CMS rendering plan — adapter contract & functional controls
+- **Single-source mobile UI adapter contract.** Bumped `@tpfwb/shared` to
   `^1.11.0`, which now owns the adapter contract (`IMobileUiAdapters` +
   `IMobile*Props`). `components/ui/adapters/types.ts` re-exports it (keeping only
   the build-tier helper `getMobileUiTier` local), and the private
-  `@selfhelp/mobile-pro-ui` package consumes the same source — no more
+  `@tpfwb/mobile_pro_ui` package consumes the same source — no more
   hand-synced copies (mobile rendering plan 8.3 / 9).
 - **Per-capability Pro composition.** `components/ui/adapters/index.ts` composes
   the active set as `ossAdapters + proOverrides` (`composeMobileAdapters`), so a
@@ -1632,7 +1697,7 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   editable source field with a live HTML preview (documented subset) that
   preserves submitted data. The read-only rich-text viewer was removed.
 
-### HeroUI (mobile) / Mantine (web) style architecture
+#### HeroUI (mobile) / Mantine (web) style architecture
 - **One style name, two renderers.** A CMS style now renders a Mantine component
   on web and a HeroUI Native component on mobile, with no platform-named styles in
   either renderer. The web frontend's duplicate `mantine/heroui/` folder (13
@@ -1641,7 +1706,7 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   mapper.
 - **Three-bucket field model.** Cross-platform semantic fields (`size`, `spacing`,
   `radius`, `intent`, state booleans, `full_width`) are shared/unprefixed and
-  resolved per-platform by `@selfhelp/shared/src/theme/semantic.ts`
+  resolved per-platform by `@tpfwb/shared/src/theme/semantic.ts`
   (`resolveSharedStyleForWeb` / `resolveSharedStyleForMobile`); `web_*` configures
   Mantine-only extras and `mobile_*` configures HeroUI-only extras.
 - **Mobile reads through the mapper.** Interactive styles (`button`, `badge`,
@@ -1655,11 +1720,11 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
 - **Pro tier = OSS fallback only for Pro components.** Free styles render via
   `heroui-native`; Pro-tier components HeroUI Native doesn't ship (e.g. `badge`,
   `theme-icon`, `indicator`, `notification`) render clean React Native fallbacks,
-  with the polished versions reserved for `@selfhelp/mobile-pro-ui` behind the
+  with the polished versions reserved for `@tpfwb/mobile_pro_ui` behind the
   adapter contract.
 
-### CMS Styles
-- **Kebab-case style names.** Bumped `@selfhelp/shared` to `^1.8.0`, which renamed
+#### CMS Styles
+- **Kebab-case style names.** Bumped `@tpfwb/shared` to `^1.8.0`, which renamed
   the CMS `style_name` discriminator from camelCase to kebab-case, and updated the
   `styleImpls` registry keys to match: `entryList`→`entry-list`,
   `entryRecord`→`entry-record`, `entryRecordDelete`→`entry-record-delete`,
@@ -1668,7 +1733,7 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   styles as Unknown, so this must ship in lockstep with backend `>=0.1.14`.
   (`components/styles/index.ts`)
 
-### Tooling / Lint
+#### Tooling / Lint
 - **Lint is now a blocking CI gate.** `plugin-mobile-check.yml` runs
   `npm run lint -- --max-warnings=0` (after the license-header check, before the
   type-check). The strict, type-aware Expo flat config already existed but was
@@ -1680,7 +1745,7 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
   (`axios.create()`, `i18n.changeLanguage()`/`i18n.use()`); no application code
   or runtime behavior changed, and every correctness/type-safety rule stays on.
 
-### Testing (ecosystem testing strategy, Slice 9)
+#### Testing (ecosystem testing strategy, Slice 9)
 - Added `node --test` unit suites for the renderer helpers under
   `__tests__/unit/`: the CMS field readers (`readField`,
   `readStringField`, `readBooleanField`, `readNumberField`),
@@ -1704,31 +1769,31 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
 - Added `@types/react-dom` (devDependency) to type the `react-dom/server`
   render harness.
 
-### Plugin runtime
+#### Plugin runtime
 - Added `hooks/usePluginRealtime.ts`, a thin mobile wrapper around the
-  shared `usePluginRealtime` hook from `@selfhelp/shared/plugin-sdk`.
+  shared `usePluginRealtime` hook from `@tpfwb/shared/plugin-sdk`.
   It injects a `react-native-sse`-backed transport on iOS/Android (with
   the bearer token from the auth store) and falls back to the browser
   `EventSource` on web. Plugins running on mobile can import this
   module instead of the shared package and stay agnostic of platform
   differences.
-- Bumped `@selfhelp/shared` to `^1.0.4` so the new realtime hook + the
+- Bumped `@tpfwb/shared` to `^1.0.4` so the new realtime hook + the
   aligned `IPluginRegistry` / `IPluginLock` types are available on
   mobile.
 
-## 0.1.0
+### 0.1.0
 
-### App foundation
-- Started the SelfHelp mobile app as a standalone Expo project.
+#### App foundation
+- Started the TPF Workbench mobile app as a standalone Expo project.
 - Set up the core app structure so the project can run as a mobile app and a browser preview.
 - Added the main provider flow for app startup, loading state, and error handling.
 
-### Navigation and content
+#### Navigation and content
 - Added the main app shell with header, menu, page navigation, and profile area.
 - Wired the app to load CMS-driven pages and menus from the backend.
 - Added support for opening pages directly by URL, so refreshes and shared links can land on the right screen.
 
-### Look and feel
+#### Look and feel
 - Added the first round of reusable styles and screen layouts.
 - Created the first reusable style library for:
   auth screens (`Login`, `Profile`, `Register`, `ResetPassword`, `TwoFactorAuth`, `Validate`),
@@ -1741,18 +1806,18 @@ config, dark-mode fixes, and a HeroUI-Native-first `register` rebuild.
 - Introduced the phone preview frame for the web version so editors can see a mobile-like layout in the browser.
 - Added loading, error, and debug surfaces to make the app easier to use and review during development.
 
-### Platforms and builds
+#### Platforms and builds
 - Prepared the project for iOS, Android, and web preview.
 - Added local run scripts plus build/update commands for development, preview, and production flows.
 - Added instance/build configuration so different environments can point to different backends cleanly.
 - Added clearer setup notes for Expo Go testing, including local-network backend access, Apache LAN access, and Symfony trusted-host configuration.
 
-### Session and backend connection
+#### Session and backend connection
 - Added login, logout, refresh-token restore, and session bootstrap so users can come back after reload.
 - Improved how the app remembers the selected backend in preview/dev mode.
 - Added safer server switching so changing backend clears the old session and reloads the app state cleanly.
 
-### Live updates
+#### Live updates
 - Added live ACL/session update support so app permissions and menus can refresh when backend access changes.
 - Split the live update path by platform:
   native apps use direct authenticated subscriptions, while web preview uses browser-friendly cookie-based subscriptions.

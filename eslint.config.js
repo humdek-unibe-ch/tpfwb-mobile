@@ -155,14 +155,14 @@ module.exports = tseslint.config(
     },
 
     // ------------------------------------------------------------------
-    // selfhelp/layers (rule 1.4c): network only through services/; lower
+    // tpfwb/layers (rule 1.4c): network only through services/; lower
     // layers import no component. Flat config replaces a rule entirely, so
     // stores/ and native/ (both network + component) get one combined block.
     // ------------------------------------------------------------------
     {
         // Shared messages for the layer rules (inlined in each block so each
         // config object stays self-contained for ESLint flat-config readers).
-        name: 'selfhelp/layers/no-network-ui-layers',
+        name: 'tpfwb/layers/no-network-ui-layers',
         files: [
             'app/**/*.{ts,tsx}',
             'components/**/*.{ts,tsx}',
@@ -231,7 +231,7 @@ module.exports = tseslint.config(
     },
     {
         // stores/ and native/: both "no network" and "no component import".
-        name: 'selfhelp/layers/no-network-and-no-component-stores-native',
+        name: 'tpfwb/layers/no-network-and-no-component-stores-native',
         files: ['stores/**/*.{ts,tsx}', 'native/**/*.{ts,tsx}'],
         ignores: ['**/__tests__/**', '**/*.{test,spec}.{ts,tsx}'],
         rules: {
@@ -315,7 +315,7 @@ module.exports = tseslint.config(
     },
     {
         // services/: API layer may call the network; must not import components.
-        name: 'selfhelp/layers/services-no-component',
+        name: 'tpfwb/layers/services-no-component',
         files: ['services/**/*.{ts,tsx}'],
         ignores: ['**/__tests__/**', '**/*.{test,spec}.{ts,tsx}'],
         rules: {

@@ -11,7 +11,7 @@ import { SHOT_SIZES } from './e2e/web/utils/shots';
  * Playwright config for the mobile app's web build (React Native Web), the quick screen proof of a
  * worker's task: `npm run test:dev -- e2e/web/<spec>.spec.ts` (`scripts/test-dev.mjs`).
  *
- * It runs against the kept-alive QA stack of `sh-selfhelp_frontend` (`npm run e2e:up`); the launcher
+ * It runs against the kept-alive QA stack of `tpfwb-frontend` (`npm run e2e:up`); the launcher
  * passes the app's address and the stack's backend as environment variables and never resets anything.
  * Chromium only, at phone size. Native-only behaviour (camera, push, secure storage, a plugin's WebView)
  * is not proven here; see `docs/developer/web-e2e.md`. The Maestro flows of `e2e/golden/` are separate.

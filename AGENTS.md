@@ -8,13 +8,13 @@ Before returning anything print in chat `❤️AGENTS.md` so that we know the ru
 
 ## Project Overview
 
-This repository is the SelfHelp mobile frontend app. It displays end-user pages and forms that were already configured in the SelfHelp CMS/web system. Mobile users cannot create, configure, edit, or administer CMS pages from this app; all CMS authoring and configuration happens in the web/admin side of the SelfHelp system. The app talks to a Symfony backend through `/cms-api/v1/*`, fetches page payloads by CMS keyword, and relies on `@selfhelp/shared` for shared API endpoints, DTOs, CMS style types, registry keys, Tailwind/Mantine tokens, and class allow-listing.
+This repository is the TPF Workbench mobile frontend app. It displays end-user pages and forms that were already configured in the TPF Workbench CMS/web system. Mobile users cannot create, configure, edit, or administer CMS pages from this app; all CMS authoring and configuration happens in the web/admin side of the TPF Workbench system. The app talks to a Symfony backend through `/cms-api/v1/*`, fetches page payloads by CMS keyword, and relies on `@tpfwb/shared` for shared API endpoints, DTOs, CMS style types, registry keys, Tailwind/Mantine tokens, and class allow-listing.
 
 ## Tech Stack
 
 - Expo SDK 55, React 19, React Native 0.83, Expo Router.
 - TypeScript strict mode with path aliases from `tsconfig.json`.
-- HeroUI Native, Uniwind, Tailwind v4, shared design tokens from `@selfhelp/shared`.
+- HeroUI Native, Uniwind, Tailwind v4, shared design tokens from `@tpfwb/shared`.
 - TanStack Query v5 with AsyncStorage persistence on native.
 - Zustand stores for auth, server URL, language, and dev preview mode.
 - Axios for HTTP, through the shared `getApiClient()` singleton.
@@ -43,7 +43,7 @@ This repository is the SelfHelp mobile frontend app. It displays end-user pages 
 
 ## Documentation Rules
 
-These rules apply to every documentation change in active SelfHelp2 repositories. Copy this section unchanged across repository `AGENTS.md` files so agents get the same documentation contract without following a central link.
+These rules apply to every documentation change in active TPF Workbench repositories. Copy this section unchanged across repository `AGENTS.md` files so agents get the same documentation contract without following a central link.
 
 - Organize documentation by audience and purpose, not by implementation history: `docs/developer/` for technical architecture/workflow docs, `docs/user/` for non-technical feature/admin/operator guides, `docs/reference/` for exact contracts/tables/schemas/API details, `docs/cookbook/` for task recipes, `docs/operations/` for install/deploy/publish/runbooks, and `docs/archive/` for historical notes.
 - Every docs root should have `docs/README.md` as the navigation entrypoint. Tiny repos may keep documentation in the root `README.md` until they need more than one doc. Preserve canonical exceptions such as backend `docs/plugins/` when moving files would break important links; add indexes/status notes first, migrate only after references are updated.
@@ -70,7 +70,7 @@ These rules apply to every documentation change in active SelfHelp2 repositories
 
 ## Navigation System Rules
 
-Mobile navigation is driven by the backend `GET /navigation` payload (typed in `@selfhelp/shared`): the app renders the `mobile_drawer` and `mobile_bottom_tabs` menus. Backend reference: `sh-selfhelp_backend/docs/developer/29-navigation-menu-builder.md`.
+Mobile navigation is driven by the backend `GET /navigation` payload (typed in `@tpfwb/shared`): the app renders the `mobile_drawer` and `mobile_bottom_tabs` menus. Backend reference: `tpfwb-backend/docs/developer/29-navigation-menu-builder.md`.
 
 - **Loading:** the navigation context/hook is the single source for menus, `settings`, and `branding`. Do not fetch or reshape the payload in components.
 - **Drawer:** `components/shell/CmsDrawerContent.tsx` renders the `mobile_drawer` tree recursively (`DrawerEntry`) — up to three levels, collapsible groups, per-item `mobile_icon` (Lucide names). The drawer header renders `branding` through shared `resolveBrandingPresentation` (`logo_size` / `logo_variant`, logo via `resolveAssetUrl` + `logo_alt`, text fallback when no logo).
@@ -152,7 +152,7 @@ Mobile navigation is driven by the backend `GET /navigation` payload (typed in `
 - Inspect nearby code, docs, and existing patterns before changing files.
 - Keep changes small and focused. Do not rewrite renderer, auth bootstrap, provider order, or query-key structure unless the task explicitly requires it.
 - Do not introduce new dependencies without a clear reason and package/config updates.
-- Do not duplicate types, endpoints, tokens, or registry definitions that belong in `@selfhelp/shared`.
+- Do not duplicate types, endpoints, tokens, or registry definitions that belong in `@tpfwb/shared`.
 - Do not change public API endpoints, shared DTOs, CMS style names, or EAS build profiles without documenting impact.
 - Do not add CMS authoring, editing, or administration flows to the mobile app unless the product direction explicitly changes.
 - Do not expose or print secrets. Do not read or copy `.env` values into documentation.
@@ -167,7 +167,7 @@ Linting and typechecking are mandatory whenever code changes. They are not optio
 - After changing any TypeScript / JavaScript / React Native / Expo code, you MUST run `npm run lint`. CI runs lint as a **blocking, zero-warning** gate (`npm run lint -- --max-warnings=0`) in `plugin-mobile-check.yml`, so the lint run must be clean of both errors AND warnings before you finish. Generated/native output (`node_modules`, `.expo`, `dist`, `web-build`, `android`, `ios`) is ignored by the flat config so the run is deterministic.
 - If `npm run lint` reports problems, fix them before finishing. Do not hand off with new lint errors or warnings.
 - For larger changes (multiple files, renderer/provider/service edits, type changes), also run `npm run typecheck`.
-- For changes affecting navigation, Expo Router routes, auth/session logic, API calls, cache/persistence, native permissions, notifications, camera/media, or shared (`@selfhelp/shared`) types, run the relevant targeted checks/tests if available (`npm run typecheck`, `npm test`, `npm run test:renderer`).
+- For changes affecting navigation, Expo Router routes, auth/session logic, API calls, cache/persistence, native permissions, notifications, camera/media, or shared (`@tpfwb/shared`) types, run the relevant targeted checks/tests if available (`npm run typecheck`, `npm test`, `npm run test:renderer`).
 - All lint fixes MUST be behavior-preserving. Never change runtime behavior, navigation, async flow, return values, or UI just to satisfy a lint rule.
 - If a lint issue cannot be fixed without risking a behavior change, do not guess: prefer a narrow, single-line `eslint-disable-next-line <rule>` with a comment explaining why, and report it. Never add broad file-level or global rule disables to hide problems.
 - Hard rules enforced by ESLint (do not regress these):
@@ -177,7 +177,7 @@ Linting and typechecking are mandatory whenever code changes. They are not optio
   - No floating promises (`no-floating-promises`) and no misused promises (`no-misused-promises`, with the documented React-friendly `checksVoidReturn.attributes: false` so `async` `onPress`/`onSubmit` handlers stay legal) — mark intentionally fire-and-forget promises with the `void` operator.
   - Consistent, side-effect-free type imports (`consistent-type-imports`) and no duplicate imports (`import/no-duplicates`).
   - React Hooks rules from `eslint-config-expo` (`react-hooks/rules-of-hooks`) — never call hooks conditionally or in loops.
-  - Layer rules (`selfhelp/layers/*` in `eslint.config.js`, workspace rule 1.4c): no `fetch`, axios default import or `getApiClient` outside `services/`; `services/`, `stores/` and `native/` import no component. Named `AxiosError` / `isAxiosError` stay allowed. The exception list is empty (F576 done); never add one, fix the break instead (see `docs/developer/architecture.md` "Layer rules (ESLint)").
+  - Layer rules (`tpfwb/layers/*` in `eslint.config.js`, workspace rule 1.4c): no `fetch`, axios default import or `getApiClient` outside `services/`; `services/`, `stores/` and `native/` import no component. Named `AxiosError` / `isAxiosError` stay allowed. The exception list is empty (F576 done); never add one, fix the break instead (see `docs/developer/architecture.md` "Layer rules (ESLint)").
 - `import/no-named-as-default-member` is intentionally turned **off** in `eslint.config.js` (documented inline): it false-positives on the documented idiomatic APIs of default-export libraries that also publish same-named named exports (`axios.create()`, `i18n.changeLanguage()`/`i18n.use()`). This is a behaviour-preserving config decision, not a blanket disable to hide bugs — every correctness/type-safety rule stays enforced.
 - Do not weaken `eslint.config.js` or `tsconfig.json` rules just to make checks pass. Do not introduce Next.js/browser-only rules — this is an Expo / React Native repo and the config layers on `eslint-config-expo`, not `eslint-config-next`.
 - Preserve SPDX/license headers; run `npm run headers:check` if you add or move files.
@@ -189,7 +189,7 @@ Linting and typechecking are mandatory whenever code changes. They are not optio
 - Follow repository-specific rules even when they differ between repositories.
 - Keep changes isolated to the repository being modified.
 - Do not apply conventions from one repository to another unless that convention is explicitly documented there.
-- Plugin-related work touches this repo plus the sibling repositories `sh-selfhelp_backend`, `sh-selfhelp_frontend`, `sh-selfhelp_shared`, and the affected plugin repo under `plugins/<plugin-id>/`. The canonical Multi-Repository AGENTS.md Rule lives at `sh-selfhelp_backend/docs/plugins/multi-repo-agents-md.md`. Use repository-relative paths; never hard-code an absolute path for your local machine.
+- Plugin-related work touches this repo plus the sibling repositories `tpfwb-backend`, `tpfwb-frontend`, `tpfwb-shared`, and the affected plugin repo under `plugins/<plugin-id>/`. The canonical Multi-Repository AGENTS.md Rule lives at `tpfwb-backend/docs/plugins/multi-repo-agents-md.md`. Use repository-relative paths; never hard-code an absolute path for your local machine.
 
 ## Plugin Ecosystem Rules (mobile side)
 
@@ -198,20 +198,20 @@ Mobile plugins ship as a separate npm package (`@<vendor>/<plugin-id>-mobile`). 
 ### Extension points only
 
 - The `styleImpls` map in `components/styles/index.ts` becomes seeded with core styles, then merged with plugin styles registered by the SDK at boot.
-- Plugin-supplied style implementations must be registered through `@selfhelp/shared/plugin-sdk` `defineMobilePlugin({ styles: {...} })`. Do not hardcode plugin styles in this repo.
+- Plugin-supplied style implementations must be registered through `@tpfwb/shared/plugin-sdk` `defineMobilePlugin({ styles: {...} })`. Do not hardcode plugin styles in this repo.
 - Plugin admin/CMS-authoring flows are not supported on mobile. Mobile only displays plugin-supplied participant-facing UI.
 - Unknown plugin styles (declared by the backend but missing on this mobile build) must fall through `UnknownStyle` with an "Open on web" CTA. Never crash, never silently render nothing.
 
 ### Per-EAS-profile plugin set
 
-- `selfhelp.plugins.mobile.lock.json` from the matching backend deployment is checked into `dist/` (or a known location) as the source of truth for the mobile build.
+- `tpfwb.plugins.mobile.lock.json` from the matching backend deployment is checked into `dist/` (or a known location) as the source of truth for the mobile build.
 - `scripts/plugins-sync.mjs` reads the lock file and regenerates `components/styles/registered.ts` (plus the matching `package.json` dependencies) so Metro bundles only the plugin packages this EAS profile supports.
 - The generated `registered.ts` also exports `registeredPluginVersions` (plugin id → bundled version). The runtime version-mismatch banner at `components/plugin-runtime/PluginVersionMismatchBanner.tsx` compares it against the live `/cms-api/v1/plugins/manifest` response and warns the operator when the host is on a newer or older plugin release than the app binary.
 - Each production instance therefore has its own pinned plugin set; `eas update --branch <profile>` ships new plugin code to existing installs without store review.
 
 ### Realtime, no polling
 
-Plugin progress, dashboards, chat, collaborative editing, file uploads, LLM runs, notifications, and form validation use the mobile equivalent of `usePluginRealtime(pluginId, topic, topicParams)` from `@selfhelp/shared/plugin-sdk` over `react-native-sse`. Polling is allowed ONLY for:
+Plugin progress, dashboards, chat, collaborative editing, file uploads, LLM runs, notifications, and form validation use the mobile equivalent of `usePluginRealtime(pluginId, topic, topicParams)` from `@tpfwb/shared/plugin-sdk` over `react-native-sse`. Polling is allowed ONLY for:
 
 - Initial bootstrap (one-shot manifest fetch + lookup fetch).
 - Offline fallback when SSE is unavailable.
@@ -224,8 +224,8 @@ The offline fallback presents a manual refresh button + banner "Realtime updates
 A version bump is a SINGLE atomic change that updates every place the value appears — a partial bump breaks a CI version gate (a test pins `mobileRendererVersion` and the bundled plugin versions). When you bump:
 
 - the **app package version** → update `package.json` `version` AND the root `version` in `package-lock.json` together, plus `CHANGELOG.md`;
-- a **dependency you now require** (e.g. `@selfhelp/shared`, a plugin's mobile package) → update its range in `package.json` AND the resolved entry in `package-lock.json`;
-- the **renderer contract / bundled preview set** → keep `mobileRendererVersion` and every plugin `version` / `mobilePackageVersion` identical across `web-preview/preview-plugins.json` and `selfhelp.plugins.mobile.lock.json`, and matching the `@selfhelp/shared` `MOBILE_RENDERER_VERSION` you depend on (`__tests__/unit/pluginHostServices.test.mjs` asserts this).
+- a **dependency you now require** (e.g. `@tpfwb/shared`, a plugin's mobile package) → update its range in `package.json` AND the resolved entry in `package-lock.json`;
+- the **renderer contract / bundled preview set** → keep `mobileRendererVersion` and every plugin `version` / `mobilePackageVersion` identical across `web-preview/preview-plugins.json` and `tpfwb.plugins.mobile.lock.json`, and matching the `@tpfwb/shared` `MOBILE_RENDERER_VERSION` you depend on (`__tests__/unit/pluginHostServices.test.mjs` asserts this).
 
 The app has ONE version: `package.json` `version`. `app.config.ts` reads it (`version: packageJson.version`), the app sends it as `X-Client-Version`, and the backend checks it against its minimum (F424, decided 2026-12-03). `runtimeVersion` uses the `fingerprint` policy, so an over-the-air update can move a build to a newer JS release while its native code is unchanged. Never write a second hand-written version into `app.config.ts`. After any bump, grep the old version string to confirm nothing stale remains.
 
@@ -237,7 +237,7 @@ The app has ONE version: `package.json` `version`. `app.config.ts` reads it (`ve
 
 ### Mobile plugin SDK boundary
 
-The only file mobile plugins should import from the SelfHelp side is `@selfhelp/shared/plugin-sdk`. Do not export new mobile APIs to plugins through ad-hoc paths; extend the SDK in `sh-selfhelp_shared` and depend on it from this repo.
+The only file mobile plugins should import from the TPF Workbench side is `@tpfwb/shared/plugin-sdk`. Do not export new mobile APIs to plugins through ad-hoc paths; extend the SDK in `tpfwb-shared` and depend on it from this repo.
 
 ### Plugin version semantics
 
@@ -267,7 +267,7 @@ Do not hardcode enum string unions in plugin-related mobile components. Consume 
 ## API Rules
 
 - The mobile app talks to the Symfony backend through `/cms-api/v1/*`.
-- Prefer endpoint constants and DTOs from `@selfhelp/shared`; do not hardcode backend paths unless the shared package does not expose an endpoint yet.
+- Prefer endpoint constants and DTOs from `@tpfwb/shared`; do not hardcode backend paths unless the shared package does not expose an endpoint yet.
 - API responses use the envelope `status, message, error, logged_in, meta, data`. A refused form write is `422` with `data.reason = 'invalid_form_data'` and `data.errors[]` (`{field, key, rule, message}`); `failureOf` maps it to the per-field map keyed by `field`.
 - Service wrappers should return normalized app data or typed result unions such as `{ kind: 'ok' | 'validation' | 'error' }`.
 - Page queries include server URL, keyword, language, preview mode, and auth scope in their query keys.
@@ -280,7 +280,7 @@ Do not hardcode enum string unions in plugin-related mobile components. Consume 
 
 - This mobile repo has no local database, migrations, entities, repositories, or fixtures.
 - Backend database and CMS style migrations live outside this repo.
-- If a new CMS style requires backend support, add it in the backend using the SelfHelp migration helpers documented in `docs/cookbook/add-style.md`.
+- If a new CMS style requires backend support, add it in the backend using the TPF Workbench migration helpers documented in `docs/cookbook/add-style.md`.
 - Do not add a local database layer to this app without an explicit architectural decision.
 
 ## Testing Rules
@@ -293,9 +293,9 @@ Do not hardcode enum string unions in plugin-related mobile components. Consume 
 - For UI and renderer changes, smoke test with `npm run web`; verify native-only behavior on Android or iOS when it involves push, camera, audio, permissions, or HeroUI Native primitives.
 - For accessibility-sensitive UI changes, verify labels, roles, focus order, dynamic type, contrast, and error messaging with screen-reader-friendly flows on device or emulator when practical.
 
-### Canonical Testing Rules (all SelfHelp repos)
+### Canonical Testing Rules (all TPF Workbench repos)
 
-These are the canonical SelfHelp testing policy, shared verbatim across the backend, frontend, shared package, mobile app, and every plugin repo. They describe the target conventions; this app runs Node's built-in test runner (`node --test`) over registry-parity checks plus renderer-helper unit tests (`__tests__/unit/`, using the `__tests__/support/renderMobile.ts` harness), with one release-tier Maestro golden flow under `e2e/golden/`. A rule applies as soon as the tooling it references exists in this repo.
+These are the canonical TPF Workbench testing policy, shared verbatim across the backend, frontend, shared package, mobile app, and every plugin repo. They describe the target conventions; this app runs Node's built-in test runner (`node --test`) over registry-parity checks plus renderer-helper unit tests (`__tests__/unit/`, using the `__tests__/support/renderMobile.ts` harness), with one release-tier Maestro golden flow under `e2e/golden/`. A rule applies as soon as the tooling it references exists in this repo.
 
 1. Every new feature ships with at least one automated test at the appropriate layer (unit / integration / contract / E2E).
 2. Every bug fix ships with a regression test that fails before the fix and passes after.
@@ -303,7 +303,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 4. Every new CMS style, action type, scheduled-job type, plugin event subscriber, or plugin realtime topic ships with an integration test for registration → use → cleanup.
 5. Every new business workflow extends a golden-workflow test in `tests/Golden/` (backend) and, where a UI is involved, `e2e/golden/` (frontend / mobile).
 6. Before writing or changing a test, perform a short **test impact analysis**: which workflow can break, which services/controllers/screens/plugin contracts are touched, which existing tests should fail, which new regression test is needed. Tests existing only to inflate coverage are rejected.
-7. Tests do not depend on developer credentials. Use the seeded `qa.admin/editor/user/guest@selfhelp.test` personas.
+7. Tests do not depend on developer credentials. Use the seeded `qa.admin/editor/user/guest@tpfwb.test` personas.
 8. QA fixtures use the production permission model. Seed test users through the same `Lookup userStatus/userTypes`, `Group`, `Role`, and `rel_groups_users` entities that production `src/Command/CreateAdminUserCommand.php` uses. Special permissions go through normal admin/domain services, never raw SQL.
 9. All test data writes use the `qa.` / `qa-` / `qa_` prefix. Tests never create/update/delete non-QA business records. Read-only access to system baselines (languages, permissions, styles, lookups, plugin metadata, role/group/page-type) is allowed.
 10. Tests self-clean (DAMA transaction rollback or an explicit `afterEach`). Integration/golden tests pass the `QaCleanupVerifier` (or the per-repo equivalent).
@@ -321,7 +321,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 22. Tests assert **meaningful behaviour**, not just status codes. At minimum: status + envelope shape + key returned fields + one public side effect.
 23. **Do not change production logic to make tests pass.** If a test reveals a production issue, fix the production code and explain in the PR. If the test expectation is wrong, fix the test.
 24. **Smallest runnable proof**: after every 1–3 file changes, run `test:changed` (or the single new test file). Do not extend a slice while its current state is red for an unknown reason.
-25. **Contract tests for FE/mobile/plugin-consumed responses**: every API response field consumed by frontend, mobile, or plugin code must exist in a JSON Schema under `config/schemas/api/v1/` plus a TypeScript type in `@selfhelp/shared`. Schema drift fails CI. Consumers must not depend on undocumented response fields.
+25. **Contract tests for FE/mobile/plugin-consumed responses**: every API response field consumed by frontend, mobile, or plugin code must exist in a JSON Schema under `config/schemas/api/v1/` plus a TypeScript type in `@tpfwb/shared`. Schema drift fails CI. Consumers must not depend on undocumented response fields.
 26. **Negative-permission tests are mandatory** for every permission-sensitive endpoint: allowed user → success; lower-privileged user → 403; unauthenticated user → 401; cross-scope/group user → 403 or 404 per the established access rule.
 27. **Security regression tests** are required for any change to authentication, authorization, CSRF, JWT issuance/refresh/revocation, logout/session invalidation, plugin trust level or capabilities, or ACL cache invalidation. Security tests assert failure behaviour, not only success.
 28. **API backward compatibility**: do not remove or rename a response field without (a) a schema version bump, (b) a shared TS type update, (c) frontend/mobile/plugin adaptation in the same PR, and (d) a changelog entry.
@@ -337,9 +337,9 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 - Renderer helpers (`useField`, `readField`, `readStringField` / `readBooleanField` / `readNumberField`, `useInterpolatedField`, `buildSectionClasses`) require a `node --test` unit test under `__tests__/unit/`. Hooks are exercised through `renderHook` from `__tests__/support/renderMobile.ts` (a `react-dom/server` probe — no DOM, no `react-test-renderer`). `.test.mjs` files import the app's `.ts` helpers directly: Node 22 strips types, and `__tests__/support/register.mjs` (preloaded via `--import`) registers the tsconfig-alias / extensionless resolve hook and the RN `__DEV__` global.
 - A new CMS style impl extends `__tests__/registry-parity.test.mjs` and adds a renderer snapshot under `__tests__/renderer/` (snapshot harness `__tests__/support/renderMobile.ts`).
 - The mobile golden workflow (`form → action → job`) lives at `e2e/golden/form-action-job.yaml` (Maestro). It is release-tier (self-hosted macOS + a QA stack) and is NOT part of `plugin-mobile-check.yml` (whose required-check job id is `mobile-parity`).
-- **Coverage gate state (rule 20):** mobile has **no coverage gate** today. The renderer/helper suite runs on the Node test runner (`node --test`), which is not wired to a coverage reporter, and there is no `test:coverage` script. Rule 20's "≥ 60% on new files / no > 1% regression" target is therefore **planned/staged** for mobile, not enforced — do not describe mobile coverage as blocking until a coverage reporter + threshold job exist. Only `@selfhelp/shared` ships a blocking coverage gate today (see the host `docs/developer/15-testing-guidelines.md` "Coverage gates").
+- **Coverage gate state (rule 20):** mobile has **no coverage gate** today. The renderer/helper suite runs on the Node test runner (`node --test`), which is not wired to a coverage reporter, and there is no `test:coverage` script. Rule 20's "≥ 60% on new files / no > 1% regression" target is therefore **planned/staged** for mobile, not enforced — do not describe mobile coverage as blocking until a coverage reporter + threshold job exist. Only `@tpfwb/shared` ships a blocking coverage gate today (see the host `docs/developer/15-testing-guidelines.md` "Coverage gates").
 - Standard mobile test commands: `npm test`, `npm run typecheck`, `npm run lint`, `npm run test:renderer`, `npm run test:e2e` (Maestro, release-tier), and `npm run test:dev` / `npm run test:dev:stop` (web build journeys). Do not invent new names.
-- **Screen proof in a task** (workspace `concepts/commands/testing.md` 10a): a journey spec of the web build imports `test` and `expect` from `e2e/web/utils/shots.ts`, calls `pageShots(page, { allow })` (only the `CONSOLE_ALLOWANCES` that test expects) and `shots.take('<check id>', 'phone', '<state>')`; pictures are saved only when `SELFHELP_E2E_SHOTS` names a folder; any other console or page error fails the test. The helper mirrors `sh-selfhelp_frontend/e2e/utils/shots.ts` (F581). A sign-in journey without the stack or the QA credentials fails, it does not skip. The web build does not prove camera, microphone, push, secure storage, haptics or a plugin's WebView bridge: those stay device checks in the browser log. `npm test` does not run the Playwright specs.
+- **Screen proof in a task** (workspace `concepts/commands/testing.md` 10a): a journey spec of the web build imports `test` and `expect` from `e2e/web/utils/shots.ts`, calls `pageShots(page, { allow })` (only the `CONSOLE_ALLOWANCES` that test expects) and `shots.take('<check id>', 'phone', '<state>')`; pictures are saved only when `TPFWB_E2E_SHOTS` names a folder; any other console or page error fails the test. The helper mirrors `tpfwb-frontend/e2e/utils/shots.ts` (F581). A sign-in journey without the stack or the QA credentials fails, it does not skip. The web build does not prove camera, microphone, push, secure storage, haptics or a plugin's WebView bridge: those stay device checks in the browser log. `npm test` does not run the Playwright specs.
 
 ## Build / Dev Commands
 
@@ -354,7 +354,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 - `npm run lint:fix`: ESLint auto-fix.
 - `npm test`: run Node tests.
 - `npm run web:build`: export web preview.
-- `npm run test:dev -- e2e/web/<spec>.spec.ts`: Playwright (Chromium, phone size) on the web build against the kept-alive QA stack (`npm run e2e:up` in `sh-selfhelp_frontend` first); starts this checkout's web app on 8190 if needed (`SELFHELP_E2E_MOBILE_PORT`), reuses only its own, resets nothing. `npm run test:dev:stop` stops that web app. Details: `docs/developer/web-e2e.md`.
+- `npm run test:dev -- e2e/web/<spec>.spec.ts`: Playwright (Chromium, phone size) on the web build against the kept-alive QA stack (`npm run e2e:up` in `tpfwb-frontend` first); starts this checkout's web app on 8190 if needed (`TPFWB_E2E_MOBILE_PORT`), reuses only its own, resets nothing. `npm run test:dev:stop` stops that web app. Details: `docs/developer/web-e2e.md`.
 - `npm run build:dev:android`, `npm run build:preview:android`, `npm run build:dev:ios`, `npm run build:preview:ios`: EAS build wrappers.
 - `npm run instance:add`: scaffold a production instance profile.
 - `npm run instance:validate -- production-<slug>`: validate an instance profile.
@@ -364,7 +364,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 
 ### Add Mobile Display Support for a CMS Style
 
-1. Add or update the style type and registry entry in `@selfhelp/shared`.
+1. Add or update the style type and registry entry in `@tpfwb/shared`.
 2. Build or update the shared package according to the current team workflow.
 3. Implement the mobile component under `components/styles/<group>/`.
 4. Use field helpers from `components/renderer/useField.ts`.
@@ -378,7 +378,7 @@ These are the canonical SelfHelp testing policy, shared verbatim across the back
 
 ### Add an API Request
 
-1. Add endpoint constants and request/response DTOs in `@selfhelp/shared`.
+1. Add endpoint constants and request/response DTOs in `@tpfwb/shared`.
 2. Add a thin mobile service wrapper in `services/`.
 3. Use `getApiClient()` for authenticated/backend calls.
 4. Add a TanStack Query hook under `hooks/` when the data is screen or component state.

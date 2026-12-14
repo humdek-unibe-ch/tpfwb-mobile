@@ -1,6 +1,6 @@
 {
-  "name": "selfhelp-mobile",
-  "version": "0.3.0",
+  "name": "tpfwb-mobile",
+  "version": "0.1.0",
   "private": true,
   "license": "MPL-2.0",
   "main": "index.js",
@@ -47,8 +47,8 @@
     "@hookform/resolvers": "^5.2.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/drawer": "^7.5.0",
-    "@selfhelp/sh2-shp-survey-js-mobile": "0.4.0",
-    "@selfhelp/shared": "file:../sh-selfhelp_shared/selfhelp-shared-1.38.0.tgz",
+    "@tpfwb/pl-survey_js-mobile": "0.1.0",
+    "@tpfwb/shared": "0.1.0",
     "@tanstack/query-async-storage-persister": "^5.100.9",
     "@tanstack/react-query": "^5.100.9",
     "@tanstack/react-query-persist-client": "^5.100.9",
@@ -116,7 +116,7 @@
     "markdown-it": "^14.2.0",
     "js-yaml": "^4.2.0",
     "uuid": "^11.1.1",
-    "@selfhelp/shared": "$@selfhelp/shared"
+    "@tpfwb/shared": "$@tpfwb/shared"
   },
   "engines": {
     "node": ">=20"

@@ -1,9 +1,10 @@
 {
-  "$comment": "Release self-declaration for the selfhelp-mobile-preview image, consumed by the unified registry's resolver (sh2-plugin-registry/scripts/resolve-core-candidate.mjs) at the git tag being released, and by this repo's web-preview-release.yml descriptor step. supports.core is the semver range of core (backend) versions this preview image works with: the preview renders CMS pages by calling the private backend through the same-origin /mobile-preview/api proxy, so it requires the mobile-preview session endpoints (POST /admin/mobile-preview/session + POST /mobile-preview/session/exchange) and the MobilePreviewAccessGuard read allowlist. While the platform is pre-1.0 every 0.x minor is breaking, so the range tracks one core minor. Package 0.2.0 pairs with core 0.2.0 (on-behalf picker, revision actor_kind / page_ref, plugin API 0.3.0 users.searchManaged) and @selfhelp/shared 1.32.0. Package 0.3.0 pairs with core 0.3.0 (the text store: built-in labels from GET /texts/mobile, labels the server fills into options, columns, controls and quick actions, language_id on every visitor request, errors as a code in `error` and the text in `message`; core 0.3.0 raises its minimum mobile release to 0.3.0) and @selfhelp/shared 1.38.0.",
+  "$comment": "Release self-declaration for the tpfwb-mobile-preview image. supports.core is the closed 0.1.x range of TPF Workbench core this preview works with (D2).",
   "kind": "mobile-preview",
+  "version": "0.1.0",
   "supports": {
-    "core": ">=0.3.0 <0.4.0",
-    "manager": ">=0.1.0"
+    "core": ">=0.1.0 <0.2.0",
+    "manager": ">=0.1.0 <0.2.0"
   },
   "requiredApiVersion": "0.1.0"
 }
