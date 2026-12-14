@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Pure (no React Native), so `node --test` covers it.
  */
-import { HEADER_PAGE_VIEW } from '@selfhelp/shared';
+import { HEADER_PAGE_VIEW } from '@tpfwb/shared';
 
 export interface IPageViewDecision {
     /** The caller is a screen that opens a page (the login, profile and page screens), not a background reader. */

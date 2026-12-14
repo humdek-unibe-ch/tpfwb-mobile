@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { Platform, View } from 'react-native';
-import { colorToHex } from '@selfhelp/shared';
+import { colorToHex } from '@tpfwb/shared';
 import type { IStyleProps } from '@/components/renderer/types';
 import { MobileInput } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
@@ -24,7 +24,7 @@ import { FieldShell } from './_FieldShell';
  * Both surfaces are theme-aware (border/surface/text follow the active colour
  * scheme), fixing the previous hard-coded light-mode colours. ColorPicker reuses
  * this renderer. HeroUI Native has no colour picker; Pro can swap one in via the
- * `@selfhelp/mobile-pro-ui` adapter seam.
+ * `@tpfwb/mobile_pro_ui` adapter seam.
  */
 export function ColorInput({ section, values }: IStyleProps): React.ReactElement {
     const name = readField<string>(section, 'name') ?? '';

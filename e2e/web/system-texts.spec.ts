@@ -1,0 +1,243 @@
+/*
+SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+SPDX-License-Identifier: MPL-2.0
+*/
+/**
+ * The app's built-in labels are system texts in the visitor's language, and the labels of a list, a select and a
+ * radio come filled from the server (task `2026-12-04-text-store`, P6-A1, P6-A2, P6-A3, P6-A3b, P6-A4).
+ *
+ * Before the journeys `qa.admin` saves German (`de-CH`, the QA stack's language 1) overrides of a few `mobile.*`
+ * texts and of the sign-in refusal through `PUT /admin/texts/system`; afterwards it resets them. The person picks the
+ * language in the account menu: only then does the app name a `language_id` (without one the server answers in its
+ * default language, which is German on the QA stack).
+ *
+ * Run: `npm run test:dev -- e2e/web/system-texts.spec.ts` with the QA stack up (`docs/developer/web-e2e.md`).
+ */
+import type { Browser, Page } from '@playwright/test';
+
+import { backendUrl, mobileBaseUrl, requireSignInPreconditions, serverStorageState } from './utils/stack';
+import { expect, pageShots, test } from './utils/shots';
+import { expectSignedIn, openSignIn, submitCredentials } from './utils/signIn';
+
+const GERMAN = 1;
+const LOCALE_KEY = 'sh.language_locale';
+const ADMIN = { email: process.env.QA_ADMIN_EMAIL ?? 'qa.admin@tpfwb.test', password: process.env.QA_ADMIN_PASSWORD ?? '' };
+
+/** German overrides the journeys look for; each is reset after the run. */
+const OVERRIDES: Record<string, string> = {
+    'mobile.form_list.filters': 'Filter',
+    'mobile.form_list.refresh': 'Neu laden',
+    'mobile.update_required.title': 'Update nötig',
+};
+const REFUSAL_TEXT = 'Anmeldung nicht möglich (QA-Text).';
+
+interface IEnvelope<TData = unknown> {
+    status: number;
+    message: string;
+    error: string | null;
+    meta?: { message_key?: string | null };
+    data: TData;
+}
+
+function api(path: string): string {
+    return `${backendUrl()}/cms-api/v1${path}`;
+}
+
+async function adminToken(): Promise<string> {
+    const password = ADMIN.password || process.env.QA_USER_PASSWORD || '';
+    const resp = await fetch(api('/auth/login'), {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: ADMIN.email, password }),
+    });
+    const body = (await resp.json()) as IEnvelope<{ access_token?: string }>;
+    if (!body.data?.access_token) throw new Error(`qa.admin cannot sign in (${resp.status} ${body.error ?? ''})`);
+    return body.data.access_token;
+}
+
+/**
+ * Saves German overrides. Each entry sends back as `seen_hash` the `override_hash` the catalogue lists now (`""` when
+ * there is no override), or the backend answers `400` (missing) or `409 text_changed` (stale).
+ */
+async function saveSystemTexts(token: string, entries: { key: string; content: string | null }[]): Promise<void> {
+    const headers = { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+    const listed = await fetch(api('/admin/texts/system'), { headers });
+    if (!listed.ok) throw new Error(`GET /admin/texts/system answered ${listed.status}: ${await listed.text()}`);
+    const catalogue = (await listed.json()) as IEnvelope<{
+        entries: { key: string; values: { language_id: number; override_hash: string }[] }[];
+    }>;
+    const seenHash = (key: string): string => {
+        const hash = catalogue.data.entries.find((e) => e.key === key)?.values.find((v) => v.language_id === GERMAN)?.override_hash;
+        if (hash === undefined) throw new Error(`the system texts catalogue does not list ${key} in language ${GERMAN}`);
+        return hash;
+    };
+    const resp = await fetch(api('/admin/texts/system'), {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ entries: entries.map((entry) => ({ ...entry, language_id: GERMAN, seen_hash: seenHash(entry.key) })) }),
+    });
+    if (!resp.ok) throw new Error(`PUT /admin/texts/system answered ${resp.status}: ${await resp.text()}`);
+}
+
+/** The catalogue key of the sign-in refusal: the server names it in `meta.message_key`. */
+async function refusalKey(email: string): Promise<string> {
+    const resp = await fetch(api(`/auth/login?language_id=${GERMAN}`), {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Client-Type': 'mobile', 'X-Client-Version': '0.3.0' },
+        body: JSON.stringify({ email, password: 'not-the-password' }),
+    });
+    const body = (await resp.json()) as IEnvelope;
+    const key = body.meta?.message_key;
+    if (resp.status !== 401 || !key) throw new Error(`a wrong password should be a keyed 401, got ${resp.status} key ${key ?? 'none'}`);
+    return key;
+}
+
+/** A page of the app that boots in `locale`, on the QA backend, without the phone bezel. */
+async function appIn(browser: Browser, locale: 'de-CH' | 'en-GB'): Promise<Page> {
+    const state = serverStorageState();
+    if (!state) throw new Error('No QA backend: run through `npm run test:dev`.');
+    state.origins[0].localStorage.push({ name: LOCALE_KEY, value: locale });
+    const context = await browser.newContext({ storageState: state, baseURL: mobileBaseUrl(), locale });
+    return context.newPage();
+}
+
+const LANGUAGE_NAMES = { 'de-CH': 'Deutsch (Schweiz)', 'en-GB': 'English (GB)' } as const;
+
+/**
+ * Signs `qa.user` in, opens `path` and picks `locale` in the account menu; waits for the system texts of that
+ * language. The language id lives in memory, so it is picked after the last full page load.
+ */
+async function signInIn(page: Page, locale: 'de-CH' | 'en-GB', path?: string): Promise<void> {
+    const { creds } = requireSignInPreconditions();
+    await openSignIn(page);
+    await submitCredentials(page, creds.email, creds.password);
+    await expectSignedIn(page, creds);
+    if (path) await page.goto(path);
+    const languageId = locale === 'de-CH' ? GERMAN : 2;
+    const texts = page.waitForResponse((r) => r.url().includes(`/texts/mobile?language_id=${languageId}`), { timeout: 30_000 });
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: LANGUAGE_NAMES[locale], exact: true }).click();
+    await texts;
+    if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Close' }).first().click({ position: { x: 5, y: 5 } });
+    await expect(dialog).toBeHidden();
+}
+
+/** Moves to `path` inside the app (the router follows the history), so the in-memory language survives. */
+async function navigateInApp(page: Page, path: string): Promise<void> {
+    await page.evaluate((target) => {
+        window.history.pushState({}, '', target);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+    }, path);
+}
+
+let refusalMessageKey = '';
+
+test.describe('mobile web: system texts and filled labels', () => {
+    test.describe.configure({ mode: 'serial' });
+
+    test.beforeAll(async () => {
+        const { creds } = requireSignInPreconditions();
+        refusalMessageKey = await refusalKey(creds.email);
+        const token = await adminToken();
+        await saveSystemTexts(token, [
+            ...Object.entries(OVERRIDES).map(([key, content]) => ({ key, content })),
+            { key: refusalMessageKey, content: REFUSAL_TEXT },
+        ]);
+    });
+
+    test.afterAll(async () => {
+        const token = await adminToken();
+        await saveSystemTexts(token, [
+            ...Object.keys(OVERRIDES).map((key) => ({ key, content: null })),
+            ...(refusalMessageKey ? [{ key: refusalMessageKey, content: null }] : []),
+        ]);
+    });
+
+    test('a visitor who chose German and types a wrong password sees the server text in German (P6-A3b)', async ({ browser }) => {
+        const { creds } = requireSignInPreconditions();
+        const page = await appIn(browser, 'en-GB');
+        const shots = pageShots(page, { allow: ['signed-out-visitor', 'refused-sign-in'] });
+        // A signed-out visitor has no account menu: the language is chosen in a session and outlives the log-out.
+        await signInIn(page, 'de-CH');
+        await page.getByRole('button', { name: 'Account menu' }).click();
+        await page.getByRole('dialog').getByRole('button', { name: /log out|abmelden/i }).click();
+        // Log-out routes to the sign-in screen inside the app; a reload would forget the chosen language.
+        await expect(page.locator('input[type="password"]').first()).toBeVisible({ timeout: 30_000 });
+        const answer = page.waitForResponse((response) => /\/cms-api\/v1\/auth\/login(\?|$)/.test(response.url()));
+        await submitCredentials(page, creds.email, 'not-the-password');
+        const response = await answer;
+        expect(response.status()).toBe(401);
+        expect(new URL(response.url()).searchParams.get('language_id'), 'the login request names the language').toBe(String(GERMAN));
+        const body = (await response.json()) as IEnvelope;
+        expect(body.message).toBe(REFUSAL_TEXT);
+        await expect(page.getByText(REFUSAL_TEXT).first()).toBeVisible();
+        await expect(page.getByText(/Request failed with status code/)).toHaveCount(0);
+        await shots.take('mobile-sign-in', 'phone', 'refused-de');
+        await page.context().close();
+    });
+
+    test('an outdated app gets the update texts in German under their old names (P6-A2)', async () => {
+        const resp = await fetch(api(`/pages?language_id=${GERMAN}`), {
+            headers: { Accept: 'application/json', 'X-Client-Type': 'mobile', 'X-Client-Version': '0.2.0' },
+        });
+        const body = (await resp.json()) as IEnvelope<{ minimum_version: string; texts: Record<string, string> }>;
+        expect(resp.status).toBe(426);
+        expect(body.error).toBe('client_update_required');
+        expect(body.data.minimum_version).toBe('0.3.0');
+        expect(body.data.texts.update_required_title).toBe('Update nötig');
+        expect(Object.keys(body.data.texts).sort()).toEqual([
+            'update_available_dismiss_button',
+            'update_available_store_button',
+            'update_available_text',
+            'update_available_title',
+            'update_required_checking',
+            'update_required_store_button',
+            'update_required_text',
+            'update_required_title',
+            'update_required_try_again_button',
+        ]);
+    });
+
+    for (const [locale, words] of [
+        ['en-GB', { filters: 'Filters', refresh: 'Refresh', state: 'en' }],
+        ['de-CH', { filters: OVERRIDES['mobile.form_list.filters'], refresh: OVERRIDES['mobile.form_list.refresh'], state: 'de' }],
+    ] as const) {
+        test(`the form list draws its built-in words and filled labels in ${locale} (P6-A1, P6-A3)`, async ({ browser }) => {
+            const page = await appIn(browser, locale);
+            const shots = pageShots(page, { allow: ['signed-out-visitor'] });
+            await signInIn(page, locale, '/qa-entries');
+
+            await expect(page.getByRole('button', { name: words.filters, exact: true }).first()).toBeVisible({ timeout: 30_000 });
+            await expect(page.getByRole('button', { name: words.refresh, exact: true }).first()).toBeVisible();
+            await shots.take('mobile-form-list', 'phone', words.state);
+
+            // The form of the list: the select shows the filled label of its value and lists the other filled labels.
+            await page.getByRole('button', { name: 'Add entry' }).first().click();
+            const select = page.getByRole('combobox', { name: 'Status' }).first();
+            await expect(select).toContainText('Open', { timeout: 15_000 });
+            await select.click();
+            await expect(page.getByText('Done', { exact: true }).first()).toBeVisible();
+            await shots.take('mobile-select', 'phone', words.state);
+            await page.context().close();
+        });
+    }
+
+    for (const locale of ['en-GB', 'de-CH'] as const) {
+        test(`a radio draws its filled option labels in ${locale} (P6-A3)`, async ({ browser }) => {
+            const page = await appIn(browser, locale);
+            const shots = pageShots(page, { allow: ['signed-out-visitor'] });
+            // `/qa-wide` opens as a sheet over the account menu: the language is picked first.
+            await signInIn(page, locale);
+            await navigateInApp(page, '/qa-wide');
+            await page.getByRole('button', { name: 'Add entry' }).first().click({ timeout: 30_000 });
+            const option = page.getByText('Option B', { exact: true }).first();
+            await expect(option).toBeAttached({ timeout: 30_000 });
+            await option.scrollIntoViewIfNeeded();
+            await expect(option).toBeVisible();
+            await expect(page.getByText('Option A', { exact: true }).first()).toBeVisible();
+            await shots.take('mobile-radio', 'phone', locale === 'de-CH' ? 'de' : 'en');
+            await page.context().close();
+        });
+    }
+});

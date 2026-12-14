@@ -5,6 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { Pressable, Text, View } from 'react-native';
 
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 interface IErrorScreenProps {
     title?: string;
@@ -15,7 +16,7 @@ interface IErrorScreenProps {
 }
 
 export function ErrorScreen({
-    title = 'Something went wrong',
+    title,
     message,
     onRetry,
     actionLabel,
@@ -24,6 +25,7 @@ export function ErrorScreen({
     // Theme-aware so the not-found / no-access / error surfaces read correctly in
     // dark mode (a black-on-dark title + grey button used to look broken).
     const colors = useAppColors();
+    const t = useSystemText();
     return (
         <View
             style={{
@@ -43,7 +45,7 @@ export function ErrorScreen({
                     textAlign: 'center',
                 }}
             >
-                {title}
+                {title ?? t('mobile.error_screen.title')}
             </Text>
             {message ? (
                 <Text style={{ color: colors.textMuted, textAlign: 'center', marginBottom: 16 }}>
@@ -61,7 +63,7 @@ export function ErrorScreen({
                         marginBottom: 8,
                     }}
                 >
-                    <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>Retry</Text>
+                    <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>{t('mobile.error_screen.retry')}</Text>
                 </Pressable>
             ) : null}
             {onAction ? (
@@ -75,7 +77,7 @@ export function ErrorScreen({
                     }}
                 >
                     <Text style={{ color: colors.text, fontWeight: '600' }}>
-                        {actionLabel ?? 'Continue'}
+                        {actionLabel ?? t('mobile.error_screen.continue')}
                     </Text>
                 </Pressable>
             ) : null}

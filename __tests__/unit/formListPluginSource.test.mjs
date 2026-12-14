@@ -9,7 +9,10 @@ SPDX-License-Identifier: MPL-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { describeRevision, SOURCE_WORDS } from '../../components/styles/composite/FormList/FormList.logic.ts';
+import { describeRevision, formListText, SOURCE_WORDS } from '../../components/styles/composite/FormList/FormList.logic.ts';
+import { systemTextOf } from '../../services/systemTexts.ts';
+
+const text = formListText(systemTextOf(null));
 
 const revision = (source) => ({
     operation: 'update',
@@ -20,8 +23,8 @@ const revision = (source) => ({
 });
 
 test('a plugin write is named "via plugin" and the other sources keep their words', () => {
-    assert.equal(SOURCE_WORDS.plugin, 'plugin');
-    assert.equal(describeRevision(revision('plugin')), 'Updated by Ada via plugin');
-    assert.equal(describeRevision(revision('form')), 'Updated by Ada via form');
-    assert.equal(describeRevision(revision('quick_action')), 'Updated by Ada via quick action');
+    assert.equal(text[SOURCE_WORDS.plugin], 'plugin');
+    assert.equal(describeRevision(revision('plugin'), text), 'Updated by Ada via plugin');
+    assert.equal(describeRevision(revision('form'), text), 'Updated by Ada via form');
+    assert.equal(describeRevision(revision('quick_action'), text), 'Updated by Ada via quick action');
 });

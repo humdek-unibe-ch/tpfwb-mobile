@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers / QA verifying the extended HeroUI Native catalog end-to-end.
 Status: active.
-Applies to: SelfHelp2 backend (`sh-selfhelp_backend`), web frontend (`sh-selfhelp_frontend`), mobile app (`sh-selfhelp_mobile`), shared (`@selfhelp/shared`).
+Applies to: TPF Workbench backend (`tpfwb-backend`), web frontend (`tpfwb-frontend`), mobile app (`tpfwb-mobile`), shared (`@tpfwb/shared`).
 Last verified: 2026-06-18.
 Source of truth: The seed migration `Version20260618143218`, the shared registry `BASE_STYLE_REGISTRY`, and the web/mobile renderers wired in this change.
 
@@ -36,7 +36,7 @@ HeroUI Native on mobile) except the mobile-only ones noted below.
 
 - Backend migrated through `Version20260618143218` (seeds the catalog) and cache
   cleared. Verify in the CMS the styles appear in the "Add section" picker.
-- Shared built and synced to both consumers (`@selfhelp/shared` >= 1.9.0).
+- Shared built and synced to both consumers (`@tpfwb/shared` >= 1.9.0).
 - A CMS admin login for the web frontend.
 
 ## 1. Create three test pages in the CMS (web admin)

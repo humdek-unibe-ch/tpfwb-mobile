@@ -15,7 +15,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useState } from 'react';
 import { FlatList, type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
-import type { IPageSectionWithFields } from '@selfhelp/shared';
+import type { IPageSectionWithFields } from '@tpfwb/shared';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { BasicStyle } from '@/components/renderer/BasicStyle';

@@ -29,21 +29,12 @@ SPDX-License-Identifier: MPL-2.0
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { getApiClient } from '@/services/apiClient';
 import { registeredPluginVersions } from '@/components/styles/registered';
+import {
+    fetchPluginManifest,
+    type IPluginManifestResponse,
+} from '@/services/pluginManifestService';
 import { useServerStore } from '@/stores/serverStore';
-
-interface IPluginManifestEntry {
-    id?: string;
-    pluginId?: string;
-    name?: string;
-    version: string;
-    enabled: boolean;
-}
-
-interface IPluginManifestResponse {
-    plugins: IPluginManifestEntry[];
-}
 
 export type TPluginMobileWarningKind =
     | 'hostNewerThanApp'
@@ -57,12 +48,6 @@ export interface IPluginMobileVersionWarning {
     appVersion?: string;
     hostVersion: string;
     message: string;
-}
-
-async function fetchManifest(): Promise<IPluginManifestResponse> {
-    const client = getApiClient();
-    const res = await client.get<{ data?: IPluginManifestResponse }>('/cms-api/v1/plugins/manifest');
-    return res.data?.data ?? { plugins: [] };
 }
 
 function buildWarnings(manifest: IPluginManifestResponse): IPluginMobileVersionWarning[] {
@@ -109,7 +94,7 @@ export function usePluginVersionWarnings(): IPluginMobileVersionWarning[] {
     const serverUrl = useServerStore((s) => s.serverUrl);
     const { data } = useQuery({
         queryKey: ['plugins-manifest', serverUrl],
-        queryFn: fetchManifest,
+        queryFn: fetchPluginManifest,
         enabled: Boolean(serverUrl),
         staleTime: Infinity,
         gcTime: 1000 * 60 * 30,

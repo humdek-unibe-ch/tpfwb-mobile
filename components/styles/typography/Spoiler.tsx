@@ -8,7 +8,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
-import { colorToHex } from '@selfhelp/shared';
+import { colorToHex } from '@tpfwb/shared';
 import { useAppColors } from '@/hooks/useAppColors';
 
 export function Spoiler({ section, values }: IStyleProps): React.ReactElement {

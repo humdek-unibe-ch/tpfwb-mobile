@@ -18,8 +18,8 @@ SPDX-License-Identifier: MPL-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BASE_STYLE_REGISTRY, isStyleSupportedOnPlatform } from '@selfhelp/shared/registry';
-import { mapAccordionVariantToHeroUiVariant, mapRadiusToPx } from '@selfhelp/shared';
+import { BASE_STYLE_REGISTRY, isStyleSupportedOnPlatform } from '@tpfwb/shared/registry';
+import { mapAccordionVariantToHeroUiVariant, mapRadiusToPx } from '@tpfwb/shared';
 import { readField, readBooleanField, useInterpolatedField } from '../../components/renderer/useField.ts';
 import { renderHook } from '../support/renderMobile.ts';
 

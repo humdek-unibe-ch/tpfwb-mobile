@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import {
     flattenFormRecordPrefillValues,
     parseFormRecordPrefill,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const formSource = readFileSync(
@@ -52,14 +52,24 @@ test('shared parseFormRecordPrefill returns the canonical fixture result', () =>
     });
 });
 
-test('FormUserInput imports parseFormRecordPrefill from @selfhelp/shared', () => {
+test('FormUserInput imports parseFormRecordPrefill from @tpfwb/shared', () => {
     assert.match(formSource, /parseFormRecordPrefill/);
-    assert.match(formSource, /@selfhelp\/shared/);
+    assert.match(formSource, /@tpfwb\/shared/);
     assert.doesNotMatch(formSource, /sectionDataArray\s*=\s*style\.section_data/);
 });
 
-test('FormUserInput falls back to LANGUAGE_INDEPENDENT_ID when the store has no language', () => {
-    assert.match(formSource, /LANGUAGE_INDEPENDENT_ID/);
-    assert.match(formSource, /languageId \?\? LANGUAGE_INDEPENDENT_ID/);
+test('FormUserInput hands the plain values of a list to the parser as a row without a language', () => {
+    assert.doesNotMatch(formSource, /LANGUAGE_INDEPENDENT/);
+    assert.match(formSource, /id_languages: null/);
     assert.doesNotMatch(formSource, /languageId \?\? 1\b/);
+
+    // A row without a language holds the cells that have no language, translatable or not.
+    const prefill = parseFormRecordPrefill({
+        section_data: [{ record_id: 9, id_languages: null, title: 'Hallo', notes: 'plain' }],
+        children: [
+            { name: { content: 'title' }, translatable: { content: '1' } },
+            { name: { content: 'notes' }, translatable: { content: '0' } },
+        ],
+    });
+    assert.deepEqual(prefill, { recordId: 9, values: { title: 'Hallo', notes: 'plain' } });
 });

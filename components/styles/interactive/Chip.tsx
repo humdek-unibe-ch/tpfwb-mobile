@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useState } from 'react';
 import { Chip as HeroChip } from 'heroui-native';
-import { mapChipVariantToHeroUiVariant } from '@selfhelp/shared';
+import { mapChipVariantToHeroUiVariant } from '@tpfwb/shared';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';

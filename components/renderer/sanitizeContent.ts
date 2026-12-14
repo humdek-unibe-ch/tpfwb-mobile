@@ -18,7 +18,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Canonical home: this mirrors the web frontend's `stripHtmlTags`
  * (`src/utils/html-sanitizer.utils.ts`). The shared cross-platform helper is
- * `@selfhelp/shared` → `stripHtmlToText`; until that ships, web + mobile keep
+ * `@tpfwb/shared` → `stripHtmlToText`; until that ships, web + mobile keep
  * their platform-local copies with identical behaviour.
  */
 
@@ -50,7 +50,7 @@ function looksLikeJson(trimmed: string): boolean {
  * render HTML, so {@link parseInlineRich} turns the safe inline subset into these
  * runs and {@link InlineText} renders each as a nested `<Text>` with the matching
  * `fontWeight` / `fontStyle` / `textDecorationLine`. Mirrors the canonical
- * `@selfhelp/shared` `IInlineNode` (kept as a local copy like `stripHtmlToText`,
+ * `@tpfwb/shared` `IInlineNode` (kept as a local copy like `stripHtmlToText`,
  * until consumers adopt the shared export).
  */
 export interface IInlineNode {
@@ -101,7 +101,7 @@ export function hasInlineFormatting(value: string | null | undefined): boolean {
  * preserving only the safe inline subset (`<strong>`/`<b>`, `<em>`/`<i>`, `<u>`,
  * `<a>`). Block tags + `<br>` collapse to spaces; entities are decoded; a JSON
  * payload is returned as one untouched run. Mirrors the canonical
- * `@selfhelp/shared` `parseInlineRich`.
+ * `@tpfwb/shared` `parseInlineRich`.
  */
 export function parseInlineRich(value: string | null | undefined): IInlineNode[] {
     if (value == null) return [];

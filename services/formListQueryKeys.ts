@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * A list's cached rows belong to one server, one account (or guest), one
  * language, one platform, one page, one section, the declared route of the page
  * (a record template can read it) and one normalized URL state:
- * `formListCacheKey` from `@selfhelp/shared` builds exactly that key (the same
+ * `formListCacheKey` from `@tpfwb/shared` builds exactly that key (the same
  * one the web renderer uses). The last part says whether the draft of the page
  * was shown: the draft and the published version can answer differently. Log out, a server switch, a new sign-in and an
  * access change drop or refresh every key under the two roots, and the roots
@@ -18,7 +18,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Pure (no React Native), so `node --test` covers it.
  */
-import { formListCacheKey, type IFormListCacheScope, type IFormListState } from '@selfhelp/shared';
+import { formListCacheKey, type IFormListCacheScope, type IFormListState } from '@tpfwb/shared';
 
 /** Root of every list's state. */
 export const FORM_LIST_ROOT = 'form-list';

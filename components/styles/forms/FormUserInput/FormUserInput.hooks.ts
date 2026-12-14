@@ -31,7 +31,7 @@ import {
     type IFormFieldInfo,
 } from '../formFields';
 import { useRegisterDirtySection } from '@/components/renderer/VanishedSections';
-import { navigateToPage } from '@/components/shell/usePageNavigation';
+import { navigateToPage } from '@/services/pageNavigation';
 import { useWritePreview } from '@/hooks/useWritePreview';
 import type { IPickedFile, TPickedFiles } from '@/services/formRequests';
 import { submitForm, updateForm, type TFormResult } from '@/services/formsService';

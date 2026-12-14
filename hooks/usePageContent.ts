@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import type { IPageContent } from '@selfhelp/shared';
+import type { IPageContent } from '@tpfwb/shared';
 
 import { fetchPageByKeyword, resolvePageByPath } from '@/services/pageService';
 import { shouldCountPageView } from '@/services/pageViewPolicy';

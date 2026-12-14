@@ -16,8 +16,8 @@
         "baseUrl": ".",
         "paths": {
             "@/*": ["./*"],
-            "@selfhelp/mobile-pro-ui": ["./components/ui/adapters/oss/index.ts"],
-            "@selfhelp/mobile-pro-ui/*": ["./components/ui/adapters/oss/*"],
+            "@tpfwb/mobile_pro_ui": ["./components/ui/adapters/oss/index.ts"],
+            "@tpfwb/mobile_pro_ui/*": ["./components/ui/adapters/oss/*"],
             "@components/*": ["./components/*"],
             "@hooks/*": ["./hooks/*"],
             "@providers/*": ["./providers/*"],
@@ -28,7 +28,7 @@
             "@config/*": ["./config/*"],
             "@constants/*": ["./constants/*"]
         },
-        "types": ["expo", "react-native", "node"]
+        "types": ["expo", "expo/types", "react-native", "node"]
     },
     "include": [
         "**/*.ts",

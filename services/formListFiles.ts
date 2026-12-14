@@ -13,8 +13,9 @@ SPDX-License-Identifier: MPL-2.0
  * sheet. Everything in here is pure (no React Native, no network), so
  * `node --test` covers the exact request.
  */
-import { ENDPOINTS } from '@selfhelp/shared';
-import i18n from 'i18next';
+import { ENDPOINTS, type TMobileSystemTextKey } from '@tpfwb/shared';
+
+import type { TSystemText } from '@/services/systemTexts';
 
 /** Which file of which version is wanted. */
 export interface IHistoricalFileTarget {
@@ -23,7 +24,7 @@ export interface IHistoricalFileTarget {
     /** The version the file belongs to: the state of the record AFTER this version holds it. */
     version: number;
     fieldKey: string;
-    /** The language of the stored value (a file field can hold another file per language). */
+    /** The language of the stored value (a file field can hold another file per language); 0 for a file without a language. */
     languageId: number;
     /** The position in a field that holds several files (0 for the first). */
     index: number;
@@ -37,9 +38,12 @@ export interface IHistoricalFileTarget {
 export function historicalFileRequest(target: IHistoricalFileTarget): { url: string; params: Record<string, string> } {
     const params: Record<string, string> = {
         page_id: String(target.pageId),
-        file_language: String(target.languageId > 0 ? target.languageId : 1),
         index: String(Math.max(0, target.index)),
     };
+    // A file stored without a language (language 0) is the answer when the request names no file language.
+    if (target.languageId > 0) {
+        params.file_language = String(target.languageId);
+    }
     if (target.preview) {
         params.preview = '1';
     }
@@ -124,36 +128,16 @@ export function historicalFileFailure(error: unknown): THistoricalFileFailure {
     return 'failed';
 }
 
-/**
- * Same visitor-facing lines FormList history shows when a file download fails
- * (`formList.historyDownload*`). Kept as English defaults for tests and for
- * callers that have no i18n yet; prefer {@link messageForFileDownloadFailure}.
- */
-export const FILE_DOWNLOAD_FAILURE_MESSAGES = {
-    denied: 'You may not download this file.',
-    gone: 'This file is no longer available.',
-    failed: 'This file could not be downloaded. Try again.',
-} as const;
+/** The system texts FormList history shows when a file download fails (F181). */
+export const FILE_DOWNLOAD_FAILURE_KEYS = {
+    denied: 'mobile.form_list.history_download_denied',
+    gone: 'mobile.form_list.history_download_gone',
+    failed: 'mobile.form_list.history_download_failed',
+} as const satisfies Record<THistoricalFileFailure, TMobileSystemTextKey>;
 
-const FAILURE_I18N_KEYS = {
-    denied: 'formList.historyDownloadDenied',
-    gone: 'formList.historyDownloadGone',
-    failed: 'formList.historyDownloadFailed',
-} as const;
-
-/**
- * Message for a failed current-file or historical-file download. Routes through
- * the same `formList.historyDownload*` i18n keys FormList history uses (F181).
- * Falls back to the English defaults when i18n is not ready (unit tests, boot).
- */
-export function messageForFileDownloadFailure(error: unknown): string {
-    const kind = historicalFileFailure(error);
-    const fallback = FILE_DOWNLOAD_FAILURE_MESSAGES[kind];
-    if (!i18n.isInitialized) {
-        return fallback;
-    }
-    const translated = i18n.t(FAILURE_I18N_KEYS[kind], { defaultValue: fallback });
-    return typeof translated === 'string' && translated !== '' ? translated : fallback;
+/** Message for a failed current-file or historical-file download, in the words FormList history uses. */
+export function messageForFileDownloadFailure(error: unknown, t: TSystemText): string {
+    return t(FILE_DOWNLOAD_FAILURE_KEYS[historicalFileFailure(error)]);
 }
 
 /** The versions the two sides of a change belong to. `null`: there is no such version (nothing came before the first). */

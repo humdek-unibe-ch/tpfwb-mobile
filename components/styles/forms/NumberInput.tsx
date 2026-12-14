@@ -14,7 +14,7 @@ import { FieldShell } from './_FieldShell';
  * HeroUI Native `MobileInput` adapter (so the surface/border/text follow the
  * active colour scheme on every platform, including Expo-web dark mode). HeroUI
  * Native **Pro** override (RF-29): `NumberField` / `NumberStepper` / `NumberPad`,
- * swapped in by the Pro mobile build via the `@selfhelp/mobile-pro-ui` adapter
+ * swapped in by the Pro mobile build via the `@tpfwb/mobile_pro_ui` adapter
  * seam. Same CMS fields either way.
  */
 export function NumberInput({ section, values }: IStyleProps): React.ReactElement {

@@ -12,16 +12,19 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 import { managedUsersQueryParams } from '../../services/managedUsersQuery.ts';
 import { buildSubmitRequest, buildUpdateRequest } from '../../services/formRequests.ts';
 import {
     ACTOR_KIND_WORDS,
     describeRevision,
-    FORM_LIST_TEXT,
+    formListText,
     SOURCE_WORDS,
 } from '../../components/styles/composite/FormList/FormList.logic.ts';
+import { systemTextOf } from '../../services/systemTexts.ts';
+
+const FORM_LIST_TEXT = formListText(systemTextOf(null));
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -69,20 +72,26 @@ test('history describes on-behalf writes and keeps door words from i18n defaults
         impersonated_by: null,
         restored_from_version: null,
     };
-    assert.equal(describeRevision(base), 'Updated by Ada via form');
+    const text = FORM_LIST_TEXT;
+    assert.equal(describeRevision(base, text), 'Updated by Ada via form');
     assert.equal(
-        describeRevision({ ...base, actor_kind: 'on_behalf' }),
+        describeRevision({ ...base, actor_kind: 'on_behalf' }, text),
         'Updated on behalf by Ada via form',
     );
     assert.equal(
-        describeRevision({ ...base, actor_kind: 'on_behalf', operation: 'create' }),
+        describeRevision({ ...base, actor_kind: 'on_behalf', operation: 'create' }, text),
         'Created on behalf by Ada via form',
     );
-    assert.equal(ACTOR_KIND_WORDS.on_behalf, 'on behalf');
-    assert.equal(SOURCE_WORDS.form, FORM_LIST_TEXT.historyDoorForm);
+    assert.equal(text[ACTOR_KIND_WORDS.on_behalf], 'on behalf');
+    assert.equal(SOURCE_WORDS.form, 'historyDoorForm');
     assert.equal(
-        describeRevision({ ...base, actor_kind: 'job', actor: null, source: 'job' }),
+        describeRevision({ ...base, actor_kind: 'job', actor: null, source: 'job' }, text),
         'Updated by unknown [job] via scheduled job',
+    );
+    assert.equal(
+        describeRevision({ ...base, actor_kind: 'job' }, { ...text, historyActorJob: 'Auftrag' }),
+        'Updated by Ada [Auftrag] via form',
+        'the actor kind word follows the language too',
     );
     assert.equal(
         describeRevision(

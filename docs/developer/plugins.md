@@ -6,11 +6,11 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-12-01 (runtime props of a plugin style); the rest 2026-06-03.
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
+Last verified: 2026-12-10 (host service `text`); 2026-12-01 (runtime props of a plugin style); the rest 2026-06-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
-Plugins are a first-class extension point of the SelfHelp CMS. The web
+Plugins are a first-class extension point of the TPF Workbench CMS. The web
 host loads plugin packages dynamically at runtime, but the mobile app
 **cannot** do that — JavaScriptCore / Hermes both ban dynamic
 `import()` of arbitrary URLs, and EAS Update is the only way we can
@@ -24,7 +24,7 @@ the current build.
 > Audience: mobile build operators (EAS) and plugin authors who ship a
 > mobile package.
 
-> **Mobile preview image.** The `selfhelp-mobile-preview` web image reuses this
+> **Mobile preview image.** The `tpfwb-mobile-preview` web image reuses this
 > exact bundling machinery, but runs `scripts/plugins-sync.mjs --snapshot
 > web-preview/preview-plugins.json` against a **committed curated snapshot**
 > (NOT a live backend), so the image always bakes the same official plugin set.
@@ -46,7 +46,7 @@ the current build.
           │ live manifest                                          │
           ▼                                                        │
 ┌─────────────────────┐    writes        ┌────────────────────────┴┐
-│ plugins-sync.mjs    │ ───────────────▶ │ selfhelp.plugins.mobile  │
+│ plugins-sync.mjs    │ ───────────────▶ │ tpfwb.plugins.mobile  │
 │ (Node CLI)          │                  │ .lock.json (per profile) │
 └─────────────────────┘                  └─────────────┬───────────┘
           │                                            │
@@ -80,7 +80,7 @@ profiles, run the sync against different CMS environments.
 ### One-shot
 
 ```bash
-SELFHELP_API_TOKEN=eyJ... npm run plugins:sync -- \
+TPFWB_API_TOKEN=eyJ... npm run plugins:sync -- \
   production-default \
   --backend https://cms.example.com
 ```
@@ -91,7 +91,7 @@ This:
 2. Selects every enabled plugin whose `mobilePackage` field is set in
    the manifest. Plugins without a `mobilePackage` are skipped with a
    warning so a CI log makes the omission explicit.
-3. Writes `selfhelp.plugins.mobile.lock.json` — the deterministic lock
+3. Writes `tpfwb.plugins.mobile.lock.json` — the deterministic lock
    used by CI; the `profile` field records the label supplied above.
 4. Regenerates `components/styles/registered.ts` with one import per
    bundled plugin and a `registeredPluginStyleImpls` map keyed by
@@ -124,9 +124,9 @@ A typical EAS build pipeline looks like this:
 - name: Pin mobile plugins
   run: |
     npm run plugins:sync -- ${{ matrix.profile }} \
-      --backend ${{ secrets.SELFHELP_CMS_URL }}
+      --backend ${{ secrets.TPFWB_CMS_URL }}
   env:
-    SELFHELP_API_TOKEN: ${{ secrets.SELFHELP_API_TOKEN }}
+    TPFWB_API_TOKEN: ${{ secrets.TPFWB_API_TOKEN }}
 
 - name: Validate profile
   run: npm run instance:validate ${{ matrix.profile }}
@@ -149,7 +149,7 @@ the Metro bundle is produced.
 `components/renderer/BasicStyle.tsx` dispatches a section through this
 chain:
 
-1. **Core style** — defined in `STYLE_REGISTRY` of `@selfhelp/shared`?
+1. **Core style** — defined in `STYLE_REGISTRY` of `@tpfwb/shared`?
    → render through `styleImpls[name]`.
 2. **Bundled plugin style** — defined in
    `registeredPluginStyleImpls[name]` (i.e. the EAS build included
@@ -161,7 +161,7 @@ chain:
 4. **Unknown style** — last resort, dev-only warning.
 
 A bundled plugin style is drawn through `components/renderer/PluginStyleHost.tsx`,
-which gives it `IMobilePluginStyleProps` from `@selfhelp/shared/plugin-sdk`:
+which gives it `IMobilePluginStyleProps` from `@tpfwb/shared/plugin-sdk`:
 `section`, `values` and the typed `page` (`IPluginStylePage`: `id`, `languageId`,
 `locale`, `colorScheme`, `preview`, `routeParams`), the same shape the web host
 passes. `locale` is the app language code and `colorScheme` is the app's own
@@ -170,8 +170,12 @@ Light/Dark/Auto setting, resolved. `values` is the core styles' map built in
 `color_scheme`, `page_route_params`); a plugin reads `page`, and falls back to
 `values` only to support an older app. The host services a plugin may call
 (`request`, `navigate`, `upload`, `requestPermission`, `openAppSettings`,
-`getPluginStorage`) are implemented in `services/pluginHostServices.ts`; their
-contract is in the backend repository's `docs/plugins/mobile-plugins.md`.
+`getPluginStorage`, and `text` from plugin API 0.6.0) are implemented in
+`services/pluginHostServices.ts`; their contract is in the backend repository's
+`docs/plugins/mobile-plugins.md`. `text('<pluginId>.<key>', params)` answers the
+plugin's system text in the app language from the answer of
+`providers/SystemTextsProvider.tsx` (the key itself when it is unknown);
+`PluginStyleHost` re-renders the plugin when the texts change.
 
 The fallback never crashes the page. It is the intended UX for:
 
@@ -210,7 +214,7 @@ launch; users get the new plugin set with a single restart.
 The plugin lock pins both the plugin's manifest version and the npm
 package version. The runtime compares the plugin's declared
 `pluginApiVersion` against the mobile build's bundled
-`PLUGIN_API_VERSION` (from `@selfhelp/shared/plugin-sdk`):
+`PLUGIN_API_VERSION` (from `@tpfwb/shared/plugin-sdk`):
 
 - **Same major + bundle minor >= plugin minor** → bundled and used.
 - **Any other case** → the plugin is excluded from `registered.ts`
@@ -224,7 +228,7 @@ the web fallback until the next mobile release picks the new SDK up.
 
 ## 6. Auditing What Is Bundled
 
-`selfhelp.plugins.mobile.lock.json` is the source of truth for the
+`tpfwb.plugins.mobile.lock.json` is the source of truth for the
 bundled set. Commit it. A typical entry looks like:
 
 ```json
@@ -235,10 +239,10 @@ bundled set. Commit it. A typical entry looks like:
   "profile": "production-default",
   "plugins": [
     {
-      "id": "sh2-shp-survey-js",
+      "id": "tpfwb-pl-survey_js",
       "version": "1.0.0",
       "pluginApiVersion": "1.0",
-      "package": "@selfhelp-mobile/sh2-shp-survey-js",
+      "package": "@tpfwb-mobile/tpfwb-pl-survey_js",
       "packageVersion": "1.0.0"
     }
   ]
@@ -266,7 +270,7 @@ package from `dependencies`. Commit, build / update.
 | Symptom                                                        | Cause / fix                                                         |
 | -------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `plugins-sync: --backend <url> is required.`                   | Pass `--backend https://cms.example.com`.                           |
-| 401 fetching `/cms-api/v1/plugins/manifest`                    | Set `SELFHELP_API_TOKEN` in the shell or CI secret store.            |
+| 401 fetching `/cms-api/v1/plugins/manifest`                    | Set `TPFWB_API_TOKEN` in the shell or CI secret store.            |
 | `registered.ts` imports fail at Metro bundle time              | The plugin package version pinned by the lock is not yet on the npm registry; publish it first. |
 | Mobile renders `OpenOnWebFallback` for a style you expected    | Either the plugin is missing from the current bundle, the version doesn't satisfy the SDK range, or the live backend doesn't yet host the plugin. |
 | Plugin works in dev but fails in EAS build                     | Run `npm run plugins:sync -- <profile>` before `eas build`; CI must do this in the same job. |

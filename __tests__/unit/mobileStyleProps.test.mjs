@@ -22,7 +22,7 @@ import {
     mobileStyleProps,
     readSharedStyleProps,
 } from '../../components/ui/mobileStyleProps.ts';
-import { toHeroUiSemanticProps } from '@selfhelp/shared';
+import { toHeroUiSemanticProps } from '@tpfwb/shared';
 
 const sectionWithBag = (fields) => ({
     fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, { content: v }])),

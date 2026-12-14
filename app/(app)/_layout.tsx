@@ -20,7 +20,7 @@ import { View } from 'react-native';
 import { AppHeader } from '@/components/shell/AppHeader';
 import { BottomNavigationTabs } from '@/components/shell/BottomNavigationTabs';
 import { CmsDrawerContent } from '@/components/shell/CmsDrawerContent';
-import { getBottomTabMenuItems, getDrawerMenuItems } from '@/components/shell/navigationUtils';
+import { getBottomTabMenuItems, getDrawerMenuItems } from '@/services/navigationUtils';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useNavigation } from '@/hooks/useNavigation';
 

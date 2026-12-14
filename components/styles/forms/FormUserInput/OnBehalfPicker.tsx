@@ -19,7 +19,7 @@ import {
     TextInput,
     View,
 } from 'react-native';
-import type { IManagedUserItem } from '@selfhelp/shared';
+import type { IManagedUserItem } from '@tpfwb/shared';
 
 import { useAppColors } from '@/hooks/useAppColors';
 import { searchManagedUsers } from '@/services/managedUsersService';

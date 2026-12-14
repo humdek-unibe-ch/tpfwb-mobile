@@ -4,22 +4,20 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import axios from 'axios';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import {
-    ENDPOINTS,
     formatRateLimitMessage,
     getRateLimitRetryAfter,
     resolveMantineVariant,
-    type IForgotPasswordRequest,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
-import { buildMobileClientHeaders } from '@/services/clientHeaders';
-import { useServerStore } from '@/stores/serverStore';
+import { apiErrorText } from '@/services/authFailure';
+import { requestPasswordReset } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * `resetPassword` requests a password-reset email. The actual reset
@@ -34,8 +32,9 @@ import { useAppColors } from '@/hooks/useAppColors';
  */
 export function ResetPassword({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
-    const labelEmail = useInterpolatedField(section, 'label_user', values) || 'Email';
-    const labelSubmit = useInterpolatedField(section, 'label_submit', values) || 'Send reset link';
+    const t = useSystemText();
+    const labelEmail = useInterpolatedField(section, 'label_user', values) || t('mobile.reset_password.label_email');
+    const labelSubmit = useInterpolatedField(section, 'label_submit', values) || t('mobile.reset_password.label_submit');
     const labelTitle = useInterpolatedField(section, 'label_title', values);
     const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
 
@@ -49,20 +48,14 @@ export function ResetPassword({ section, values }: IStyleProps): React.ReactElem
     const onSubmit = async (): Promise<void> => {
         setBusy(true);
         setLockout(null);
-        const baseURL = useServerStore.getState().serverUrl;
         try {
-            const payload: IForgotPasswordRequest = { email };
-            await axios.post(
-                `${baseURL}${ENDPOINTS.AUTH.FORGOT_PASSWORD}`,
-                payload,
-                { headers: buildMobileClientHeaders() }
-            );
-            Alert.alert('Reset link sent', 'Check your email.');
+            await requestPasswordReset({ email });
+            Alert.alert(t('mobile.reset_password.sent_title'), t('mobile.reset_password.sent_message'));
         } catch (e) {
             // Same as web: a 429 shows the CMS alert_rate_limited text inline.
             const retryAfter = getRateLimitRetryAfter(e);
             if (retryAfter !== null) setLockout(formatRateLimitMessage(alertRateLimited, retryAfter));
-            else Alert.alert('Request failed', (e as Error).message);
+            else Alert.alert(t('mobile.reset_password.failed_title'), apiErrorText(e, '') || undefined);
         }
         setBusy(false);
     };

@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and designers.
 Status: active.
-Applies to: SelfHelp2 Expo/React Native mobile app (`sh-selfhelp_mobile`).
+Applies to: TPF Workbench Expo/React Native mobile app (`tpfwb-mobile`).
 Last verified: 2026-06-03.
 Source of truth: `styles/`, `components/`, `tailwind.config.js`, and the shared CMS-class allow-list.
 

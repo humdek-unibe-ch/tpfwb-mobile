@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * `PluginVersionMismatchBanner` — mobile counterpart of the web
- * banner in `sh-selfhelp_frontend/src/app/components/cms/plugins/
+ * banner in `tpfwb-frontend/src/app/components/cms/plugins/
  * plugin-version-mismatch-banner/PluginVersionMismatchBanner.tsx`.
  *
  * Mounts non-blocking inside the root layout (under `RootStackInner`)
@@ -19,16 +19,19 @@ SPDX-License-Identifier: MPL-2.0
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useSystemText } from '@/providers/SystemTextsProvider';
+import type { TSystemText } from '@/services/systemTexts';
+
 import { usePluginVersionWarnings, type IPluginMobileVersionWarning } from './usePluginVersionWarnings';
 
-function describeHint(kind: IPluginMobileVersionWarning['kind']): string {
+function describeHint(kind: IPluginMobileVersionWarning['kind'], t: TSystemText): string {
     switch (kind) {
         case 'hostNewerThanApp':
-            return 'Ship a new EAS build so the app picks up the new plugin code.';
+            return t('mobile.plugin_version_mismatch_banner.hint_host_newer');
         case 'appNewerThanHost':
-            return 'Update the host plugin so its version matches the app.';
+            return t('mobile.plugin_version_mismatch_banner.hint_app_newer');
         case 'pluginNotBundled':
-            return 'This plugin has no mobile package in the current EAS profile. The web app will continue to work via the "open on web" fallback.';
+            return t('mobile.plugin_version_mismatch_banner.hint_not_bundled');
         default:
             return '';
     }
@@ -36,6 +39,7 @@ function describeHint(kind: IPluginMobileVersionWarning['kind']): string {
 
 export function PluginVersionMismatchBanner(): React.ReactElement | null {
     const warnings = usePluginVersionWarnings();
+    const t = useSystemText();
     const [dismissed, setDismissed] = useState(false);
 
     const visible = useMemo(() => warnings.length > 0 && !dismissed, [warnings, dismissed]);
@@ -44,7 +48,12 @@ export function PluginVersionMismatchBanner(): React.ReactElement | null {
     return (
         <View style={styles.banner}>
             <Text style={styles.title}>
-                {warnings.length} plugin{warnings.length === 1 ? '' : 's'} out of sync
+                {t(
+                    warnings.length === 1
+                        ? 'mobile.plugin_version_mismatch_banner.title_one'
+                        : 'mobile.plugin_version_mismatch_banner.title_many',
+                    { count: warnings.length },
+                )}
             </Text>
             <ScrollView style={styles.scroll}>
                 {warnings.map((w) => (
@@ -56,12 +65,12 @@ export function PluginVersionMismatchBanner(): React.ReactElement | null {
                             app v{w.appVersion ?? '?'} · host v{w.hostVersion}
                         </Text>
                         <Text style={styles.rowMsg}>{w.message}</Text>
-                        <Text style={styles.rowHint}>{describeHint(w.kind)}</Text>
+                        <Text style={styles.rowHint}>{describeHint(w.kind, t)}</Text>
                     </View>
                 ))}
             </ScrollView>
             <Pressable onPress={() => setDismissed(true)} accessibilityRole="button">
-                <Text style={styles.dismiss}>Dismiss for this session</Text>
+                <Text style={styles.dismiss}>{t('mobile.plugin_version_mismatch_banner.dismiss')}</Text>
             </Pressable>
         </View>
     );

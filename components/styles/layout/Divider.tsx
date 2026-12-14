@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
-import { colorToHex, mapDividerVariantToReactNative } from '@selfhelp/shared';
+import { colorToHex, mapDividerVariantToReactNative } from '@tpfwb/shared';
 import { useAppColors } from '@/hooks/useAppColors';
 
 export function Divider({ section, values }: IStyleProps): React.ReactElement {

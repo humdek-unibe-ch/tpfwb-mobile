@@ -5,10 +5,10 @@ SPDX-License-Identifier: MPL-2.0
 import { Linking, Pressable, Text } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { isExternalNavigationUrl } from '@/components/shell/externalUrl';
-import { usePageNavigation } from '@/components/shell/usePageNavigation';
+import { usePageNavigation } from '@/services/pageNavigation';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, readField, useInterpolatedField } from '@/components/renderer/useField';
-import { colorToHex } from '@selfhelp/shared';
+import { colorToHex } from '@tpfwb/shared';
 import { useAppColors } from '@/hooks/useAppColors';
 
 export function Link({ section, values }: IStyleProps): React.ReactElement {

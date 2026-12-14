@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useEffect, useState } from 'react';
 
 import { getClientUpdateController } from '@/services/clientUpdate';
-import type { IClientVersionInfo } from '@selfhelp/shared';
+import type { IClientVersionInfo } from '@tpfwb/shared';
 
 /** Subscribe to the blocking update-required state. */
 export function useClientUpdateRequired(): IClientVersionInfo | null {

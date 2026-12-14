@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import {
     flattenFormRecordPrefillValues,
     parseFormRecordPrefill,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 test('shared parseFormRecordPrefill returns empty create state when section_data is missing', () => {
     assert.deepEqual(parseFormRecordPrefill({}), { recordId: null, values: {} });

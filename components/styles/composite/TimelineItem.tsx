@@ -15,7 +15,7 @@ SPDX-License-Identifier: MPL-2.0
  * `color` are not yet mapped on mobile.
  *
  * HeroUI Native **Pro** override (RF-31): `Stepper` step, swapped in by the Pro
- * mobile build via the `@selfhelp/mobile-pro-ui` adapter seam.
+ * mobile build via the `@tpfwb/mobile_pro_ui` adapter seam.
  */
 import { View, Text } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';

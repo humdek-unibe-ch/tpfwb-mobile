@@ -15,9 +15,11 @@ import {
     CLIENT_UPDATE_AVAILABLE,
     CLIENT_UPDATE_REQUIRED_ERROR,
     HEADER_CLIENT_UPDATE,
-} from '@selfhelp/shared';
+    SYSTEM_TEXT_DEFAULTS,
+} from '@tpfwb/shared';
 
 import {
+    CLIENT_UPDATE_TEXT_SYSTEM_KEYS,
     CLIENT_UPDATE_TEXTS_FALLBACK,
     createClientUpdateController,
     handleClientUpdateError,
@@ -279,4 +281,47 @@ test('logout and server-picker source call clearClientUpdateState (P3-A5)', asyn
     const picker = readFileSync(join(root, 'app/(dev)/server-picker.tsx'), 'utf8');
     assert.match(auth, /clearClientUpdateState\s*\(/);
     assert.match(picker, /clearClientUpdateState\s*\(/);
+});
+
+/** The 426 the 0.3.0 backend sends a German visitor (`MobileClientVersionListener`, texts from `mobile.update_*`). */
+function localized426() {
+    return axios426({
+        minimum_version: '0.3.0',
+        recommended_version: '0.3.0',
+        texts: { ...sampleTexts, update_required_title: 'Update nötig' },
+    });
+}
+
+test('0.2.0 reader reads the localized 426 (P6-A2)', async () => {
+    const old = await import('../fixtures/clientUpdate-0.2.0.ts');
+    const controller = old.createClientUpdateController(async () => null);
+    old.setClientUpdateController(controller);
+    try {
+        assert.equal(old.handleClientUpdateError(localized426()), true);
+        const info = controller.getUpdateRequired();
+        assert.equal(info?.texts.update_required_title, 'Update nötig');
+        assert.equal(old.updateRequiredViewModel(info, { otaBusy: false }).title, 'Update nötig');
+    } finally {
+        old.setClientUpdateController(null);
+    }
+});
+
+test('the update texts fall back to the generated English of mobile.update_*; the server text wins (P6-A2)', () => {
+    assert.equal(CLIENT_UPDATE_TEXTS_FALLBACK.update_required_title, SYSTEM_TEXT_DEFAULTS['mobile.update_required.title']);
+    assert.equal(CLIENT_UPDATE_TEXTS_FALLBACK.update_required_title, 'Update required');
+    assert.equal(
+        CLIENT_UPDATE_TEXTS_FALLBACK.update_available_dismiss_button,
+        SYSTEM_TEXT_DEFAULTS['mobile.update_available.dismiss_button'],
+    );
+    for (const [wire, key] of Object.entries(CLIENT_UPDATE_TEXT_SYSTEM_KEYS)) {
+        assert.equal(CLIENT_UPDATE_TEXTS_FALLBACK[wire], SYSTEM_TEXT_DEFAULTS[key], wire);
+    }
+    const controller = createClientUpdateController(async () => null);
+    setClientUpdateController(controller);
+    try {
+        handleClientUpdateError(localized426());
+        assert.equal(updateRequiredViewModel(controller.getUpdateRequired(), { otaBusy: false }).title, 'Update nötig');
+    } finally {
+        setClientUpdateController(null);
+    }
 });

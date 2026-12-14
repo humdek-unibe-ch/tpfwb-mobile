@@ -28,7 +28,7 @@ SPDX-License-Identifier: MPL-2.0
 import {
     ENDPOINTS,
     type IRefreshSuccessResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import axios, { AxiosError } from 'axios';
 
 import { SECURE_STORE_KEYS } from '@/constants/secureStore';

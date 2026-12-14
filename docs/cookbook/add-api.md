@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers extending the system.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-06-03.
 Source of truth: Runtime code and the established patterns it follows.
 
@@ -14,7 +14,7 @@ The mobile app talks to the Symfony backend exclusively through `/cms-api/v1/*`.
 
 ## 1. Endpoint constant in shared
 
-Edit `sh-selfhelp_shared/src/api/endpoints.ts` and add the path. Keep endpoints frontend-facing only — admin endpoints stay private to the web frontend.
+Edit `tpfwb-shared/src/api/endpoints.ts` and add the path. Keep endpoints frontend-facing only — admin endpoints stay private to the web frontend.
 
 ```ts
 NOTIFICATIONS: {
@@ -25,7 +25,7 @@ NOTIFICATIONS: {
 
 ## 2. Request / response DTOs in shared
 
-Add to `sh-selfhelp_shared/src/types/api/notifications.ts` (new file if needed):
+Add to `tpfwb-shared/src/types/api/notifications.ts` (new file if needed):
 
 ```ts
 import type { IBaseApiResponse } from './envelope';
@@ -44,10 +44,10 @@ Re-export from `src/types/api/index.ts`. Build the shared package.
 
 ## 3. Service wrapper in mobile
 
-`sh-selfhelp_mobile/services/notificationsService.ts`:
+`tpfwb-mobile/services/notificationsService.ts`:
 
 ```ts
-import { ENDPOINTS, type INotificationsListResponse } from '@selfhelp/shared';
+import { ENDPOINTS, type INotificationsListResponse } from '@tpfwb/shared';
 import { getApiClient } from '@/services/apiClient';
 
 export async function fetchNotifications() {

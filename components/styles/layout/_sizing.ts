@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  * renderer keeps its own default.
  */
 import type { ViewStyle } from 'react-native';
-import { parseDimensionToReactNative } from '@selfhelp/shared';
+import { parseDimensionToReactNative } from '@tpfwb/shared';
 import { readField } from '@/components/renderer/useField';
 
 type TFieldHolder = { fields?: Record<string, unknown> } & object;

@@ -8,7 +8,7 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { useFieldBinding } from './_useFieldBinding';
 import { FieldShell } from './_FieldShell';
-import { resolveOptions } from '@selfhelp/shared';
+import { resolveOptions } from '@tpfwb/shared';
 
 export function Select({ section, values }: IStyleProps): React.ReactElement {
     const name = readField<string>(section, 'name') ?? '';
@@ -19,10 +19,8 @@ export function Select({ section, values }: IStyleProps): React.ReactElement {
     const multiple = readBooleanField(section, 'is_multiple', false);
     // The `select` style stores its choices under `options`; the `combobox` style
     // (which reuses this component on mobile) stores them under `combobox_options`.
-    const options = resolveOptions(
-        readField(section, 'options') ?? readField(section, 'combobox_options'),
-        readField(section, 'option_labels'),
-    );
+    // Each item carries the server-filled `label` (the code when it has no text).
+    const options = resolveOptions(readField(section, 'options') ?? readField(section, 'combobox_options'));
     const initial = readField<string>(section, 'value') ?? '';
     // mobile-only: how the option list opens (bottom-sheet | dialog | popover).
     // Empty falls back to the adapter default (bottom-sheet).

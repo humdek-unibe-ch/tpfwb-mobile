@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * dev preview only). Logout clears both.
  */
 
-import type { IUserData } from '@selfhelp/shared';
+import type { IUserData } from '@tpfwb/shared';
 import { create } from 'zustand';
 
 interface IAuthState {

@@ -29,3 +29,7 @@ expo-env.d.ts
 # @end expo-cli
 
 AGENTS.local.md
+# Playwright web specs (npm run test:dev): results, report, pictures (the web app's pid file and log are under node_modules/.cache)
+/test-results/
+/playwright-report/
+/shots/

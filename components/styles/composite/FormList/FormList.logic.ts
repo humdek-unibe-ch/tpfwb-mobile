@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * reshapes what the server sent (labels, cell text, which panel to show, the
  * URL state a deep link asks for, what a restore would do) and is free of
  * React Native so `node --test` covers it (`__tests__/unit/formList.test.mjs`).
- * The URL grammar and the cache keys come from `@selfhelp/shared`, the same
+ * The URL grammar and the cache keys come from `@tpfwb/shared`, the same
  * code the web renderer runs.
  */
 import {
@@ -21,8 +21,8 @@ import {
     formListQueryString,
     getFormListFailure,
     isFormListParam,
-    isLanguageIndependent,
     parseFormListQuery,
+    resolveSystemText,
     type IFormListCacheScope,
     type IFormListColumn,
     type IFormListError,
@@ -38,129 +38,144 @@ import {
     type TFormListCellValue,
     type TFormListMode,
     type TFormListUrlChange,
-} from '@selfhelp/shared';
+    type TMobileSystemTextKey,
+} from '@tpfwb/shared';
 
-/** True when a change row should show a language badge (real languages only). */
+import type { TSystemText } from '@/services/systemTexts';
+
+/**
+ * True when a change row should show a language badge: the cell has a language.
+ * Language ids start at 1; id 0 is a cell without a language (no badge).
+ */
 export function showsLanguageBadge(languageId: number): boolean {
-    return !isLanguageIndependent(languageId);
+    return languageId > 0;
 }
 
 /**
  * The words a list draws around the author's content. Author text (the add
  * button, the empty text, the search placeholder, the delete question) comes
  * from the server in the visitor's language (`list.labels`); these are the
- * fallbacks and the fixed chrome. The app translates them with
- * `t('formList.<key>', <default>)`.
+ * fallbacks and the fixed chrome: the app's system texts `mobile.form_list.*`
+ * (`useSystemText`), the generated English until the server's answer is there.
  */
-export const FORM_LIST_TEXT = {
-    add: 'Add entry',
-    empty: 'No entries yet.',
-    emptyFiltered: 'No entries match your search or filters.',
-    search: 'Search',
-    searchShort: 'Type at least 2 characters to search.',
-    clearSearch: 'Clear search',
-    resetFilters: 'Reset search and filters',
-    filters: 'Filters',
-    anyValue: 'Any',
-    yes: 'Yes',
-    no: 'No',
-    from: 'from',
-    to: 'to',
-    confirmDelete: 'Delete this entry? This cannot be undone.',
-    loading: 'Loading entries',
-    loadFailed: 'The list could not be loaded.',
-    refreshFailed: 'The list could not be refreshed. The entries shown may be out of date.',
-    updating: 'Updating',
-    refresh: 'Refresh',
-    retry: 'Try again',
-    backToList: 'Back to the list',
-    view: 'View',
-    edit: 'Edit',
-    delete: 'Delete',
-    history: 'History',
-    details: 'Details',
-    cancel: 'Cancel',
-    close: 'Close',
-    done: 'Done',
-    entry: 'Entry',
-    editTitle: 'Edit entry',
-    saved: 'Entry saved.',
-    created: 'Entry created.',
-    deleted: 'Entry deleted.',
-    actionDone: 'Done.',
-    restored: 'Version restored.',
-    discardTitle: 'Discard your changes?',
-    discardBody: 'You have changes that are not saved. If you leave now they are lost.',
-    discardConfirm: 'Discard changes',
-    keepEditing: 'Keep editing',
-    notFound: 'This entry no longer exists or you may not open it.',
-    noForm: 'This list has no form to create or edit entries.',
-    notConfigured: 'This list is not configured yet.',
-    cannotEdit: 'You may not edit this entry.',
-    conflictTitle: 'Someone else changed this entry',
-    conflictBody: 'Your changes were not saved, and what you typed is still in the form.',
-    conflictReview: 'Review what changed',
-    conflictKeep: 'Keep my changes and save over theirs',
-    conflictReload: 'Load the latest version',
-    conflictKeepHint: 'Your changes will replace the newer version when you save.',
-    conflictDeleteBody: 'This entry was changed by someone else, so it was not changed. Reload the list to see the latest version.',
-    conflictReloadList: 'Reload the list',
-    loginRequired: 'Sign in to see your entries.',
-    forbidden: 'You may not use this list.',
-    invalidLink: 'This link does not describe a valid list state.',
-    showAll: 'Show the whole list',
-    sortBy: 'Sort by',
-    previous: 'Previous',
-    next: 'Next',
-    historyEmpty: 'No earlier versions are available.',
-    historyCurrent: 'Current version',
-    historyCompare: 'Compare selected',
-    historyCompareCurrent: 'Compare with current',
-    historyRestore: 'Restore this version',
-    historyRestorePreview: 'What a restore would change',
-    historyRestoreConfirm: 'Restore',
-    historyRestoreOnlyPossible: 'Restore only what can be restored',
-    historyBlockedTitle: 'Some fields cannot be restored',
-    historyNothingToRestore: 'The entry already matches this version.',
-    historyChecks: 'Select two versions to compare',
-    historyAvailableNo: 'file no longer available',
-    historyDownload: 'Download',
-    historyDownloadFailed: 'This file could not be downloaded. Try again.',
-    historyDownloadDenied: 'You may not download this file.',
-    historyDownloadGone: 'This file is no longer available.',
-    historyDownloadSaved: 'The file is in the app storage; this phone has no way to open it from here.',
-    historyDenied: 'The history of this entry is not available to you.',
-    historyOpCreate: 'Created',
-    historyOpUpdate: 'Updated',
-    historyOpDelete: 'Deleted',
-    historyOpRestore: 'Restored',
-    historyOpBaseline: 'Earlier state',
-    historyOpExclude: 'Excluded from analysis',
-    historyOpInclude: 'Included again',
-    historyDoorForm: 'form',
-    historyDoorAdmin: 'administration',
-    historyDoorQuickAction: 'quick action',
-    historyDoorJob: 'scheduled job',
-    historyDoorImport: 'import',
-    historyDoorSystem: 'system',
-    historyDoorPlugin: 'plugin',
-    historyActorUser: 'user',
-    historyActorVisitor: 'visitor',
-    historyActorSystem: 'system',
-    historyActorJob: 'job',
-    historyActorOnBehalf: 'on behalf',
-    historyOnBehalfBy: 'on behalf by',
-    historyUnknownActor: 'unknown',
-    historyUserFallback: 'user {{id}}',
-    historyFromVersion: 'from version {{version}}',
-    historyVia: 'via',
-    historyBy: 'by',
-    nothingChanged: 'Nothing changed.',
-    emptyCell: 'Empty',
-} as const;
+export const FORM_LIST_WORD_KEYS = {
+    add: 'mobile.form_list.add',
+    empty: 'mobile.form_list.empty',
+    emptyFiltered: 'mobile.form_list.empty_filtered',
+    search: 'mobile.form_list.search',
+    searchShort: 'mobile.form_list.search_short',
+    clearSearch: 'mobile.form_list.clear_search',
+    resetFilters: 'mobile.form_list.reset_filters',
+    filters: 'mobile.form_list.filters',
+    anyValue: 'mobile.form_list.any_value',
+    yes: 'mobile.form_list.yes',
+    no: 'mobile.form_list.no',
+    from: 'mobile.form_list.from',
+    to: 'mobile.form_list.to',
+    confirmDelete: 'mobile.form_list.confirm_delete',
+    loading: 'mobile.form_list.loading',
+    loadFailed: 'mobile.form_list.load_failed',
+    refreshFailed: 'mobile.form_list.refresh_failed',
+    updating: 'mobile.form_list.updating',
+    refresh: 'mobile.form_list.refresh',
+    retry: 'mobile.form_list.retry',
+    backToList: 'mobile.form_list.back_to_list',
+    view: 'mobile.form_list.view',
+    edit: 'mobile.form_list.edit',
+    delete: 'mobile.form_list.delete',
+    history: 'mobile.form_list.history',
+    details: 'mobile.form_list.details',
+    cancel: 'mobile.form_list.cancel',
+    close: 'mobile.form_list.close',
+    done: 'mobile.form_list.done',
+    entry: 'mobile.form_list.entry',
+    editTitle: 'mobile.form_list.edit_title',
+    saved: 'mobile.form_list.saved',
+    created: 'mobile.form_list.created',
+    deleted: 'mobile.form_list.deleted',
+    actionDone: 'mobile.form_list.action_done',
+    restored: 'mobile.form_list.restored',
+    discardTitle: 'mobile.form_list.discard_title',
+    discardBody: 'mobile.form_list.discard_body',
+    discardConfirm: 'mobile.form_list.discard_confirm',
+    keepEditing: 'mobile.form_list.keep_editing',
+    notFound: 'mobile.form_list.not_found',
+    noForm: 'mobile.form_list.no_form',
+    notConfigured: 'mobile.form_list.not_configured',
+    cannotEdit: 'mobile.form_list.cannot_edit',
+    conflictTitle: 'mobile.form_list.conflict_title',
+    conflictBody: 'mobile.form_list.conflict_body',
+    conflictReview: 'mobile.form_list.conflict_review',
+    conflictKeep: 'mobile.form_list.conflict_keep',
+    conflictReload: 'mobile.form_list.conflict_reload',
+    conflictKeepHint: 'mobile.form_list.conflict_keep_hint',
+    conflictDeleteBody: 'mobile.form_list.conflict_delete_body',
+    conflictReloadList: 'mobile.form_list.conflict_reload_list',
+    loginRequired: 'mobile.form_list.login_required',
+    forbidden: 'mobile.form_list.forbidden',
+    invalidLink: 'mobile.form_list.invalid_link',
+    showAll: 'mobile.form_list.show_all',
+    sortBy: 'mobile.form_list.sort_by',
+    previous: 'mobile.form_list.previous',
+    next: 'mobile.form_list.next',
+    historyEmpty: 'mobile.form_list.history_empty',
+    historyCurrent: 'mobile.form_list.history_current',
+    historyCompare: 'mobile.form_list.history_compare',
+    historyCompareCurrent: 'mobile.form_list.history_compare_current',
+    historyRestore: 'mobile.form_list.history_restore',
+    historyRestorePreview: 'mobile.form_list.history_restore_preview',
+    historyRestoreConfirm: 'mobile.form_list.history_restore_confirm',
+    historyRestoreOnlyPossible: 'mobile.form_list.history_restore_only_possible',
+    historyBlockedTitle: 'mobile.form_list.history_blocked_title',
+    historyNothingToRestore: 'mobile.form_list.history_nothing_to_restore',
+    historyChecks: 'mobile.form_list.history_checks',
+    historyAvailableNo: 'mobile.form_list.history_available_no',
+    historyDownload: 'mobile.form_list.history_download',
+    historyDownloadFailed: 'mobile.form_list.history_download_failed',
+    historyDownloadDenied: 'mobile.form_list.history_download_denied',
+    historyDownloadGone: 'mobile.form_list.history_download_gone',
+    historyDownloadSaved: 'mobile.form_list.history_download_saved',
+    historyDenied: 'mobile.form_list.history_denied',
+    historyOpCreate: 'mobile.form_list.history_op_create',
+    historyOpUpdate: 'mobile.form_list.history_op_update',
+    historyOpDelete: 'mobile.form_list.history_op_delete',
+    historyOpRestore: 'mobile.form_list.history_op_restore',
+    historyOpBaseline: 'mobile.form_list.history_op_baseline',
+    historyOpExclude: 'mobile.form_list.history_op_exclude',
+    historyOpInclude: 'mobile.form_list.history_op_include',
+    historyDoorForm: 'mobile.form_list.history_door_form',
+    historyDoorAdmin: 'mobile.form_list.history_door_admin',
+    historyDoorQuickAction: 'mobile.form_list.history_door_quick_action',
+    historyDoorJob: 'mobile.form_list.history_door_job',
+    historyDoorImport: 'mobile.form_list.history_door_import',
+    historyDoorSystem: 'mobile.form_list.history_door_system',
+    historyDoorPlugin: 'mobile.form_list.history_door_plugin',
+    historyActorUser: 'mobile.form_list.history_actor_user',
+    historyActorVisitor: 'mobile.form_list.history_actor_visitor',
+    historyActorSystem: 'mobile.form_list.history_actor_system',
+    historyActorJob: 'mobile.form_list.history_actor_job',
+    historyActorOnBehalf: 'mobile.form_list.history_actor_on_behalf',
+    historyOnBehalfBy: 'mobile.form_list.history_on_behalf_by',
+    historyUnknownActor: 'mobile.form_list.history_unknown_actor',
+    historyUserFallback: 'mobile.form_list.history_user_fallback',
+    historyFromVersion: 'mobile.form_list.history_from_version',
+    historyVia: 'mobile.form_list.history_via',
+    historyBy: 'mobile.form_list.history_by',
+    nothingChanged: 'mobile.form_list.nothing_changed',
+    emptyCell: 'mobile.form_list.empty_cell',
+} as const satisfies Record<string, TMobileSystemTextKey>;
 
-export type TFormListTextKey = keyof typeof FORM_LIST_TEXT;
+export type TFormListTextKey = keyof typeof FORM_LIST_WORD_KEYS;
 export type TFormListText = { readonly [K in TFormListTextKey]: string };
+
+/** The list's words through `t` (the system texts of the app). */
+export function formListText(t: TSystemText): TFormListText {
+    const text: Record<string, string> = {};
+    for (const key of Object.keys(FORM_LIST_WORD_KEYS) as TFormListTextKey[]) {
+        text[key] = t(FORM_LIST_WORD_KEYS[key]);
+    }
+    return text as TFormListText;
+}
 
 /** How long the search and text filters wait after the last keystroke before the list reads again. */
 export const FORM_LIST_INPUT_DEBOUNCE_MS = 350;
@@ -189,6 +204,14 @@ export function isFileCell(value: TFormListCellValue | undefined): value is Extr
 }
 
 const TRUE_WORDS = new Set(['1', 'true', 'yes', 'on']);
+
+/** The list words a cell or a row name may need. */
+export type TListCellWords = Pick<TFormListText, 'yes' | 'no' | 'entry'>;
+
+/** The generated English of those words, for callers that have no language (tests, logs). */
+function englishCellWords(): TListCellWords {
+    return { yes: resolveSystemText(null, 'mobile.form_list.yes'), no: resolveSystemText(null, 'mobile.form_list.no'), entry: resolveSystemText(null, 'mobile.form_list.entry') };
+}
 const DATE_ONLY = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?/;
 
 /**
@@ -196,7 +219,11 @@ const DATE_ONLY = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?/;
  * `Intl`, no time zone): a date the server sent as `2026-11-13 09:12:00` is
  * drawn from that text alone, so the web and the app show the same thing.
  */
-export function formatListCell(value: TFormListCellValue | undefined, format: IFormListColumn['format']): string {
+export function formatListCell(
+    value: TFormListCellValue | undefined,
+    format: IFormListColumn['format'],
+    words: TListCellWords = englishCellWords(),
+): string {
     if (value === null || value === undefined || isFileCell(value)) {
         return '';
     }
@@ -206,7 +233,7 @@ export function formatListCell(value: TFormListCellValue | undefined, format: IF
     }
     switch (format) {
         case 'boolean':
-            return TRUE_WORDS.has(text.trim().toLowerCase()) ? 'Yes' : 'No';
+            return TRUE_WORDS.has(text.trim().toLowerCase()) ? words.yes : words.no;
         case 'date': {
             const match = DATE_ONLY.exec(text);
             return match ? match[1] : text;
@@ -232,19 +259,20 @@ export function cellOf(values: Record<string, TFormListCellValue>, column: IForm
 
 /**
  * A short name for a record, for buttons and dialogs ("Edit Write report"):
- * the first column that has text, cut to 60 characters, else `Entry <id>`.
+ * the first column that has text, cut to 60 characters, else `Entry <id>` (in the list's words).
  */
 export function rowLabel(
     row: { record_id: number; values: Record<string, TFormListCellValue> },
     columns: readonly IFormListColumn[],
+    words: TListCellWords = englishCellWords(),
 ): string {
     for (const column of columns) {
-        const text = formatListCell(cellOf(row.values, column), column.format).trim();
+        const text = formatListCell(cellOf(row.values, column), column.format, words).trim();
         if (text !== '') {
             return text.length > 60 ? `${text.slice(0, 57)}...` : text;
         }
     }
-    return `Entry ${row.record_id}`;
+    return `${words.entry} ${row.record_id}`;
 }
 
 /** The results line: "12 entries, page 1 of 2." */
@@ -690,36 +718,36 @@ export function planRestore(
     return { blockers, allowedFields, partial, nothing, canConfirm };
 }
 
-/** English defaults for revision operations (also `formList.historyOp*` i18n keys). */
+/** The word of each revision operation (`mobile.form_list.history_op_*`). */
 export const OPERATION_WORDS = {
-    create: FORM_LIST_TEXT.historyOpCreate,
-    update: FORM_LIST_TEXT.historyOpUpdate,
-    delete: FORM_LIST_TEXT.historyOpDelete,
-    restore: FORM_LIST_TEXT.historyOpRestore,
-    baseline: FORM_LIST_TEXT.historyOpBaseline,
-    exclude: FORM_LIST_TEXT.historyOpExclude,
-    include: FORM_LIST_TEXT.historyOpInclude,
-} as const;
+    create: 'historyOpCreate',
+    update: 'historyOpUpdate',
+    delete: 'historyOpDelete',
+    restore: 'historyOpRestore',
+    baseline: 'historyOpBaseline',
+    exclude: 'historyOpExclude',
+    include: 'historyOpInclude',
+} as const satisfies Record<string, TFormListTextKey>;
 
-/** English defaults for the write door (also `formList.historyDoor*` i18n keys). */
+/** The word of each write door (`mobile.form_list.history_door_*`). */
 export const SOURCE_WORDS = {
-    form: FORM_LIST_TEXT.historyDoorForm,
-    admin: FORM_LIST_TEXT.historyDoorAdmin,
-    quick_action: FORM_LIST_TEXT.historyDoorQuickAction,
-    job: FORM_LIST_TEXT.historyDoorJob,
-    import: FORM_LIST_TEXT.historyDoorImport,
-    system: FORM_LIST_TEXT.historyDoorSystem,
-    plugin: FORM_LIST_TEXT.historyDoorPlugin,
-} as const;
+    form: 'historyDoorForm',
+    admin: 'historyDoorAdmin',
+    quick_action: 'historyDoorQuickAction',
+    job: 'historyDoorJob',
+    import: 'historyDoorImport',
+    system: 'historyDoorSystem',
+    plugin: 'historyDoorPlugin',
+} as const satisfies Record<string, TFormListTextKey>;
 
-/** English defaults for actor kind labels (also `formList.historyActor*` i18n keys). */
+/** The word of each actor kind (`mobile.form_list.history_actor_*`). */
 export const ACTOR_KIND_WORDS = {
-    user: FORM_LIST_TEXT.historyActorUser,
-    visitor: FORM_LIST_TEXT.historyActorVisitor,
-    system: FORM_LIST_TEXT.historyActorSystem,
-    job: FORM_LIST_TEXT.historyActorJob,
-    on_behalf: FORM_LIST_TEXT.historyActorOnBehalf,
-} as const;
+    user: 'historyActorUser',
+    visitor: 'historyActorVisitor',
+    system: 'historyActorSystem',
+    job: 'historyActorJob',
+    on_behalf: 'historyActorOnBehalf',
+} as const satisfies Record<string, TFormListTextKey>;
 
 export type TRevisionOperationKey = keyof typeof OPERATION_WORDS;
 export type TRevisionSourceKey = keyof typeof SOURCE_WORDS;
@@ -734,7 +762,7 @@ interface IRevisionLike {
     restored_from_version: number | null;
 }
 
-/** Words `describeRevision` needs; pass the list's i18n map so doors and actors are translated. */
+/** Words `describeRevision` needs: the list's words (`formListText`). */
 export type TDescribeRevisionText = Pick<
     TFormListText,
     | 'historyOpCreate' | 'historyOpUpdate' | 'historyOpDelete' | 'historyOpRestore' | 'historyOpBaseline'
@@ -745,30 +773,14 @@ export type TDescribeRevisionText = Pick<
     | 'historyOnBehalfBy' | 'historyUnknownActor' | 'historyUserFallback' | 'historyFromVersion' | 'historyVia' | 'historyBy'
 >;
 
-function operationWord(operation: string, text: TDescribeRevisionText): string {
-    const map: Record<string, string> = {
-        create: text.historyOpCreate,
-        update: text.historyOpUpdate,
-        delete: text.historyOpDelete,
-        restore: text.historyOpRestore,
-        baseline: text.historyOpBaseline,
-        exclude: text.historyOpExclude,
-        include: text.historyOpInclude,
-    };
-    return map[operation] ?? OPERATION_WORDS[operation as TRevisionOperationKey] ?? operation;
-}
-
-function sourceWord(source: string, text: TDescribeRevisionText): string {
-    const map: Record<string, string> = {
-        form: text.historyDoorForm,
-        admin: text.historyDoorAdmin,
-        quick_action: text.historyDoorQuickAction,
-        job: text.historyDoorJob,
-        import: text.historyDoorImport,
-        system: text.historyDoorSystem,
-        plugin: text.historyDoorPlugin,
-    };
-    return map[source] ?? SOURCE_WORDS[source as TRevisionSourceKey] ?? source;
+/** The word of `code` in `words` (one of the maps above), or the code itself when the server sent a new one. */
+function wordOf<TMap extends Record<string, keyof TDescribeRevisionText>>(
+    words: TMap,
+    code: string,
+    text: TDescribeRevisionText,
+): string {
+    const key = Object.prototype.hasOwnProperty.call(words, code) ? words[code] : undefined;
+    return key !== undefined ? text[key] : code;
 }
 
 function actorName(
@@ -786,12 +798,11 @@ function actorName(
 
 /**
  * "Updated by Ada via form" / "Updated on behalf by Ada via form": who did
- * what to a revision, in one line. Door and actor words come from `text`
- * (i18n); English defaults when none is given.
+ * what to a revision, in one line. Every word comes from `text`.
  */
 export function describeRevision(
     revision: IRevisionLike,
-    text: TDescribeRevisionText = FORM_LIST_TEXT,
+    text: TDescribeRevisionText,
 ): string {
     const actor = actorName(revision.actor, text);
     const impersonator = revision.impersonated_by
@@ -800,18 +811,14 @@ export function describeRevision(
     const restored = revision.operation === 'restore' && revision.restored_from_version !== null
         ? ` ${text.historyFromVersion.replace('{{version}}', String(revision.restored_from_version))}`
         : '';
-    const op = `${operationWord(revision.operation, text)}${restored}`;
-    const door = `${text.historyVia} ${sourceWord(revision.source, text)}`;
+    const op = `${wordOf(OPERATION_WORDS, revision.operation, text)}${restored}`;
+    const door = `${text.historyVia} ${wordOf(SOURCE_WORDS, revision.source, text)}`;
     // On behalf: "Updated on behalf by Ada via form" (actor = interviewer).
     if (revision.actor_kind === 'on_behalf') {
         return `${op} ${text.historyOnBehalfBy} ${actor}${impersonator} ${door}`;
     }
     const kindNote = revision.actor_kind && revision.actor_kind !== 'user'
-        ? ` [${ACTOR_KIND_WORDS[revision.actor_kind as TRevisionActorKindKey]
-            ?? (revision.actor_kind === 'visitor' ? text.historyActorVisitor
-                : revision.actor_kind === 'system' ? text.historyActorSystem
-                    : revision.actor_kind === 'job' ? text.historyActorJob
-                        : revision.actor_kind)}]`
+        ? ` [${wordOf(ACTOR_KIND_WORDS, revision.actor_kind, text)}]`
         : '';
     return `${op} ${text.historyBy} ${actor}${impersonator}${kindNote} ${door}`;
 }

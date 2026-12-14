@@ -6,6 +6,15 @@ import type { ExpoConfig } from 'expo/config';
 
 import packageJson from './package.json';
 
+/** The app's images: replace the files in assets/brand/ to change the logo (decision D7). */
+const BRAND_ASSETS = {
+    icon: './assets/brand/icon.png',
+    splash: './assets/brand/splash.png',
+    adaptiveIcon: './assets/brand/adaptive-icon.png',
+    favicon: './assets/brand/favicon.png',
+    notificationIcon: './assets/brand/notification-icon.png',
+} as const;
+
 /**
  * Per-build instance configuration.
  *
@@ -27,7 +36,7 @@ import packageJson from './package.json';
  *   - APP_NAME_OVERRIDE  — optional human name shown on the home screen
  *   - APP_BUNDLE_ID      — iOS bundle id (per instance)
  *   - APP_PACKAGE_NAME   — Android package name (per instance)
- *   - APP_SCHEME         — deep-link scheme (default `selfhelp`)
+ *   - APP_SCHEME         — deep-link scheme (default `tpfwb`)
  *   - APP_STORE_URL / APP_STORE_URL_IOS / APP_STORE_URL_ANDROID — store
  *      links for the update-required / update-available screens (production
  *      instance profiles only).
@@ -36,7 +45,7 @@ import packageJson from './package.json';
 const slug = process.env.APP_INSTANCE_SLUG ?? 'dev';
 const isDevInstance = slug === 'dev';
 
-// Web-preview build mode: the `selfhelp-mobile-preview` image (and a local
+// Web-preview build mode: the `tpfwb-mobile-preview` image (and a local
 // `expo start --web` embedded by the CMS) set APP_WEB_PREVIEW=1. It serves the
 // web export under `/mobile-preview` and talks to the private backend through
 // the same-origin `/mobile-preview/api` proxy. `webFrontendOrigin` is used by
@@ -47,16 +56,16 @@ const webPreviewBaseUrl = process.env.APP_WEB_PREVIEW_BASE_URL ?? '/mobile-previ
 const webFrontendOrigin = process.env.APP_WEB_PREVIEW_FRONTEND_ORIGIN ?? null;
 
 const config: ExpoConfig = {
-    name: process.env.APP_NAME_OVERRIDE ?? (isDevInstance ? 'SelfHelp Dev' : 'SelfHelp'),
-    slug: `selfhelp-${slug}`,
+    name: process.env.APP_NAME_OVERRIDE ?? (isDevInstance ? 'TPF Workbench Dev' : 'TPF Workbench'),
+    slug: `tpfwb-${slug}`,
     // One home for the release version: `package.json` (an OTA update carries it).
     version: packageJson.version,
     orientation: 'portrait',
-    icon: './assets/icon.png',
-    scheme: process.env.APP_SCHEME ?? 'selfhelp',
+    icon: BRAND_ASSETS.icon,
+    scheme: process.env.APP_SCHEME ?? 'tpfwb',
     userInterfaceStyle: 'automatic',
     splash: {
-        image: './assets/splash.png',
+        image: BRAND_ASSETS.splash,
         resizeMode: 'contain',
         backgroundColor: '#ffffff',
     },
@@ -64,19 +73,19 @@ const config: ExpoConfig = {
     ios: {
         supportsTablet: true,
         bundleIdentifier:
-            process.env.APP_BUNDLE_ID ?? (isDevInstance ? 'com.selfhelp.dev' : `com.selfhelp.${slug}`),
+            process.env.APP_BUNDLE_ID ?? (isDevInstance ? 'com.tpfwb.dev' : `com.tpfwb.${slug}`),
         infoPlist: {
             ITSAppUsesNonExemptEncryption: false,
             // The purpose texts name what the permissions are for: photos, videos and recorded audio as
             // answers in forms and surveys (including a plugin's survey asking through the host).
             NSCameraUsageDescription:
-                'SelfHelp uses your camera so you can take photos and videos as answers in forms and surveys.',
+                'TPF Workbench uses your camera so you can take photos and videos as answers in forms and surveys.',
             NSMicrophoneUsageDescription:
-                'SelfHelp uses your microphone so you can record audio as answers in forms and surveys.',
+                'TPF Workbench uses your microphone so you can record audio as answers in forms and surveys.',
             NSPhotoLibraryUsageDescription:
-                'SelfHelp can read photos from your library when you attach them to forms.',
+                'TPF Workbench can read photos from your library when you attach them to forms.',
             NSPhotoLibraryAddUsageDescription:
-                'SelfHelp saves photos to your library when you download an attachment.',
+                'TPF Workbench saves photos to your library when you download an attachment.',
         },
         associatedDomains: process.env.APP_UNIVERSAL_LINK_DOMAIN
             ? [`applinks:${process.env.APP_UNIVERSAL_LINK_DOMAIN}`]
@@ -84,9 +93,9 @@ const config: ExpoConfig = {
     },
     android: {
         package:
-            process.env.APP_PACKAGE_NAME ?? (isDevInstance ? 'com.selfhelp.dev' : `com.selfhelp.${slug}`),
+            process.env.APP_PACKAGE_NAME ?? (isDevInstance ? 'com.tpfwb.dev' : `com.tpfwb.${slug}`),
         adaptiveIcon: {
-            foregroundImage: './assets/adaptive-icon.png',
+            foregroundImage: BRAND_ASSETS.adaptiveIcon,
             backgroundColor: '#ffffff',
         },
         permissions: [
@@ -114,7 +123,7 @@ const config: ExpoConfig = {
             : [],
     },
     web: {
-        favicon: './assets/favicon.png',
+        favicon: BRAND_ASSETS.favicon,
         bundler: 'metro',
     },
     plugins: [
@@ -122,13 +131,13 @@ const config: ExpoConfig = {
         'expo-secure-store',
         'expo-localization',
         'expo-camera',
-        ['expo-image-picker', { photosPermission: 'SelfHelp accesses your photos to attach to forms.' }],
+        ['expo-image-picker', { photosPermission: 'TPF Workbench accesses your photos to attach to forms.' }],
         'expo-video',
         'expo-audio',
         [
             'expo-notifications',
             {
-                icon: './assets/notification-icon.png',
+                icon: BRAND_ASSETS.notificationIcon,
                 color: '#228be6',
             },
         ],

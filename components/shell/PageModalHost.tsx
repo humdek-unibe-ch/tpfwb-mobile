@@ -24,7 +24,7 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CmsPageScreen } from '@/components/renderer/CmsPageScreen';
-import { findPageByKeyword, getPageLabel } from '@/components/shell/navigationUtils';
+import { findPageByKeyword, getPageLabel } from '@/services/navigationUtils';
 import { useAppColors } from '@/hooks/useAppColors';
 import { usePages } from '@/hooks/usePages';
 import { usePageModalStore } from '@/stores/pageModalStore';

@@ -43,14 +43,14 @@
             "channel": "production-tpf",
             "env": {
                 "APP_INSTANCE_SLUG": "tpf",
-                "APP_NAME_OVERRIDE": "TPF SelfHelp",
+                "APP_NAME_OVERRIDE": "TPF TPF Workbench",
                 "APP_BACKEND_URL": "https://api.tpf.example.com",
-                "APP_BUNDLE_ID": "com.selfhelp.tpf",
-                "APP_PACKAGE_NAME": "com.selfhelp.tpf",
-                "APP_SCHEME": "selfhelp-tpf",
+                "APP_BUNDLE_ID": "com.tpfwb.tpf",
+                "APP_PACKAGE_NAME": "com.tpfwb.tpf",
+                "APP_SCHEME": "tpfwb-tpf",
                 "APP_UNIVERSAL_LINK_DOMAIN": "tpf.example.com",
                 "APP_STORE_URL_IOS": "https://apps.apple.com/app/idPLACEHOLDER",
-                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=com.selfhelp.tpf"
+                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=com.tpfwb.tpf"
             }
         },
         "production-unibe": {
@@ -58,14 +58,14 @@
             "channel": "production-unibe",
             "env": {
                 "APP_INSTANCE_SLUG": "unibe",
-                "APP_NAME_OVERRIDE": "Unibe SelfHelp",
+                "APP_NAME_OVERRIDE": "Unibe TPF Workbench",
                 "APP_BACKEND_URL": "https://selfhelp.unibe.ch",
-                "APP_BUNDLE_ID": "ch.unibe.selfhelp",
-                "APP_PACKAGE_NAME": "ch.unibe.selfhelp",
-                "APP_SCHEME": "selfhelp-unibe",
+                "APP_BUNDLE_ID": "ch.unibe.tpfwb",
+                "APP_PACKAGE_NAME": "ch.unibe.tpfwb",
+                "APP_SCHEME": "tpfwb-unibe",
                 "APP_UNIVERSAL_LINK_DOMAIN": "selfhelp.unibe.ch",
                 "APP_STORE_URL_IOS": "https://apps.apple.com/app/idPLACEHOLDER",
-                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=ch.unibe.selfhelp"
+                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=ch.unibe.tpfwb"
             }
         }
     },

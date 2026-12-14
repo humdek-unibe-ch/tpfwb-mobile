@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, useInterpolatedField, withPlaceholder } from '@/components/renderer/useField';
-import { FONT_SIZE_PX } from '@selfhelp/shared';
+import { FONT_SIZE_PX } from '@tpfwb/shared';
 import { mobileStyleProps, mobileIntentPalette } from '@/components/ui/mobileStyleProps';
 
 const SIZE_PADDING: Record<'sm' | 'md' | 'lg', { px: number; py: number; fs: number }> = {
@@ -25,7 +25,7 @@ const CIRCLE_DIAMETER: Record<'sm' | 'md' | 'lg', number> = { sm: 18, md: 22, lg
  * shared mapper. `mobile_*` overrides would slot in here for native-only tweaks.
  *
  * HeroUI Native **Pro** override (RF-25): `Badge`. The Pro mobile build
- * (`@selfhelp/mobile-pro-ui`) swaps in the real component via the adapter seam;
+ * (`@tpfwb/mobile_pro_ui`) swaps in the real component via the adapter seam;
  * the OSS build keeps this fallback. Same CMS fields either way.
  */
 export function Badge({ section, values }: IStyleProps): React.ReactElement {

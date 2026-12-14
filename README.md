@@ -2,18 +2,18 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-# SelfHelp Mobile
+# TPF Workbench Mobile
 
-Expo / React Native + HeroUI Native + Uniwind app that renders SelfHelp content for end users on iOS, Android, and (for development) web.
+Expo / React Native + HeroUI Native + Uniwind app that renders TPF Workbench content for end users on iOS, Android, and (for development) web.
 
 ## Quick start
 
 ```bash
 # 1. Build the shared package once (only needed when its source changes).
-cd ../sh-selfhelp_shared && npm install && npm run build
+cd ../tpfwb-shared && npm install && npm run build
 
 # 2. Install mobile deps.
-cd ../sh-selfhelp_mobile && npm install
+cd ../tpfwb-mobile && npm install
 
 # 3. Start Expo (web, iOS, or Android).
 npm run web        # fastest dev loop, works in any browser
@@ -98,7 +98,7 @@ See [docs/README.md](docs/README.md) for the full guide. Highlights:
 
 ## Contributing
 
-- One source of truth lives in `../sh-selfhelp_shared`. Don't fork shared types here.
+- One source of truth lives in `../tpfwb-shared`. Don't fork shared types here.
 - Each style is a 4-file component (`Component.tsx`, `Component.styles.ts`, `Component.types.ts`, `index.ts`). Add hooks in `Component.hooks.ts` only when needed.
 - Mobile reads the `css_mobile` field only - never `css`. Tailwind classes go through the shared allow-list + remap before Uniwind sees them.
 - Keep web and mobile in lockstep: a new field on a style means updating the shared interface and both renderers.

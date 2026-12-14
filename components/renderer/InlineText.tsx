@@ -21,6 +21,8 @@ import { Alert, Text, Linking, type StyleProp, type TextStyle } from 'react-nati
 import { downloadCurrentFile } from '@/services/formListFileDownload';
 import { messageForFileDownloadFailure } from '@/services/formListFiles';
 import { parseListFileHref } from '@/services/listFileLink';
+import type { TSystemText } from '@/services/systemTexts';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import type { IInlineNode } from './sanitizeContent';
 
 interface IInlineTextProps {
@@ -47,13 +49,13 @@ function runStyle(node: IInlineNode, linkColor?: string): TextStyle | undefined 
  * the visitor's session; every other href keeps Linking.openURL. A failed
  * list-file download is reported like FormList history (no unhandled rejection).
  */
-export async function openInlineHref(href: string, linkText = 'file'): Promise<void> {
+export async function openInlineHref(href: string, t: TSystemText, linkText = 'file'): Promise<void> {
     const target = parseListFileHref(href);
     if (target !== null) {
         try {
             await downloadCurrentFile(target, linkText || 'file');
         } catch (error: unknown) {
-            Alert.alert(messageForFileDownloadFailure(error));
+            Alert.alert(messageForFileDownloadFailure(error, t));
         }
         return;
     }
@@ -61,6 +63,7 @@ export async function openInlineHref(href: string, linkText = 'file'): Promise<v
 }
 
 export function InlineText({ nodes, style, className, numberOfLines, linkColor }: IInlineTextProps): React.ReactElement {
+    const t = useSystemText();
     return (
         <Text style={style} className={className} numberOfLines={numberOfLines}>
             {nodes.map((node, index) => {
@@ -73,7 +76,7 @@ export function InlineText({ nodes, style, className, numberOfLines, linkColor }
                             key={index}
                             style={rs}
                             onPress={() => {
-                                void openInlineHref(href, label);
+                                void openInlineHref(href, t, label);
                             }}
                         >
                             {node.text}

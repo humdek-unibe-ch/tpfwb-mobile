@@ -7,8 +7,8 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
-import { RADIUS_PX } from '@selfhelp/shared';
-import type { TCanonicalRadius } from '@selfhelp/shared';
+import { RADIUS_PX } from '@tpfwb/shared';
+import type { TCanonicalRadius } from '@tpfwb/shared';
 import { useAssetSource } from '@/components/renderer/useAssetSource';
 
 export function BackgroundImage({ section, values }: IStyleProps): React.ReactElement | null {

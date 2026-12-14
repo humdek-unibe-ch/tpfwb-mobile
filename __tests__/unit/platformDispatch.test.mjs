@@ -20,7 +20,7 @@ import {
     isStyleSupportedOnPlatform,
     stylePlatformToSet,
     setToStylePlatform,
-} from '@selfhelp/shared/registry';
+} from '@tpfwb/shared/registry';
 
 test('a core "both" style targets web and mobile', () => {
     assert.equal(isStyleSupportedOnPlatform('button', 'mobile'), true);

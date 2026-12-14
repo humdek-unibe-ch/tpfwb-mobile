@@ -6,11 +6,15 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Operators and deployers.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-12-03.
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
+Last verified: 2026-12-12.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
 Cloud builds use **EAS Build**. Profiles live in `eas.json`.
+
+## Brand assets
+
+App icon, splash, adaptive icon, favicon and notification icon live in one folder: `assets/brand/`. `app.config.ts` names them once in `BRAND_ASSETS` (decision D7). Replace the five PNGs there to change the logo; do not scatter copies under other paths. The image files are not in the repository yet (native images pending, D15); see `assets/brand/README.md`.
 
 ## Profiles
 
@@ -28,7 +32,7 @@ npm run build:preview:ios       # preview profile
 npm run build:prod:android -- --profile production-tpf  # specific instance
 ```
 
-For each new SelfHelp instance, copy the `production` template inside `eas.json`, set the env vars (slug, URL, bundle id, package name, scheme, optional universal-link domain), and build.
+For each new TPF Workbench instance, copy the `production` template inside `eas.json`, set the env vars (slug, URL, bundle id, package name, scheme, optional universal-link domain), and build.
 
 ## Submission
 

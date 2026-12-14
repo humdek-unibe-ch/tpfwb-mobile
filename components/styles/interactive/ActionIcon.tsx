@@ -4,10 +4,10 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { Linking, Pressable, Text } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
-import { navigateToPage } from '@/components/shell/usePageNavigation';
+import { navigateToPage } from '@/services/pageNavigation';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
-import type { TMantineSize } from '@selfhelp/shared';
+import type { TMantineSize } from '@tpfwb/shared';
 import { mobileStyleProps, mobileIntentPalette } from '@/components/ui/mobileStyleProps';
 import { resolveGlyphIcon, looksLikeIconName } from '@/components/ui/glyphIcon';
 

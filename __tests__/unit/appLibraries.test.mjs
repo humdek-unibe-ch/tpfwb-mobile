@@ -250,7 +250,7 @@ test('the committed list holds every dependency of package.json with a version a
         declared,
         'one entry per dependency, sorted by name',
     );
-    for (const name of ['expo', 'react', 'react-native', '@selfhelp/shared']) {
+    for (const name of ['expo', 'react', 'react-native', '@tpfwb/shared']) {
         assert.ok(committed.some((entry) => entry.name === name), `${name} is in the list`);
     }
     for (const entry of committed) {
@@ -272,9 +272,9 @@ test('no devDependency is part of the list', () => {
 });
 
 test('an exactly pinned dependency shows the pinned version', () => {
-    const shared = committed.find((entry) => entry.name === '@selfhelp/shared');
+    const shared = committed.find((entry) => entry.name === '@tpfwb/shared');
 
-    assert.equal(shared.version, realPackage.dependencies['@selfhelp/shared']);
+    assert.equal(shared.version, realPackage.dependencies['@tpfwb/shared']);
 });
 
 test('the committed list matches the installed packages (run "npm run generate:app-libraries" after changing dependencies)', () => {

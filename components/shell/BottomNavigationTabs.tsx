@@ -20,8 +20,8 @@ import {
     getNavigationItemLabel,
     menuItemToPageItem,
     resolveTabPressHref,
-} from './navigationUtils';
-import { isBottomTabMenuItemActive, type INavigationMenuItem, type IPageItem } from '@selfhelp/shared';
+} from '@/services/navigationUtils';
+import { isBottomTabMenuItemActive, type INavigationMenuItem, type IPageItem } from '@tpfwb/shared';
 
 import { PageMenuIcon } from './PageMenuIcon';
 

@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import type { IFormListColumn, TFormListCellValue } from '@selfhelp/shared';
+import type { IFormListColumn, TFormListCellValue } from '@tpfwb/shared';
 
 import { useAssetSource } from '@/components/renderer/useAssetSource';
 import { styles, type IListPalette } from './FormList.styles';
@@ -43,7 +43,7 @@ export function FormListCell({ value, column, palette, text }: IFormListCellProp
         );
     }
 
-    const content = formatListCell(value, column.format);
+    const content = formatListCell(value, column.format, text);
     if (content === '') {
         return <EmptyCell palette={palette} text={text} />;
     }

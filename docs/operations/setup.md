@@ -6,11 +6,11 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Operators and deployers.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
 Last verified: 2026-06-03.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
-End-to-end installation guide for the SelfHelp Mobile app. If you only want to run the app on web for fast iteration, jump straight to **Web preview**.
+End-to-end installation guide for the TPF Workbench Mobile app. If you only want to run the app on web for fast iteration, jump straight to **Web preview**.
 
 ## Prerequisites
 
@@ -32,32 +32,32 @@ Windows users can skip Xcode but need `wsl` only if you want to mirror the macOS
 The mobile app expects two sibling repos:
 
 ```
-TPF/SelfHelp/
-├── sh-selfhelp_backend/     # Symfony backend (already running locally)
-├── sh-selfhelp_frontend/    # Next.js web frontend
-├── sh-selfhelp_shared/      # @selfhelp/shared TypeScript package
-└── sh-selfhelp_mobile/      # this repo
+TPF/TPF Workbench/
+├── tpfwb-backend/     # Symfony backend (already running locally)
+├── tpfwb-frontend/    # Next.js web frontend
+├── tpfwb-shared/      # @tpfwb/shared TypeScript package
+└── tpfwb-mobile/      # this repo
 ```
 
 The `file:` dependency in `package.json` resolves the shared package directly from disk, so all three checkouts must live under the same parent folder.
 
 ## Install
 
-Run the commands from inside each repository's root. The `cd` commands below assume the three SelfHelp repositories are checked out as siblings under your workspace folder; substitute your actual path if you keep them elsewhere.
+Run the commands from inside each repository's root. The `cd` commands below assume the three TPF Workbench repositories are checked out as siblings under your workspace folder; substitute your actual path if you keep them elsewhere.
 
 ```bash
-cd ../sh-selfhelp_shared
+cd ../tpfwb-shared
 npm install
 npm run build
 
-cd ../sh-selfhelp_mobile
+cd ../tpfwb-mobile
 npm install
 ```
 
-Whenever you change anything inside `sh-selfhelp_shared/src/**`, rebuild it:
+Whenever you change anything inside `tpfwb-shared/src/**`, rebuild it:
 
 ```bash
-cd ../sh-selfhelp_shared && npm run build
+cd ../tpfwb-shared && npm run build
 ```
 
 Restart the Metro bundler afterwards so it picks up the rebuilt `dist/`.
@@ -68,8 +68,8 @@ Copy `env.example` to `.env.local` and adjust:
 
 ```ini
 APP_INSTANCE_SLUG=dev
-APP_BACKEND_URL=https://api.selfhelp.local
-APP_SCHEME=selfhelp
+APP_BACKEND_URL=https://api.tpfwb.local
+APP_SCHEME=tpfwb
 APP_UNIVERSAL_LINK_DOMAIN=
 APP_EAS_PROJECT_ID=
 APP_EAS_UPDATE_URL=
@@ -107,6 +107,6 @@ macOS only. Opens the iOS Simulator. Camera and push require a real device + an 
 
 ## Troubleshooting
 
-- **Metro can't resolve `@selfhelp/shared`** — ensure the shared package was built (`npm run build`) and restart Metro with `npm run start:clean`.
+- **Metro can't resolve `@tpfwb/shared`** — ensure the shared package was built (`npm run build`) and restart Metro with `npm run start:clean`.
 - **Uniwind classNames not applying** — make sure `metro.config.js` includes the Uniwind transformer and that you imported `global.css` somewhere (handled in `app/_layout.tsx`).
 - **JWT 401 loop on launch** — clear SecureStore: simulator menu → Erase device, then rerun.

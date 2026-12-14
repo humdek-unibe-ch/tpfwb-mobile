@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * No React Native imports, so `node --test` covers it.
  */
-import { parseSyncMessageJson, syncRefetchDelayMs } from '@selfhelp/shared';
+import { parseSyncMessageJson, syncRefetchDelayMs } from '@tpfwb/shared';
 
 import type { ISyncApplyResult } from '@/services/syncApply';
 

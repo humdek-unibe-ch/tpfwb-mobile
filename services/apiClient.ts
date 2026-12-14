@@ -12,6 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  *   request through `buildMobileClientHeaders()` so the backend filters
  *   for mobile and can refuse an unsupported app release.
  * - Access token (in-memory) is attached when present.
+ * - Every visitor request (not `/admin/`) carries the chosen `language_id` (`withVisitorLanguage`).
  * - On 401 the request is retried once after a single refresh through
  *   `tokenRefreshService.refreshAccessToken()`. Parallel 401s share the
  *   same in-flight refresh promise, so the rotated refresh token is
@@ -37,6 +38,7 @@ import {
 } from '@/services/clientUpdate';
 import { debugLogger } from '@/services/debugLogger';
 import { refreshAccessToken } from '@/services/tokenRefreshService';
+import { withVisitorLanguage } from '@/services/visitorLanguage';
 
 interface IRetriableConfig extends InternalAxiosRequestConfig {
     _retry?: boolean;
@@ -89,6 +91,7 @@ export function getApiClient(): AxiosInstance {
         if (locale && cfg.headers) {
             cfg.headers.set('Accept-Language', locale);
         }
+        cfg.params = withVisitorLanguage(cfg.url, cfg.params as object | undefined);
 
         (cfg as IRetriableConfig)._shStartedAt = Date.now();
         debugLogger.info(

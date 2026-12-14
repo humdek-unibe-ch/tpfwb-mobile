@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { ENDPOINTS, HEADER_CLIENT_TYPE, type INavigationPayload } from '@selfhelp/shared';
+import { ENDPOINTS, HEADER_CLIENT_TYPE, type INavigationPayload } from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 import { buildMobileClientHeaders } from '@/services/clientHeaders';

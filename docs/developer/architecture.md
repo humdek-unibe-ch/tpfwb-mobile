@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-12-03.
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
+Last verified: 2026-12-08 (architecture cleanup part 3: F576 exception list empty).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 How the mobile app, backend, and shared package fit together.
@@ -30,7 +30,7 @@ flowchart LR
         pages --- db
     end
 
-    subgraph shared [sh-selfhelp_shared]
+    subgraph shared [tpfwb-shared]
         sharedRegistry[Typed style registry]
         sharedTypes[Per-style + page + auth types]
         sharedApi[Endpoint catalog]
@@ -40,7 +40,7 @@ flowchart LR
         sharedAssets[resolveAssetUrl]
     end
 
-    subgraph mobile [sh-selfhelp_mobile]
+    subgraph mobile [tpfwb-mobile]
         api_client[axios + JWT + X-Client-Type/Version]
         secure[expo-secure-store refresh]
         picker[Dev server picker]
@@ -92,11 +92,26 @@ sequenceDiagram
 
 1. **Providers** (`providers/`) — `ErrorBoundary`, `ServerProvider`, `QueryProvider`, `I18nProvider`, `ThemeProvider`, `AuthProvider`, `SessionSyncProvider`, `NativeBootstrap`. Composed by `AppProviders.tsx`. They run in this order so that auth restore waits for the configured base URL before any protected page/menu work is enabled.
 2. **Stores** (`stores/`) — Zustand: `serverStore` (URL), `authStore` (access token + user), `languageStore` (locale + available languages).
-3. **Services** (`services/`) — typed wrappers around the API: `apiClient.ts` (singleton axios; always sends `X-Client-Type: mobile` and `X-Client-Version`), `clientHeaders.ts`, `clientUpdate.ts` (426 blocking state and soft-update hint), `pageService.ts`, `formsService.ts`, `authService.ts`, `languageService.ts`, `secureStore.ts`.
-4. **Hooks** (`hooks/`) — TanStack Query wrappers: `usePageContent`, `useLanguages`, `useFormSubmit`.
+3. **Services** (`services/`) — typed wrappers around the API: `apiClient.ts` (singleton axios; always sends `X-Client-Type: mobile` and `X-Client-Version`), `clientHeaders.ts`, `clientUpdate.ts` (426 blocking state and soft-update hint), `pageService.ts`, `formsService.ts`, `authService.ts` (login, 2FA, register, forgot-password, complete-validation), `pluginManifestService.ts`, `syncEventsService.ts`, `devicesService.ts`, `pageNavigation.ts` / `navigationUtils.ts` (in-app page navigation and menu helpers; formerly under `components/shell/`), `languageService.ts`, `secureStore.ts`. This is the API layer (rule 1.4c): the only place that may call `fetch`, import the axios default, or call `getApiClient()`. Add a new backend request here (AGENTS "Add an API Request"), then wrap it in a hook if the UI needs it. Plugin host UI adapters are injected from `providers/NativeBootstrap.tsx` so `pluginHostServices.ts` imports no component.
+4. **Hooks** (`hooks/`) — TanStack Query wrappers: `usePageContent`, `useLanguages`, `useFormSubmit`; `useAclEventStream` opens Mercure through `syncEventsService`.
 5. **Renderer** (`components/renderer/`) — `PageRenderer` walks the page tree, runs `{{field}}` interpolation, and dispatches each section to a registered style component via `BasicStyle`. It never evaluates a `condition`: the backend already removed the sections that fail it. `UnknownStyle` and `DebugWrapper` give safe fallbacks.
 6. **Styles** (`components/styles/`) — One folder per CMS style group (layout, typography, media, interactive, forms, composite, auth). The map from `style_name → React component` lives in `components/styles/index.ts`.
-7. **Native** (`native/`) — Expo modules: notifications, deep links, permissions, audio recorder, OTA updates, device service.
+7. **Native** (`native/`) — Expo modules: notifications, deep links (`deepLinks.ts` calls `services/pageNavigation`), permissions, audio recorder, OTA updates.
+
+### Layer rules (ESLint)
+
+`eslint.config.js` blocks `tpfwb/layers/*` enforce rule 1.4c at severity `error` (part of `npm run lint -- --max-warnings=0`):
+
+| Rule | Applies to | Forbids |
+| --- | --- | --- |
+| No network outside `services/` | `app/`, `components/`, `hooks/`, `providers/`, `stores/`, `native/`, `config/`, `constants/`, `styles/` | a call of `fetch` / `window.fetch` / `globalThis.fetch`; the default import of `axios`; importing `getApiClient` from `@/services/apiClient` (and relative spellings). Named `AxiosError` / `isAxiosError` and type imports from `axios` stay allowed. |
+| Lower layers import no component | `services/`, `stores/`, `native/` | any import from `@/components/*` or a relative `components/` path. |
+
+A violation message names rule 1.4c and says how to fix it (add a wrapper in `services/`, or move the shared piece out of `components/`).
+
+**Exception list:** empty (task `2026-12-08-architecture-cleanup` part 3). Do not add a new exception; fix the break instead.
+
+`fetch` inside `services/` (for example `pluginHostServices.ts`) is allowed: that folder is the API layer.
 
 ## Page rendering pipeline
 

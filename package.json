@@ -1,6 +1,6 @@
 {
-  "name": "selfhelp-mobile",
-  "version": "0.2.0",
+  "name": "tpfwb-mobile",
+  "version": "0.1.0",
   "private": true,
   "license": "MPL-2.0",
   "main": "index.js",
@@ -36,6 +36,8 @@
     "test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./__tests__/support/register.mjs --test \"__tests__/**/*.test.mjs\"",
     "test:renderer": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./__tests__/support/register.mjs --test \"__tests__/unit/**/*.test.mjs\"",
     "test:e2e": "maestro test e2e",
+    "test:dev": "node scripts/test-dev.mjs",
+    "test:dev:stop": "node scripts/test-dev.mjs --stop",
     "headers:check": "license-check-and-add check -f license-check-and-add-config.json",
     "headers:add": "license-check-and-add add -f license-check-and-add-config.json",
     "headers:remove": "license-check-and-add remove -f license-check-and-add-config.json"
@@ -45,8 +47,8 @@
     "@hookform/resolvers": "^5.2.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/drawer": "^7.5.0",
-    "@selfhelp/sh2-shp-survey-js-mobile": "0.4.0",
-    "@selfhelp/shared": "1.37.0",
+    "@tpfwb/pl-survey_js-mobile": "0.1.0",
+    "@tpfwb/shared": "0.1.0",
     "@tanstack/query-async-storage-persister": "^5.100.9",
     "@tanstack/react-query": "^5.100.9",
     "@tanstack/react-query-persist-client": "^5.100.9",
@@ -99,6 +101,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
+    "@playwright/test": "^1.60.0",
     "@types/node": "^22.20.1",
     "@types/react": "~19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -113,7 +116,7 @@
     "markdown-it": "^14.2.0",
     "js-yaml": "^4.2.0",
     "uuid": "^11.1.1",
-    "@selfhelp/shared": "$@selfhelp/shared"
+    "@tpfwb/shared": "$@tpfwb/shared"
   },
   "engines": {
     "node": ">=20"

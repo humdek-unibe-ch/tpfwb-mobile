@@ -20,16 +20,6 @@
     "license": "MIT"
   },
   {
-    "name": "@selfhelp/sh2-shp-survey-js-mobile",
-    "version": "0.4.0",
-    "license": "MPL-2.0"
-  },
-  {
-    "name": "@selfhelp/shared",
-    "version": "1.37.0",
-    "license": "MPL-2.0"
-  },
-  {
     "name": "@tanstack/query-async-storage-persister",
     "version": "5.101.2",
     "license": "MIT"
@@ -43,6 +33,16 @@
     "name": "@tanstack/react-query-persist-client",
     "version": "5.101.2",
     "license": "MIT"
+  },
+  {
+    "name": "@tpfwb/pl-survey_js-mobile",
+    "version": "0.1.0",
+    "license": "MPL-2.0"
+  },
+  {
+    "name": "@tpfwb/shared",
+    "version": "0.1.0",
+    "license": "MPL-2.0"
   },
   {
     "name": "axios",

@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 mobile app (sh-selfhelp_mobile).
-Last verified: 2026-11-14.
+Applies to: TPF Workbench mobile app (tpfwb-mobile).
+Last verified: 2026-12-08 (F576 exception list empty); 2026-12-07 (`test:dev`); the rest 2026-11-14.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Day-to-day workflow for working on the mobile app.
@@ -22,8 +22,9 @@ Day-to-day workflow for working on the mobile app.
 | `npm run android`           | Build + launch on Android device/emulator. |
 | `npm run ios`               | Build + launch on iOS Simulator. |
 | `npm run typecheck`         | Run `tsc --noEmit` against the whole app. |
-| `npm run lint` / `lint:fix` | ESLint with the Expo config. |
+| `npm run lint` / `lint:fix` | ESLint with the Expo config, including the layer rules (rule 1.4c: network only through `services/`, lower layers import no component; see [architecture.md](./architecture.md#layer-rules-eslint)). |
 | `npm run web:build`         | Static export of the web preview. |
+| `npm run test:dev -- <specs>` | Playwright specs of `e2e/web/` on the web build against the kept-alive QA stack; see [web-e2e.md](web-e2e.md). `npm run test:dev:stop` stops its web app. |
 | `npm run build:*`           | EAS Build wrappers (see [builds.md](../operations/builds.md)). |
 | `npm run update:*`          | EAS Update wrappers (OTA). |
 
@@ -41,11 +42,13 @@ Fast refresh is on by default. If a Reanimated worklet starts behaving oddly, hi
 
 ## Native end-to-end flows (Maestro)
 
+For a quick proof of a screen on the web build (Playwright, pictures, no device), see [web-e2e.md](web-e2e.md).
+
 `e2e/golden/*.yaml` are [Maestro](https://maestro.mobile.dev) flows of the release tier (`npm run test:e2e` is `maestro test e2e`). They need a native target, a prepared QA backend (`composer test:reset-db` seeds the fixtures, among them the pages `qa-entries` and `qa-events` of `form-list.yaml`) and are not part of `plugin-mobile-check.yml`.
 
 - **Name the device**: `maestro --device <id> test ...`. `adb devices` also lists a physical phone when one is plugged in; never run a flow without `--device`.
 - **Parameters**: pass them with `-e`. Maestro lets the `env:` block of a flow win over `-e`, so that block holds constants only; a parameter that has a default gets it from a script step (see the header of the flow).
-- **Against a build** (`com.selfhelp.dev`; the flow clears the app's state): `maestro --device <id> test e2e/golden/form-list.yaml -e APP_ID=com.selfhelp.dev -e QA_PASSWORD=<password> -e QA_SERVER_URL=<backend url>`.
+- **Against a build** (`com.tpfwb.dev`; the flow clears the app's state): `maestro --device <id> test e2e/golden/form-list.yaml -e APP_ID=com.tpfwb.dev -e QA_PASSWORD=<password> -e QA_SERVER_URL=<backend url>`.
 - **Inside Expo Go on an Android emulator** (`APP_ID=host.exp.exponent`): start Metro with `npx expo start --offline --port <p>` (online mode asks for an Expo login; without `--localhost`, so that it listens on IPv4 and `adb reverse` reaches it), then `adb -s <id> reverse tcp:<p> tcp:<p>` and the same for the backend port, and pass `-e EXPO_GO_URL=exp://127.0.0.1:<p>` and `-e LINK_BASE=exp://127.0.0.1:<p>/--/` besides the parameters above (the flow then opens the project in Expo Go instead of clearing the state, and deep links go through Expo Go). `QA_SERVER_URL` is typed into the server picker's custom URL field; use `http://localhost:<backend port>`, which the reverse forwards.
 - **Expo Go on Android cannot start the app as it is**: the app imports `expo-notifications` at startup (`native/notifications.ts`), and that module throws on import in Expo Go for Android (remote push is not available there). A development build does not have the problem. For a one-off run in Expo Go, replace `node_modules/expo-notifications/build/index.js` with a stub that exports no-op versions of the functions the app calls, keep the original, and restore it afterwards; nothing of that is in the repository.
 - **Not automated**: the stale-save conflict (it needs a second client) and the file upload (the system photo picker, `expo-image-picker`, is outside the app; it grants access to the picked photo only, so there is nothing to grant or to revoke in the Android settings from version 14 on). Check them by hand: put two pictures in `/sdcard/Pictures` with `adb push` (on Windows with Git Bash set `MSYS_NO_PATHCONV=1`), pick one, save, and compare the hash of the stored file with the source; change the entry and compare the history: the file of the earlier version opens through the share sheet.
@@ -85,7 +88,7 @@ The header (`components/shell/AppHeader.tsx`) is deliberately slim: a hamburger 
 ## Working with the shared package
 
 The shared package is a TypeScript-only build (`tsc`) consumed via `file:`.
-- Edit a file in `sh-selfhelp_shared/src/**`.
+- Edit a file in `tpfwb-shared/src/**`.
 - Run `npm run build` in that repo.
 - Restart Metro (or use `start:clean`).
 
@@ -108,9 +111,9 @@ Trivial leaf components stay single-file (most current styles are already single
 
 ## Conventions
 
-- ESLint + TypeScript strict are the two enforced gates. Don't suppress lints; fix them.
+- ESLint + TypeScript strict are the two enforced gates. Don't suppress lints; fix them. ESLint also enforces the layer rules of [architecture.md](./architecture.md#layer-rules-eslint) (no `fetch` / axios default / `getApiClient` outside `services/`; `services/`, `stores/` and `native/` import no component). A new break fails `npm run lint -- --max-warnings=0`; do not add an exception — fix the break instead (the F576 list is empty).
 - Avoid native modules outside what's already declared in `app.config.ts`.
-- Use `getApiClient()` rather than instantiating `axios` directly — it carries auth, refresh, and `X-Client-Type`.
+- Use `getApiClient()` rather than instantiating `axios` directly — it carries auth, refresh, and `X-Client-Type`. Call it only from `services/` (or a TanStack hook over a service); components and other folders must not.
 - Read CMS fields via the helpers in `components/renderer/useField.ts`. They handle interpolation, type coercion, and missing-field defaults.
 - Render children with the `<Children>` component, never `section.children.map(...)` — `<Children>` sends each child through `BasicStyle` (platform targeting, debug wrapper, style registry) in one place.
 
@@ -118,4 +121,4 @@ Trivial leaf components stay single-file (most current styles are already single
 
 - Reload bundle: `r` in Metro, `Cmd+R` in iOS sim, `R R` on Android.
 - Toggle inspector: `Cmd+D` (iOS), `Cmd+M` (Android emulator), or shake real device.
-- Reset state: clear app data (Android Settings → Apps → SelfHelp → Storage; iOS Simulator → Device → Erase All Content and Settings).
+- Reset state: clear app data (Android Settings → Apps → TPF Workbench → Storage; iOS Simulator → Device → Erase All Content and Settings).

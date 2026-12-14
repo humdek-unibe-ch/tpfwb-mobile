@@ -20,8 +20,9 @@ SPDX-License-Identifier: MPL-2.0
  * `navigateToPage` — same CMS-in-CMS affordance as the web pencil column.
  * Optional `add_url` renders an "Add new" control above the list.
  *
- * Columns: like the web table, the author picks which fields show (and their
- * labels) through the `fields_map` JSON; with no mapping every data key is shown.
+ * Columns: like the web table, the author picks which fields show through the
+ * `fields_map` JSON; with no mapping every data key is shown. The headers come
+ * filled in the page's language from the server (`field_labels`).
  * `show_timestamp` adds a leading "Date" column.
  *
  * Theme-aware: every colour resolves through `useAppColors` so the cards stay
@@ -31,15 +32,16 @@ SPDX-License-Identifier: MPL-2.0
 import { useMemo, useState } from 'react';
 import { Alert, Pressable, View, Text } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import { asRecordVersion } from '@selfhelp/shared';
+import { asRecordVersion } from '@tpfwb/shared';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, readField, useInterpolatedField } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
-import { navigateToPage } from '@/components/shell/usePageNavigation';
+import { navigateToPage } from '@/services/pageNavigation';
 import { deleteFormRecord } from '@/services/formsService';
 import { describeFormFailure } from '@/services/formResults';
 import { useWritePreview } from '@/hooks/useWritePreview';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { buildEntryTableColumns, type IEntryTableColumn } from './entryTableColumns';
 import { resolveEntryTableEditUrl } from './entryTableEditUrl';
 
@@ -62,16 +64,17 @@ function entryRows(entry: IUserInputEntry, columns: IEntryTableColumn[]): { key:
 
 export function EntryTable({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const queryClient = useQueryClient();
     const heading = useInterpolatedField(section, 'title', values);
-    const emptyText = useInterpolatedField(section, 'empty_text', values) || 'No entries found.';
+    const emptyText = useInterpolatedField(section, 'empty_text', values) || t('mobile.entry_table.empty');
     const entries = useMemo<IUserInputEntry[]>(
         () => (section as { entries?: IUserInputEntry[] }).entries ?? [],
         [section]
     );
-    // Issue #56 v2: header labels come from the section's `field_labels`
-    // (`field_key => display_name`) map, so a renamed column relabels the header
-    // automatically. Absent on older hosts → columns fall back to the key.
+    // The headers: `field_labels` (`field_key => header`), filled by the server in
+    // the page's language (an author's header of a `fields_map` item, else the
+    // field's name). A key without a header shows itself.
     const fieldLabels = useMemo<Record<string, string>>(
         () => (section as { field_labels?: Record<string, string> }).field_labels ?? {},
         [section]
@@ -80,15 +83,14 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
     // Author-selected columns (fields_map) + optional leading timestamp column.
     const showTimestamp = readBooleanField(section, 'show_timestamp', false);
     const rawFieldsMap = readField<string>(section, 'fields_map');
-    const rawFieldsMapLabels = readField<string>(section, 'fields_map_labels');
     const columns = useMemo<IEntryTableColumn[]>(
-        () => buildEntryTableColumns(rawFieldsMap, entries[0], showTimestamp, fieldLabels, rawFieldsMapLabels),
-        [rawFieldsMap, rawFieldsMapLabels, entries, showTimestamp, fieldLabels]
+        () => buildEntryTableColumns(rawFieldsMap, entries[0], showTimestamp, fieldLabels),
+        [rawFieldsMap, entries, showTimestamp, fieldLabels]
     );
 
     const deleteEnabled = readBooleanField(section, 'delete_entry', false);
-    const deleteTitle = useInterpolatedField(section, 'delete_modal_title', values) || 'Delete entry';
-    const deleteBody = useInterpolatedField(section, 'delete_modal_body', values) || 'This action cannot be undone.';
+    const deleteTitle = useInterpolatedField(section, 'delete_modal_title', values) || t('mobile.entry_table.delete_title');
+    const deleteBody = useInterpolatedField(section, 'delete_modal_body', values) || t('mobile.entry_table.delete_body');
     const addUrl = (readField<string>(section, 'add_url') ?? '').trim();
     const editUrl = (readField<string>(section, 'edit_url') ?? '').trim();
     // The backend delete requires `page_id`; `PageRenderer` seeds it into values.
@@ -110,7 +112,10 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
         if (result.kind === 'ok') {
             void queryClient.invalidateQueries({ queryKey: ['page'] });
         } else {
-            Alert.alert('Error', describeFormFailure(result, 'Failed to delete entry.'));
+            Alert.alert(
+                t('mobile.entry_table.error_title'),
+                describeFormFailure(result, t('mobile.entry_table.delete_failed'), t('mobile.form_list.conflict_delete_body')),
+            );
             if (result.kind === 'stale') {
                 // Nothing was deleted; read the page again so the row shows what is there now.
                 void queryClient.invalidateQueries({ queryKey: ['page'] });
@@ -120,8 +125,8 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
 
     const confirmDelete = (recordId: number, version: number): void => {
         Alert.alert(deleteTitle, deleteBody, [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Delete', style: 'destructive', onPress: () => { void runDelete(recordId, version); } },
+            { text: t('mobile.entry_table.cancel'), style: 'cancel' },
+            { text: t('mobile.entry_table.delete'), style: 'destructive', onPress: () => { void runDelete(recordId, version); } },
         ]);
     };
 
@@ -134,7 +139,7 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
                 <Pressable
                     onPress={() => navigateToPage(addUrl)}
                     accessibilityRole="button"
-                    accessibilityLabel="Add new entry"
+                    accessibilityLabel={t('mobile.entry_table.add_new_label')}
                     style={{
                         alignSelf: 'flex-start',
                         paddingVertical: 8,
@@ -143,7 +148,7 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
                         backgroundColor: colors.primary,
                     }}
                 >
-                    <Text style={{ color: '#fff', fontWeight: '600' }}>Add new</Text>
+                    <Text style={{ color: '#fff', fontWeight: '600' }}>{t('mobile.entry_table.add_new')}</Text>
                 </Pressable>
             ) : null}
         </View>
@@ -193,7 +198,7 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
                                     <Pressable
                                         onPress={() => navigateToPage(resolveEntryTableEditUrl(editUrl, entry.record_id))}
                                         accessibilityRole="button"
-                                        accessibilityLabel={`Edit entry ${entry.record_id}`}
+                                        accessibilityLabel={t('mobile.entry_table.edit_entry', { id: entry.record_id })}
                                         style={{
                                             paddingVertical: 6,
                                             paddingHorizontal: 14,
@@ -202,7 +207,7 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
                                             borderColor: colors.primary,
                                         }}
                                     >
-                                        <Text style={{ color: colors.primary, fontWeight: '600' }}>Edit</Text>
+                                        <Text style={{ color: colors.primary, fontWeight: '600' }}>{t('mobile.entry_table.edit')}</Text>
                                     </Pressable>
                                 ) : null}
                                 {canDelete ? (
@@ -210,7 +215,7 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
                                         onPress={() => confirmDelete(entry.record_id, version)}
                                         disabled={busyId === entry.record_id}
                                         accessibilityRole="button"
-                                        accessibilityLabel={`Delete entry ${entry.record_id}`}
+                                        accessibilityLabel={t('mobile.entry_table.delete_entry', { id: entry.record_id })}
                                         style={{
                                             paddingVertical: 6,
                                             paddingHorizontal: 14,
@@ -220,7 +225,7 @@ export function EntryTable({ section, values }: IStyleProps): React.ReactElement
                                             opacity: busyId === entry.record_id ? 0.5 : 1,
                                         }}
                                     >
-                                        <Text style={{ color: colors.danger, fontWeight: '600' }}>Delete</Text>
+                                        <Text style={{ color: colors.danger, fontWeight: '600' }}>{t('mobile.entry_table.delete')}</Text>
                                     </Pressable>
                                 ) : null}
                             </View>

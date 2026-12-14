@@ -9,21 +9,19 @@ import { readBooleanField, readField, useInterpolatedField } from '@/components/
 import { useFieldBinding } from './_useFieldBinding';
 import { FieldShell } from './_FieldShell';
 import { useAppColors } from '@/hooks/useAppColors';
-import { resolveOptions } from '@selfhelp/shared';
+import { resolveOptions } from '@tpfwb/shared';
 
 /**
  * SegmentedControl — OSS fallback: a tab row (RN Pressables). HeroUI Native
  * **Pro** override (RF-30): `Segment`, swapped in by the Pro mobile build via
- * the `@selfhelp/mobile-pro-ui` adapter seam. Same CMS fields either way.
+ * the `@tpfwb/mobile_pro_ui` adapter seam. Same CMS fields either way.
  */
 export function SegmentedControl({ section, values }: IStyleProps): React.ReactElement {
     const name = readField<string>(section, 'name') ?? '';
     const label = useInterpolatedField(section, 'label', values);
     const disabled = readBooleanField(section, 'disabled', false);
-    const segments = resolveOptions(
-        readField(section, 'segmented_control_data'),
-        readField(section, 'option_labels'),
-    );
+    // Each item carries the server-filled `label` (the code when it has no text).
+    const segments = resolveOptions(readField(section, 'segmented_control_data'));
     const initial = readField<string>(section, 'value') ?? segments[0]?.value ?? '';
     const { value, error, setValue } = useFieldBinding(name, initial);
     const colors = useAppColors();

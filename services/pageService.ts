@@ -23,10 +23,16 @@ import {
     type IPageContent,
     type IPageItem,
     type IResolvePageResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 import { pageViewHeaders } from '@/services/pageViewPolicy';
+
+/**
+ * A 2xx page answer without a page. A refusal never arrives as a 2xx (its code is in `error`, its text in `message`,
+ * read from the thrown Axios error), so this is a code for the logs, never shown.
+ */
+export const PAGE_PAYLOAD_MISSING = 'page_payload_missing';
 
 interface IFetchPageOptions {
     languageId?: number;
@@ -49,7 +55,7 @@ export async function fetchPageByKeyword(keyword: string, options: IFetchPageOpt
         headers: pageViewHeaders(options.view),
     });
     const page = pageFromPayload(resp.data.data);
-    if (!page) throw new Error(resp.data.error ?? 'Page not found');
+    if (!page) throw new Error(PAGE_PAYLOAD_MISSING);
     return page;
 }
 
@@ -65,7 +71,7 @@ export async function resolvePageByPath(path: string, options: IFetchPageOptions
     });
     const resp = await client.get<IResolvePageResponse>(url, { headers: pageViewHeaders(options.view) });
     const page = pageFromPayload(resp.data.data);
-    if (!page) throw new Error(resp.data.error ?? 'Page not found');
+    if (!page) throw new Error(PAGE_PAYLOAD_MISSING);
     return page;
 }
 

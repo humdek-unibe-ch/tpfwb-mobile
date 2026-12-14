@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { router } from 'expo-router';
-import { resolveMobileStartupKeyword, resolveMobileStartupRoute } from '@selfhelp/shared';
+import { resolveMobileStartupKeyword, resolveMobileStartupRoute } from '@tpfwb/shared';
 
 import { CmsPageScreen } from '@/components/renderer/CmsPageScreen';
 import { useNavigation } from '@/hooks/useNavigation';

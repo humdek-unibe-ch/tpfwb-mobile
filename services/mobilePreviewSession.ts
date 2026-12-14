@@ -31,7 +31,7 @@ import {
     MOBILE_PREVIEW_ENDPOINTS,
     type IMobilePreviewExchangeResponse,
     type IUserData,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { buildMobileClientHeaders } from '@/services/clientHeaders';
 
@@ -76,7 +76,7 @@ export async function exchangePreviewSession(
 }
 
 /** sessionStorage key for the cached, reload-resilient preview session. */
-const PREVIEW_SESSION_CACHE_KEY = 'sh_preview_session';
+const PREVIEW_SESSION_CACHE_KEY = 'tpfwb_preview_session';
 /** Treat a token as expired this many ms early to avoid a race near the edge. */
 const PREVIEW_SESSION_SKEW_MS = 5_000;
 /** Fallback lifetime when the exchange did not report `expires_in`. */

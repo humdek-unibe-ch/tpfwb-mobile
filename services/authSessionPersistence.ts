@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * expired, or rejected by the backend.
  */
 
-import type { IUserData } from '@selfhelp/shared';
+import type { IUserData } from '@tpfwb/shared';
 
 import { SECURE_STORE_KEYS } from '@/constants/secureStore';
 import { ACCESS_TOKEN_EXPIRY_SKEW_MS, getAccessTokenExpiresAt } from '@/services/accessTokenExpiry';

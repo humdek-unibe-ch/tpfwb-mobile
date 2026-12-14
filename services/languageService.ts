@@ -13,7 +13,7 @@ import {
     type ILanguagePreference,
     type ILanguagePreferenceUpdateResponse,
     type ILanguagesResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';

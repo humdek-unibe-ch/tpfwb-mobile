@@ -13,7 +13,7 @@ import {
     type IManagedUsersData,
     type IManagedUsersQuery,
     type IManagedUsersResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 import { managedUsersQueryParams } from '@/services/managedUsersQuery';

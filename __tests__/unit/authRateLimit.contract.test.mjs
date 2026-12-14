@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { formatRateLimitMessage } from '@selfhelp/shared';
+import { formatRateLimitMessage } from '@tpfwb/shared';
 
 import { authFailure } from '../../services/authFailure.ts';
 
@@ -48,13 +48,13 @@ test('a 429 without any wait hint is still rate-limited (shown as a short wait)'
     assert.equal(result.kind, 'rate-limited');
 });
 
-test('a wrong password (401) is a plain error with the request message', () => {
+test('a wrong password (401) without a server text is a plain error the screen fills with its own text', () => {
     const error = Object.assign(new Error('Request failed with status code 401'), { response: { status: 401, data: {} } });
-    assert.deepEqual(authFailure(error), { kind: 'error', message: 'Request failed with status code 401' });
+    assert.deepEqual(authFailure(error), { kind: 'error', message: '', fieldErrors: {} });
 });
 
 test('a network failure without a response is a plain error', () => {
-    assert.deepEqual(authFailure(new Error('Network Error')), { kind: 'error', message: 'Network Error' });
+    assert.deepEqual(authFailure(new Error('Network Error')), { kind: 'error', message: '', fieldErrors: {} });
 });
 
 test('login() and verifyTwoFactor() both report failures through authFailure', () => {

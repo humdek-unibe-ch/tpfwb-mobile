@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * lookup apply uniformly.
  */
 
-import type { IPageSectionWithFields } from '@selfhelp/shared';
+import type { IPageSectionWithFields } from '@tpfwb/shared';
 
 import { BasicStyle } from './BasicStyle';
 import { useVanishedSections, VanishedSectionNotice } from './VanishedSections';

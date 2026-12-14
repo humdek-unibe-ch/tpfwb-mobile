@@ -22,7 +22,7 @@ import {
     type IFormDeleteRequest,
     type IFormSubmitRequest,
     type IFormUpdateRequest,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 /** A file the person picked on this device, not yet uploaded. */
 export interface IPickedFile {

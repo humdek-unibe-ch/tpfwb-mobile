@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * CI guard: every curated `MOBILE_ICON_SET` name from `@selfhelp/shared` must
+ * CI guard: every curated `MOBILE_ICON_SET` name from `@tpfwb/shared` must
  * appear as a key in the static Metro `GLYPH_ICONS` registry source. Dynamic
  * lucide imports are incompatible with Metro bundling.
  */
@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { MOBILE_ICON_NAMES } from '@selfhelp/shared';
+import { MOBILE_ICON_NAMES } from '@tpfwb/shared';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const glyphSource = readFileSync(

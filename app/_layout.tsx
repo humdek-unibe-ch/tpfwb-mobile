@@ -48,7 +48,7 @@ import { getWebPreviewRuntime } from '@/config/webPreview';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useNavigation } from '@/hooks/useNavigation';
 import { usePages } from '@/hooks/usePages';
-import { isKeywordOnResolvedMobileMenu } from '@/components/shell/navigationUtils';
+import { isKeywordOnResolvedMobileMenu } from '@/services/navigationUtils';
 import { PageModalHost } from '@/components/shell/PageModalHost';
 import { usePageModalStore } from '@/stores/pageModalStore';
 import { FloatingDebugPanel } from '@/components/dev/FloatingDebugPanel';

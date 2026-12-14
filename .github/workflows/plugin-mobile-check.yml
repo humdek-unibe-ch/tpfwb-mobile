@@ -10,12 +10,12 @@ name: plugin-mobile-check
 #     `node --test` (`npm test`): `__tests__/unit/*` covers the CMS field
 #     readers, `useInterpolatedField`, `buildSectionClasses`, and the
 #     css_mobile classifier (Slice 9); `__tests__/registry-parity.test.mjs`
-#     checks every core style published by `@selfhelp/shared` has a mobile
+#     checks every core style published by `@tpfwb/shared` has a mobile
 #     impl.
 #   - TypeScript compiles (catches missing plugin impl signatures).
 #   - `scripts/plugins-sync.mjs --dry-run` is reproducible: running it
 #     against the configured backend must not produce any uncommitted
-#     change in `selfhelp.plugins.lock.json` or
+#     change in `tpfwb.plugins.lock.json` or
 #     `components/styles/registered.ts`.
 #   - Web export (`expo export -p web`) succeeds. This is a stand-in for
 #     native bundle reachability that a CI runner can actually finish in
@@ -38,7 +38,7 @@ jobs:
   # GitHub derives the branch-protection required-check name from the job's
   # `name:` (falling back to the job id). Both are pinned to `mobile-parity`
   # so the required check documented in
-  # sh-selfhelp_backend/docs/developer/15-testing-guidelines.md →
+  # tpfwb-backend/docs/developer/15-testing-guidelines.md →
   # "Branch protection" literally exists in GitHub Actions. Keep `name:` and
   # the job id identical and stable; do not replace `name:` with prose, or the
   # required check silently renames. (This job runs: style-registry parity,
@@ -52,12 +52,12 @@ jobs:
       - name: Checkout mobile
         uses: actions/checkout@v4
         with:
-          path: sh-selfhelp_mobile
+          path: tpfwb-mobile
 
       # Same-branch-or-main: coordinated cross-repo work happens on equally
       # named feature branches; check the shared sibling out at the branch
       # matching this build's branch name when it exists, else at main. See
-      # sh-selfhelp_backend/docs/developer/branch-merge-order.md.
+      # tpfwb-backend/docs/developer/branch-merge-order.md.
       - name: Resolve shared ref (same branch as this build, else main)
         id: shared-ref
         env:
@@ -68,70 +68,70 @@ jobs:
           REF="main"
           if [ -n "$BRANCH" ] && [ "$BRANCH" != "main" ] && \
              git ls-remote --exit-code --heads \
-               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/sh-selfhelp_shared.git" \
+               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/tpfwb-shared.git" \
                "refs/heads/${BRANCH}" > /dev/null 2>&1; then
             REF="$BRANCH"
           fi
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
-          echo "Resolved sh-selfhelp_shared ref: ${REF} (build branch: ${BRANCH})"
+          echo "Resolved tpfwb-shared ref: ${REF} (build branch: ${BRANCH})"
 
       - name: Checkout shared (sibling)
         uses: actions/checkout@v4
         with:
-          repository: humdek-unibe-ch/sh-selfhelp_shared
+          repository: humdek-unibe-ch/tpfwb-shared
           ref: ${{ steps.shared-ref.outputs.ref }}
-          path: sh-selfhelp_shared
+          path: tpfwb-shared
 
       - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: sh-selfhelp_mobile/package-lock.json
+          cache-dependency-path: tpfwb-mobile/package-lock.json
 
       - name: Install dependencies
-        working-directory: sh-selfhelp_mobile
+        working-directory: tpfwb-mobile
         run: npm ci --legacy-peer-deps
 
       - name: License headers
-        working-directory: sh-selfhelp_mobile
+        working-directory: tpfwb-mobile
         run: npm run headers:check
 
       # Blocking lint gate (zero warnings). The strict, type-aware Expo flat
       # config in eslint.config.js is only meaningful if CI enforces it;
       # --max-warnings=0 keeps the run deterministic.
       - name: Lint
-        working-directory: sh-selfhelp_mobile
+        working-directory: tpfwb-mobile
         run: npm run lint -- --max-warnings=0
 
       - name: Type-check
-        working-directory: sh-selfhelp_mobile
+        working-directory: tpfwb-mobile
         run: npm run typecheck
 
       - name: Renderer helper + registry parity tests (node --test)
-        working-directory: sh-selfhelp_mobile
+        working-directory: tpfwb-mobile
         run: npm test
 
       - name: Plugins sync dry-run
-        working-directory: sh-selfhelp_mobile
+        working-directory: tpfwb-mobile
         env:
-          SELFHELP_BACKEND_URL: ${{ vars.SELFHELP_BACKEND_URL }}
-          SELFHELP_API_TOKEN: ${{ secrets.SELFHELP_API_TOKEN }}
+          TPFWB_BACKEND_URL: ${{ vars.TPFWB_BACKEND_URL }}
+          TPFWB_API_TOKEN: ${{ secrets.TPFWB_API_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${SELFHELP_BACKEND_URL:-}" ]; then
-            echo "SELFHELP_BACKEND_URL not set; skipping plugins:sync dry-run."
+          if [ -z "${TPFWB_BACKEND_URL:-}" ]; then
+            echo "TPFWB_BACKEND_URL not set; skipping plugins:sync dry-run."
             exit 0
           fi
-          npm run plugins:sync -- --backend "$SELFHELP_BACKEND_URL" --dry-run
-          if [ -n "$(git status --porcelain selfhelp.plugins.lock.json package.json components/styles/registered.ts 2>/dev/null)" ]; then
+          npm run plugins:sync -- --backend "$TPFWB_BACKEND_URL" --dry-run
+          if [ -n "$(git status --porcelain tpfwb.plugins.lock.json package.json components/styles/registered.ts 2>/dev/null)" ]; then
             echo "::error::plugins:sync produced uncommitted changes."
             git status --porcelain
             exit 1
           fi
 
       - name: Expo web export
-        working-directory: sh-selfhelp_mobile
+        working-directory: tpfwb-mobile
         env:
           EXPO_NO_TELEMETRY: '1'
           EXPO_PUBLIC_API_URL: 'https://example.invalid'

@@ -10,8 +10,9 @@ SPDX-License-Identifier: MPL-2.0
  * - A reply with `X-Client-Update: available` triggers one `GET /client-version`
  *   per app start for the soft-hint texts (rule 6.3: no polling).
  * - Logout and a server switch clear both states.
- * - Screen labels come from `sh-mobile-config` via the payload `texts`; the
- *   English object below is only the per-key fallback.
+ * - Screen labels come from the payload `texts` (the server's `mobile.update_*`
+ *   system texts in the person's language, under their old wire names); the
+ *   generated English of those keys is only the per-key fallback.
  */
 
 import {
@@ -19,9 +20,11 @@ import {
     ENDPOINTS,
     HEADER_CLIENT_UPDATE,
     getClientUpdateRequired,
+    resolveSystemText,
     type IClientUpdateTexts,
     type IClientVersionInfo,
-} from '@selfhelp/shared';
+    type TMobileSystemTextKey,
+} from '@tpfwb/shared';
 
 import { buildMobileClientHeaders } from '@/services/clientHeaders';
 
@@ -37,18 +40,23 @@ const CLIENT_UPDATE_TEXT_KEYS = [
     'update_available_dismiss_button',
 ] as const satisfies readonly (keyof IClientUpdateTexts)[];
 
-/** English fallbacks when a server text is missing or empty (per key). */
-export const CLIENT_UPDATE_TEXTS_FALLBACK: IClientUpdateTexts = {
-    update_required_title: 'Update required',
-    update_required_text: 'Please update the app to continue.',
-    update_required_checking: 'Checking for an update…',
-    update_required_store_button: 'Open store',
-    update_required_try_again_button: 'Try again',
-    update_available_title: 'Update available',
-    update_available_text: 'A new version of the app is available.',
-    update_available_store_button: 'Open store',
-    update_available_dismiss_button: 'Dismiss for this session',
-};
+/** The system text (`config/texts/mobile.yaml`) behind each wire name of the update answer. */
+export const CLIENT_UPDATE_TEXT_SYSTEM_KEYS = {
+    update_required_title: 'mobile.update_required.title',
+    update_required_text: 'mobile.update_required.text',
+    update_required_checking: 'mobile.update_required.checking',
+    update_required_store_button: 'mobile.update_required.store_button',
+    update_required_try_again_button: 'mobile.update_required.try_again_button',
+    update_available_title: 'mobile.update_available.title',
+    update_available_text: 'mobile.update_available.text',
+    update_available_store_button: 'mobile.update_available.store_button',
+    update_available_dismiss_button: 'mobile.update_available.dismiss_button',
+} as const satisfies Record<keyof IClientUpdateTexts, TMobileSystemTextKey>;
+
+/** The generated English of each system text, used when a server text is missing or empty (per key). */
+export const CLIENT_UPDATE_TEXTS_FALLBACK: IClientUpdateTexts = Object.fromEntries(
+    CLIENT_UPDATE_TEXT_KEYS.map((key) => [key, resolveSystemText(null, CLIENT_UPDATE_TEXT_SYSTEM_KEYS[key])]),
+) as unknown as IClientUpdateTexts;
 
 /**
  * Merge server texts with English fallbacks. Each key uses the server value

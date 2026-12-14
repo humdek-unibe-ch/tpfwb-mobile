@@ -37,16 +37,16 @@ import {
     pageUrlToMobileRoute,
     type INavigationPayload,
     type IPageItem,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
+import { navigationQueryKey } from '@/hooks/useNavigation';
+import { pagesQueryKey } from '@/hooks/usePages';
 import {
     isParameterizedNavigationPath,
     resolvePageNavigation,
     concretePathAfterResolve,
     splitNavigationTarget,
-} from '@/components/shell/navigationUtils';
-import { navigationQueryKey } from '@/hooks/useNavigation';
-import { pagesQueryKey } from '@/hooks/usePages';
+} from '@/services/navigationUtils';
 import { appQueryClient } from '@/services/queryClient';
 import { resolvePageByPath } from '@/services/pageService';
 import { resolvePreviewRequest } from '@/services/previewPolicy';

@@ -9,10 +9,11 @@ SPDX-License-Identifier: MPL-2.0
  *     └─ ServerProvider                (sets baseURL)
  *        └─ QueryProvider              (TanStack Query)
  *           └─ I18nProvider            (i18next, depends on QueryClient)
- *              └─ ThemeProvider        (HeroUI Native)
- *                 └─ AuthProvider      (refresh-token bootstrap)
- *                    └─ SessionSyncProvider
- *                       └─ children    (router)
+ *              └─ SystemTextsProvider  (built-in labels, `GET /texts/mobile`)
+ *                 └─ ThemeProvider     (HeroUI Native)
+ *                    └─ AuthProvider   (refresh-token bootstrap)
+ *                       └─ SessionSyncProvider
+ *                          └─ children (router)
  */
 
 import { type ReactNode } from 'react';
@@ -23,6 +24,7 @@ import { I18nProvider } from './I18nProvider';
 import { NativeBootstrap } from './NativeBootstrap';
 import { QueryProvider } from './QueryProvider';
 import { SessionSyncProvider } from './SessionSyncProvider';
+import { SystemTextsProvider } from './SystemTextsProvider';
 import { ServerProvider } from './ServerProvider';
 import { ThemeProvider } from './ThemeProvider';
 
@@ -36,14 +38,16 @@ export function AppProviders({ children }: IAppProvidersProps): ReactNode {
             <ServerProvider>
                 <QueryProvider>
                     <I18nProvider>
-                        <ThemeProvider>
-                            <AuthProvider>
-                                <SessionSyncProvider>
-                                    <NativeBootstrap />
-                                    {children}
-                                </SessionSyncProvider>
-                            </AuthProvider>
-                        </ThemeProvider>
+                        <SystemTextsProvider>
+                            <ThemeProvider>
+                                <AuthProvider>
+                                    <SessionSyncProvider>
+                                        <NativeBootstrap />
+                                        {children}
+                                    </SessionSyncProvider>
+                                </AuthProvider>
+                            </ThemeProvider>
+                        </SystemTextsProvider>
                     </I18nProvider>
                 </QueryProvider>
             </ServerProvider>

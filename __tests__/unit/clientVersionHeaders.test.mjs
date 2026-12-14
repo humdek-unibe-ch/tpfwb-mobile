@@ -17,7 +17,7 @@ import {
     CLIENT_TYPE_MOBILE,
     HEADER_CLIENT_TYPE,
     HEADER_CLIENT_VERSION,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import {
     APP_RELEASE_VERSION,
@@ -38,9 +38,6 @@ const HEADER_CALL_SITES = [
     'services/serverSelectionService.ts',
     'services/mobilePreviewSession.ts',
     'services/navigationService.ts',
-    'components/styles/auth/Register.tsx',
-    'components/styles/auth/ResetPassword.tsx',
-    'components/styles/auth/Validate.tsx',
 ];
 
 test('buildMobileClientHeaders sends the package.json version (P3-A1)', () => {

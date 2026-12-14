@@ -16,14 +16,14 @@ import {
     isOnAnyMobileMenuFromPayload,
     resolveHolderRedirectPath,
     resolveMobileSegmentGroup,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import {
     getBottomTabMenuItems,
     getDrawerMenuItems,
     isKeywordOnResolvedMobileMenu,
     resolvePageNavigation,
-} from '../../components/shell/navigationUtils.ts';
+} from '../../services/navigationUtils.ts';
 
 const pages = [
     { id: 1, id_pages: 1, keyword: 'home', url: '/', is_headless: false, children: [] },

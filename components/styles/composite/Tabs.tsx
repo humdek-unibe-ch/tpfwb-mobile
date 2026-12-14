@@ -4,8 +4,8 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { colorToHex, replaceCalcedValues } from '@selfhelp/shared';
-import type { IPageSectionWithFields } from '@selfhelp/shared';
+import { colorToHex, replaceCalcedValues } from '@tpfwb/shared';
+import type { IPageSectionWithFields } from '@tpfwb/shared';
 import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';

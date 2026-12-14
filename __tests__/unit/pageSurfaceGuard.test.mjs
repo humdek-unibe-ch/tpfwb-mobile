@@ -17,7 +17,7 @@ const usePageContent = readFileSync(
     'utf8',
 );
 const usePageNavigation = readFileSync(
-    join(here, '../../components/shell/usePageNavigation.ts'),
+    join(here, '../../services/pageNavigation.ts'),
     'utf8',
 );
 

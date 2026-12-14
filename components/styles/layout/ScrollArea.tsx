@@ -7,7 +7,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField } from '@/components/renderer/useField';
-import { parseDimensionToReactNative } from '@selfhelp/shared';
+import { parseDimensionToReactNative } from '@tpfwb/shared';
 
 export function ScrollAreaStyle({ section, values }: IStyleProps): React.ReactElement {
     // `shared_height` bounds the scroll region (a ScrollView needs a fixed

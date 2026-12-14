@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * blob into Uniwind classes in one call.
  */
 
-import { parseSpacing, spacingToClasses, SPACING_TO_TAILWIND } from '@selfhelp/shared';
+import { parseSpacing, spacingToClasses, SPACING_TO_TAILWIND } from '@tpfwb/shared';
 
 export function spacingClassNamesFromField(raw: string | null | undefined): string[] {
     return spacingToClasses(parseSpacing(raw), SPACING_TO_TAILWIND);

@@ -4,9 +4,10 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Unit tests for the mobile `entry-table` column selector. The author picks
- * which submitted fields render (and their labels) through the `fields_map` JSON
- * — the same contract the web table honours — so this pure resolver must:
- *   - select + relabel exactly the mapped columns when a map is set,
+ * which submitted fields render through the `fields_map` JSON — the same
+ * contract the web table honours; the headers come filled from the server in
+ * `field_labels` (P6-A3) — so this pure resolver must:
+ *   - select exactly the mapped columns when a map is set, headed by `field_labels`,
  *   - fall back to every non-bookkeeping key when no map is set,
  *   - prepend the leading "Date" column when show_timestamp is on,
  *   - tolerate empty / malformed `fields_map` JSON without throwing,
@@ -17,11 +18,14 @@ SPDX-License-Identifier: MPL-2.0
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
     buildEntryTableColumns,
 } from '../../components/styles/forms/entryTableColumns.ts';
-import { parseFieldsMapCatalog } from '@selfhelp/shared';
+import { parseFieldsMapCatalog } from '@tpfwb/shared';
 
 const SAMPLE = { record_id: 7, id_users: 3, _can_delete: true, entry_date: '2026-06-22', name: 'Ann', mood: 'ok' };
 
@@ -35,19 +39,22 @@ test('the version of a row is bookkeeping for a delete, never a column', () => {
     assert.deepEqual(buildEntryTableColumns(JSON.stringify(['mood']), entry, false), [{ key: 'mood', label: 'mood' }]);
 });
 
-test('uses fields_map catalog + fields_map_labels to select and relabel columns', () => {
-    const map = JSON.stringify(['mood']);
-    const labels = JSON.stringify({ mood: 'How are you?' });
-    assert.deepEqual(buildEntryTableColumns(map, SAMPLE, false, {}, labels), [
-        { key: 'mood', label: 'How are you?' },
+test('the headers are the filled field_labels of the served page (contract P2.5), in its language', () => {
+    // `GET /cms-api/v1/pages/by-keyword/…?language_id=1` (German) serves plain keys and filled headers.
+    const map = '["section_4947","section_4948"]';
+    const entry = { record_id: 1, id_users: 3, entry_date: '2026-12-10', section_4947: 'A', section_4948: 'B' };
+    assert.deepEqual(buildEntryTableColumns(map, entry, false, { section_4947: 'Der Titel', section_4948: 'section_4948' }), [
+        { key: 'section_4947', label: 'Der Titel' },
+        { key: 'section_4948', label: 'section_4948' },
     ]);
+    // The same page in English: the same keys, the English header.
+    assert.deepEqual(buildEntryTableColumns(map, entry, false, { section_4947: 'The title' })[0], { key: 'section_4947', label: 'The title' });
 });
 
-test('uses legacy fields_map objects to select and relabel only the chosen columns', () => {
+test('a legacy fields_map object still selects its column; its stored name is not a header', () => {
     const map = JSON.stringify([{ field_name: 'mood', field_new_name: 'How are you?' }]);
-    assert.deepEqual(buildEntryTableColumns(map, SAMPLE, false), [
-        { key: 'mood', label: 'How are you?' },
-    ]);
+    assert.deepEqual(buildEntryTableColumns(map, SAMPLE, false), [{ key: 'mood', label: 'mood' }]);
+    assert.deepEqual(buildEntryTableColumns(map, SAMPLE, false, { mood: 'Stimmung' }), [{ key: 'mood', label: 'Stimmung' }]);
 });
 
 test('falls back to every non-bookkeeping key when no fields_map is set', () => {
@@ -72,7 +79,7 @@ test('prepends the leading Date column when show_timestamp is enabled', () => {
     ]);
 });
 
-test('label falls back to the field name when field_new_name is blank', () => {
+test('label falls back to the field key when no header is served', () => {
     const map = JSON.stringify([{ field_name: 'name', field_new_name: '' }]);
     assert.deepEqual(buildEntryTableColumns(map, SAMPLE, false), [{ key: 'name', label: 'name' }]);
 });
@@ -110,9 +117,8 @@ test('default headers fall back to the field_key when no label is mapped', () =>
 
 test('fields_map catalog resolves a mapping authored against the immutable field_key', () => {
     const map = JSON.stringify(['section_231']);
-    const labels = JSON.stringify({ section_231: 'Mood override' });
-    assert.deepEqual(buildEntryTableColumns(map, FIELD_KEY_SAMPLE, false, FIELD_LABELS, labels), [
-        { key: 'section_231', label: 'Mood override' },
+    assert.deepEqual(buildEntryTableColumns(map, FIELD_KEY_SAMPLE, false, FIELD_LABELS), [
+        { key: 'section_231', label: 'How are you?' },
     ]);
 });
 
@@ -126,8 +132,16 @@ test('fields_map resolves a mapping authored against the immutable field_key (le
 test('fields_map resolves a mapping authored against the current display_name (rename-safe)', () => {
     const map = JSON.stringify([{ field_name: 'How are you?', field_new_name: 'Mood' }]);
     assert.deepEqual(buildEntryTableColumns(map, FIELD_KEY_SAMPLE, false, FIELD_LABELS), [
-        { key: 'section_231', label: 'Mood' },
+        { key: 'section_231', label: 'How are you?' },
     ]);
+});
+
+test('the entry table reads no locale map (P6-A3)', () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+    for (const rel of ['components/styles/forms/EntryTable.tsx', 'components/styles/forms/entryTableColumns.ts']) {
+        const src = readFileSync(join(root, rel), 'utf8');
+        assert.doesNotMatch(src, /fields_map_labels|parseFieldsMapLabels|field_new_name/, rel);
+    }
 });
 
 test('fields_map drops a mapping that matches no field_key or display_name', () => {

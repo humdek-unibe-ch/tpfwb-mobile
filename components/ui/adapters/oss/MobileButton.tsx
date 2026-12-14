@@ -7,7 +7,7 @@ import type { IMobileButtonProps } from '../types';
 
 /**
  * OSS MobileButton — wraps the open `heroui-native` Button. The Pro tier
- * swaps this for a polished HeroUI Pro button via `@selfhelp/mobile-pro-ui`.
+ * swaps this for a polished HeroUI Pro button via `@tpfwb/mobile_pro_ui`.
  *
  * HeroUI's Button renders string children as a label automatically and
  * derives intent/size from the normalized props produced by the shared

@@ -20,7 +20,7 @@ import type {
     IMobileHostUploadRequest,
     TMobileHostPermission,
     TMobileHostPermissionState,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import type { TMultipartPart } from '@/services/formRequests';
 
@@ -44,13 +44,16 @@ export function extractReason(body: unknown): string | undefined {
     return undefined;
 }
 
-export function extractError(body: unknown, fallback: string): string {
+/**
+ * The text a plugin may show for a refused request: the server's `message`. Never the code in `error` and never
+ * Axios' "Request failed with status code ..."; without a message the plugin shows its own text.
+ */
+export function extractError(body: unknown): string | undefined {
     if (body && typeof body === 'object') {
-        const record = body as { error?: unknown; message?: unknown };
-        if (typeof record.error === 'string' && record.error !== '') return record.error;
-        if (typeof record.message === 'string' && record.message !== '') return record.message;
+        const message = (body as { message?: unknown }).message;
+        if (typeof message === 'string' && message !== '') return message;
     }
-    return fallback;
+    return undefined;
 }
 
 /**
@@ -59,7 +62,7 @@ export function extractError(body: unknown, fallback: string): string {
  * expired" instead of a generic error. Reads the axios error structurally.
  */
 export function hostFailure<TData>(err: unknown): IMobileHostResponse<TData> {
-    const error = err as { response?: { status?: number; data?: unknown }; message?: string } | null;
+    const error = err as { response?: { status?: number; data?: unknown } } | null;
     const status = error?.response?.status ?? 0;
     const body = error?.response?.data ?? null;
     return {
@@ -67,7 +70,7 @@ export function hostFailure<TData>(err: unknown): IMobileHostResponse<TData> {
         status,
         data: body as TData | null,
         reason: extractReason(body),
-        error: extractError(body, error?.message ?? 'Request failed'),
+        error: extractError(body),
         sessionExpired: status === 401,
     };
 }

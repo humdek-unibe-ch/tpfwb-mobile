@@ -3,8 +3,9 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { useMemo } from 'react';
-import type { IMobilePluginStyleProps } from '@selfhelp/shared/plugin-sdk';
+import type { IMobilePluginStyleProps } from '@tpfwb/shared/plugin-sdk';
 
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { resolvePreviewRequest } from '@/services/previewPolicy';
 import { useAuthStore } from '@/stores/authStore';
 import { useDevModeStore } from '@/stores/devModeStore';
@@ -27,6 +28,8 @@ export function PluginStyleHost({ component: Component, section, values }: IPlug
     const accessToken = useAuthStore((s) => s.accessToken);
     const preview = resolvePreviewRequest(previewMode, Boolean(accessToken));
     const page = useMemo(() => pluginStylePage(values, languageId, preview), [values, languageId, preview]);
+    // Subscribed so the plugin draws again when the system texts behind `host.text` change.
+    useSystemText();
 
     return <Component section={section as unknown as Record<string, unknown>} values={values} page={page} />;
 }

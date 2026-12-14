@@ -35,7 +35,7 @@ import {
     type IUsePluginRealtimeOptions,
     type IUsePluginRealtimeResult,
     type TRealtimeTransportFactory,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import { useAuthStore } from '@/stores/authStore';
 
@@ -61,10 +61,10 @@ function buildNativeTransportFactory(accessToken: string | null): TRealtimeTrans
     };
 }
 
-export type { IUsePluginRealtimeOptions, IUsePluginRealtimeResult } from '@selfhelp/shared/plugin-sdk';
+export type { IUsePluginRealtimeOptions, IUsePluginRealtimeResult } from '@tpfwb/shared/plugin-sdk';
 
 /**
- * Drop-in mobile replacement for `@selfhelp/shared/plugin-sdk#usePluginRealtime`.
+ * Drop-in mobile replacement for `@tpfwb/shared/plugin-sdk#usePluginRealtime`.
  * The caller does NOT need to specify a `transportFactory` — the wrapper
  * supplies the right one for the current platform. Callers may still
  * override it if they have a more specialized transport.

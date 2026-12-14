@@ -29,7 +29,7 @@ interface IAppHeaderProps {
 export function AppHeader({ onOpenDrawer, showDrawer = true }: IAppHeaderProps): React.ReactElement {
     const user = useAuthStore((s) => s.user);
     const colors = useAppColors();
-    const appName = Constants.expoConfig?.name ?? 'SelfHelp';
+    const appName = Constants.expoConfig?.name ?? 'TPF Workbench';
     const [menuOpen, setMenuOpen] = useState(false);
 
     const displayName = user?.name || user?.user_name || user?.email || '';

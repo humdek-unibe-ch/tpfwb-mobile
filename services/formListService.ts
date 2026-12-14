@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * (`formsService.ts`): a list never has write routes of its own, so there is
  * one write pipeline. Every function unwraps the response envelope and keeps
  * the axios error shape, so `getFormStaleVersion` / `getFormListRestoreBlocked`
- * from `@selfhelp/shared` can read `data.reason`.
+ * from `@tpfwb/shared` can read `data.reason`.
  */
 import {
     ENDPOINTS,
@@ -30,7 +30,7 @@ import {
     type IFormListVersionData,
     type IFormListVersionResponse,
     type TFormListRestoreData,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 import { formListStateUrl, type IFormListStateRequest } from '@/services/formListUrl';

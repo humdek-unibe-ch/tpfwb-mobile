@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  *   - unsupported classes are dropped (with a console warning in dev).
  */
 
-import { classifyClassString } from '@selfhelp/shared';
+import { classifyClassString } from '@tpfwb/shared';
 
 export function cssMobileToUniwind(raw: string | null | undefined): string {
     if (!raw) return '';

@@ -8,7 +8,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ErrorScreen } from '@/components/feedback/ErrorScreen';
 import { LoadingScreen } from '@/components/feedback/LoadingScreen';
 import { CmsPageScreen } from '@/components/renderer/CmsPageScreen';
-import { opensAsOffMenuModal, stringParams } from '@/components/shell/navigationUtils';
+import { opensAsOffMenuModal, stringParams } from '@/services/navigationUtils';
 import { getWebPreviewRuntime } from '@/config/webPreview';
 import { useNavigation } from '@/hooks/useNavigation';
 import { usePages } from '@/hooks/usePages';

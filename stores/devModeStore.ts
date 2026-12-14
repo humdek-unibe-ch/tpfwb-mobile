@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  *   - `previewMode`: when true, page fetches add `?preview=true` so we
  *     see draft/unpublished CMS content. Mirrors the web frontend's
- *     `sh_preview` cookie.
+ *     `tpfwb_preview` cookie.
  *   - `deviceFrameEnabled` / `previewDevice` / `previewOrientation`:
  *     web preview can render inside a fixed phone or tablet viewport,
  *     with portrait/landscape rotation, so layout QA behaves like a

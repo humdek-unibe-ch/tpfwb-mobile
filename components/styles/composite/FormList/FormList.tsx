@@ -28,11 +28,11 @@ import {
     type IFormListRow,
     type IFormListSelected,
     type IFormStaleVersionData,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { readBooleanField, readStringField, useInterpolatedField } from '@/components/renderer/useField';
-import { navigateToPage } from '@/components/shell/usePageNavigation';
+import { navigateToPage } from '@/services/pageNavigation';
 import { useAppColors } from '@/hooks/useAppColors';
 import { FORM_LIST_ROOT } from '@/services/formListQueryKeys';
 import type { IFormListFormContext, IFormListFormSaved } from '../../forms/FormListFormContext';
@@ -441,9 +441,9 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
             case 'create':
                 return addLabel;
             case 'edit':
-                return `${text.editTitle}: ${rowLabel(panel.selected, state.columns)}`;
+                return `${text.editTitle}: ${rowLabel(panel.selected, state.columns, text)}`;
             case 'view':
-                return rowLabel(panel.selected, state.columns);
+                return rowLabel(panel.selected, state.columns, text);
             default:
                 return text.entry;
         }
@@ -482,7 +482,7 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
                     setDeleteTarget({
                         recordId: panel.selected.record_id,
                         version: panel.selected.version,
-                        label: rowLabel(panel.selected, state.columns),
+                        label: rowLabel(panel.selected, state.columns, text),
                     });
                 }
             }}

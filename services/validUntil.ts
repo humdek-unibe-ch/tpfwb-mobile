@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Pure: the clock, the random source and the timers are injected, so `node --test` covers it.
  */
-import { syncRefetchDelayMs } from '@selfhelp/shared';
+import { syncRefetchDelayMs } from '@tpfwb/shared';
 
 /** The longest delay a platform timer holds reliably (a 32-bit signed integer of milliseconds). */
 export const MAX_TIMER_MS = 2_147_483_647;

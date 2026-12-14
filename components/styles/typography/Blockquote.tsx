@@ -7,7 +7,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { useInterpolatedField, useInlineFormattedField, readField } from '@/components/renderer/useField';
 import { InlineText } from '@/components/renderer/InlineText';
-import { colorToHex } from '@selfhelp/shared';
+import { colorToHex } from '@tpfwb/shared';
 import { useAppColors } from '@/hooks/useAppColors';
 
 export function Blockquote({ section, values }: IStyleProps): React.ReactElement {

@@ -15,7 +15,9 @@ import {
     type IFormSubmitData,
     type IFormSubmitResponse,
     type IFormUpdateResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
+
+import { apiErrorText } from '@/services/authFailure';
 
 type TFormUpdateData = NonNullable<IFormUpdateResponse['data']>;
 
@@ -26,14 +28,12 @@ export type TFormResult =
     | { kind: 'stale'; stale: IFormStaleVersionData }
     | { kind: 'error'; message: string };
 
-interface IErrorBody {
-    error?: unknown;
-    message?: unknown;
-}
-
-/** A 2xx submit or update answer: the schema's success shape. A refusal never arrives as a 2xx. */
+/**
+ * A 2xx submit or update answer: the schema's success shape. A refusal never arrives as a 2xx; should one carry a
+ * code in `error`, the text shown is its `message`, never the code.
+ */
 export function normalizeFormResponse(resp: IFormSubmitResponse | IFormUpdateResponse): TFormResult {
-    if (resp.error) return { kind: 'error', message: resp.error };
+    if (resp.error) return { kind: 'error', message: resp.message ?? '' };
     return { kind: 'ok', data: resp.data };
 }
 
@@ -54,20 +54,22 @@ export function failureOf(error: unknown): TFormResult {
         return { kind: 'validation', fieldErrors };
     }
 
-    const body = (error as { response?: { data?: IErrorBody | null } } | null | undefined)?.response?.data;
-
-    const serverMessage = typeof body?.error === 'string' && body.error !== ''
-        ? body.error
-        : (typeof body?.message === 'string' && body.message !== '' ? body.message : null);
-
-    return { kind: 'error', message: serverMessage ?? (error as Error | null | undefined)?.message ?? 'Request failed' };
+    // The server's text; empty when it sent none, so the screen shows its own (`describeFormFailure`).
+    return { kind: 'error', message: apiErrorText(error, '') };
 }
 
-/** What to tell the person about a write that did not succeed and has no field errors to show (an alert, a banner). */
-export function describeFormFailure(result: Exclude<TFormResult, { kind: 'ok' }>, fallback: string): string {
+/**
+ * What to tell the person about a write that did not succeed and has no field errors to show (an alert, a banner):
+ * `staleText` when the record changed meanwhile, the server's text, else `fallback`.
+ */
+export function describeFormFailure(
+    result: Exclude<TFormResult, { kind: 'ok' }>,
+    fallback: string,
+    staleText: string,
+): string {
     switch (result.kind) {
         case 'stale':
-            return 'This entry was changed by someone else. Reload it and try again.';
+            return staleText;
         case 'validation':
             return result.message ?? fallback;
         default:

@@ -8,11 +8,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
-import { formatRateLimitMessage } from '@selfhelp/shared';
+import { formatRateLimitMessage } from '@tpfwb/shared';
 import { useInterpolatedField } from '@/components/renderer/useField';
 import { verifyTwoFactor } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * `two-factor-auth` verifies the one-time login code after a successful
@@ -24,10 +25,12 @@ import { useAppColors } from '@/hooks/useAppColors';
  */
 export function TwoFactorAuth({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const labelCode = useInterpolatedField(section, 'label_code', values) || 'Code';
     const labelSubmit = useInterpolatedField(section, 'label_submit', values) || 'Verify';
     const labelTitle = useInterpolatedField(section, 'title', values);
     const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
+    const alertFail = useInterpolatedField(section, 'alert_fail', values);
 
     const params = useLocalSearchParams<{ user_id?: string }>();
     const [code, setCode] = useState('');
@@ -45,7 +48,7 @@ export function TwoFactorAuth({ section, values }: IStyleProps): React.ReactElem
         setBusy(false);
         if (res.kind === 'ok') router.replace('/');
         else if (res.kind === 'rate-limited') setErr(formatRateLimitMessage(alertRateLimited, res.retryAfter));
-        else if (res.kind === 'error') setErr(res.message);
+        else if (res.kind === 'error') setErr(res.message || alertFail || t('mobile.error_screen.title'));
     };
 
     return (

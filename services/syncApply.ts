@@ -15,6 +15,7 @@ SPDX-License-Identifier: MPL-2.0
  * | --- | --- |
  * | `acl` | access changed: user data and everything that depends on who the person is, a new stream bootstrap, and plugin sync keys that list `acl` |
  * | `navigation` | menus and the page list |
+ * | `texts` | the system texts (built-in labels, `GET /texts/mobile`) |
  * | `page:<id>`, `page_draft:<id>`, `table:<id>`, `res:<type>:<id>`, `global_values` | the pages that named the tag, and the lists on them |
  * | plugin `sync` map | each bundled plugin entry whose tags match (exact or `*` prefix) invalidates its `queryKey` as a prefix |
  * | the rest (`page_lock`, `section`, `asset`) | editor tags: the app has no admin and ignores them |
@@ -22,13 +23,14 @@ SPDX-License-Identifier: MPL-2.0
  * Pure: it takes the minimal part of the TanStack query client it needs, so `node --test` covers it.
  * Bundled plugin sync entries are registered by the generated `components/styles/registered.ts`.
  */
-import { pageDependsOn, type ISyncBlock } from '@selfhelp/shared';
+import { pageDependsOn, type ISyncBlock } from '@tpfwb/shared';
 import {
     matchPluginSyncEntries,
     type IPluginSyncEntry,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import { FORM_LIST_HISTORY_ROOT, FORM_LIST_ROOT } from '@/services/formListQueryKeys';
+import { SYSTEM_TEXTS_ROOT } from '@/services/systemTexts';
 
 /** Root of every cached page payload (`usePageContent`). */
 export const PAGE_ROOT = 'page';
@@ -211,6 +213,10 @@ export function applySyncTags(
     if (tags.includes('navigation')) {
         void cache.invalidateQueries({ queryKey: [NAVIGATION_ROOT] });
         void cache.invalidateQueries({ queryKey: [PAGES_ROOT] });
+    }
+
+    if (tags.includes('texts')) {
+        void cache.invalidateQueries({ queryKey: [SYSTEM_TEXTS_ROOT] });
     }
 
     const pageTags = tags.filter(isPageDependencyTag);

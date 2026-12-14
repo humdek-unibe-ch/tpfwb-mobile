@@ -28,7 +28,7 @@ import {
 import { currentFileRequest, type ICurrentFileTarget } from '@/services/listFileLink';
 
 /** Where the files of this feature live inside the cache. */
-const FOLDER_NAME = 'selfhelp-history-files';
+const FOLDER_NAME = 'tpfwb-history-files';
 
 /** What happened to the file. */
 export type THistoricalFileResult =

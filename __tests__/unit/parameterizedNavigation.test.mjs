@@ -16,11 +16,11 @@ import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const navSource = readFileSync(
-    join(here, '../../components/shell/usePageNavigation.ts'),
+    join(here, '../../services/pageNavigation.ts'),
     'utf8',
 );
 const utilsSource = readFileSync(
-    join(here, '../../components/shell/navigationUtils.ts'),
+    join(here, '../../services/navigationUtils.ts'),
     'utf8',
 );
 const deepLinkRoutingSource = readFileSync(

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Three deterministic guards (no Expo native chain, so they run under
  * `node --test`):
- *   1. The host's `@selfhelp/shared/plugin-sdk` exposes the mobile
+ *   1. The host's `@tpfwb/shared/plugin-sdk` exposes the mobile
  *      host-services bridge (set/get singleton) at the renderer contract
  *      `0.4.0` — this is the surface the SurveyJS WebView shell calls
  *      to perform authenticated requests, the optional `navigate()` (0.3.0) a
@@ -17,7 +17,7 @@ SPDX-License-Identifier: MPL-2.0
  *      shared copy would silently break the plugin, so we assert it here.
  *   2. The curated web-preview snapshot bundles SurveyJS at the expected
  *      versions and advertises `mobileRendererVersion: 0.4.0`, so the
- *      `selfhelp-mobile-preview` image renders the survey natively (RN-on-web)
+ *      `tpfwb-mobile-preview` image renders the survey natively (RN-on-web)
  *      instead of falling back to OpenOnWebFallback.
  *   3. The rules behind `upload` and `requestPermission`
  *      (`services/pluginHostBridge.ts`, pure; the device and the network are
@@ -38,7 +38,7 @@ import {
     setMobileHostServices,
     MOBILE_RENDERER_VERSION,
     isMobileRendererCompatible,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import { toFormData } from '../../services/formRequests.ts';
 import {
@@ -107,11 +107,13 @@ test('host shared package exposes the mobile host-services bridge at 0.5.0', asy
 
 test('the app hands plugins its active UI adapters as host.ui so plugin chrome gets HeroUI and the app theme', () => {
     // The app wiring cannot load under node (heroui-native, Expo), so the wiring is checked in the source:
-    // `ui` is the same composed adapter set core styles import from the adapter seam.
-    const source = readFileSync(fileURLToPath(new URL('../../services/pluginHostServices.ts', import.meta.url)), 'utf-8');
-    assert.match(source, /import \{ adapters \} from '@\/components\/ui\/adapters';/);
-    const factory = source.slice(source.indexOf('export function createMobileHostServices'));
-    assert.match(factory, /ui: adapters,/);
+    // providers pass the composed adapter set; services never import from components/.
+    const hostSource = readFileSync(fileURLToPath(new URL('../../services/pluginHostServices.ts', import.meta.url)), 'utf-8');
+    const bootstrapSource = readFileSync(fileURLToPath(new URL('../../providers/NativeBootstrap.tsx', import.meta.url)), 'utf-8');
+    assert.doesNotMatch(hostSource, /from '@\/components\//);
+    assert.match(hostSource, /ui: options\.ui,/);
+    assert.match(bootstrapSource, /import \{ adapters \} from '@\/components\/ui\/adapters';/);
+    assert.match(bootstrapSource, /registerMobileHostServices\(\{ ui: adapters \}\)/);
 });
 
 test('web-preview snapshot bundles SurveyJS at the WebView renderer contract', () => {
@@ -122,15 +124,15 @@ test('web-preview snapshot bundles SurveyJS at the WebView renderer contract', (
     assert.equal(snapshot.mobileRendererVersion, '0.5.0');
     assert.ok(Array.isArray(snapshot.plugins));
 
-    const survey = snapshot.plugins.find((p) => p.pluginId === 'sh2-shp-survey-js');
+    const survey = snapshot.plugins.find((p) => p.pluginId === 'tpfwb-pl-survey_js');
     assert.ok(survey, 'preview snapshot must bundle the SurveyJS plugin');
-    assert.equal(survey.mobilePackage, '@selfhelp/sh2-shp-survey-js-mobile');
+    assert.equal(survey.mobilePackage, '@tpfwb/pl-survey_js-mobile');
     assert.equal(survey.version, survey.mobilePackageVersion);
     assert.match(survey.mobilePackageVersion, /^0\.4\./);
 });
 
 test('the generated plugin lock advertises the same renderer contract as the preview snapshot', () => {
-    const lockPath = fileURLToPath(new URL('../../selfhelp.plugins.mobile.lock.json', import.meta.url));
+    const lockPath = fileURLToPath(new URL('../../tpfwb.plugins.mobile.lock.json', import.meta.url));
     const lock = JSON.parse(readFileSync(lockPath, 'utf-8'));
     assert.equal(lock.mobileRendererVersion, MOBILE_RENDERER_VERSION);
 });
@@ -238,7 +240,7 @@ test('a valid upload sends one multipart body with the text fields and the file 
     const { deps, log } = uploadDeps();
     const answer = await performHostUpload(
         {
-            path: '/cms-api/v1/plugins/sh2-shp-survey-js/answer',
+            path: '/cms-api/v1/plugins/tpfwb-pl-survey_js/answer',
             fields: { survey_id: '12', note: 'hello' },
             files: [audioByUri, { field: 'sketch', name: 'sketch.png', type: 'image/png', base64: 'iVBORw0KGgo=' }],
             query: { page_id: 3 },
@@ -254,7 +256,7 @@ test('a valid upload sends one multipart body with the text fields and the file 
     assert.equal(log.sent.length, 1, 'one request');
     const call = log.sent[0];
     assert.equal(call.method, 'POST', 'POST by default');
-    assert.equal(call.path, '/cms-api/v1/plugins/sh2-shp-survey-js/answer');
+    assert.equal(call.path, '/cms-api/v1/plugins/tpfwb-pl-survey_js/answer');
     assert.deepEqual(call.query, { page_id: 3 });
     assert.deepEqual(call.headers, { 'X-Plugin': 'qa' });
     assert.deepEqual(call.parts, [
@@ -292,7 +294,7 @@ test('upload honours PUT and an empty answer body', async () => {
 test('a 401 the host cannot recover is sessionExpired, and the temporary file is still removed', async () => {
     const { deps, log } = uploadDeps({
         send: async () => {
-            throw { response: { status: 401, data: { error: 'Expired JWT Token' } }, message: 'Request failed with status code 401' };
+            throw { response: { status: 401, data: { error: 'unauthorized', message: 'Expired JWT Token' } }, message: 'Request failed with status code 401' };
         },
     });
     const answer = await performHostUpload(
@@ -322,14 +324,14 @@ test('another failure carries the backend reason and is not a session problem', 
     assert.equal(answer.sessionExpired, false);
     assert.equal(log.failures.length, 1);
 
-    // A request that never reached the server is status 0.
+    // A request that never reached the server is status 0, with no text: the transport's English is never shown.
     const { deps: offline } = uploadDeps({
         send: async () => {
             throw new Error('Network Error');
         },
     });
     const none = await performHostUpload({ path: '/cms-api/v1/plugins/x/answer', files: [audioByUri] }, offline);
-    assert.deepEqual([none.ok, none.status, none.error, none.sessionExpired], [false, 0, 'Network Error', false]);
+    assert.deepEqual([none.ok, none.status, none.error, none.sessionExpired], [false, 0, undefined, false]);
 });
 
 test('a temporary file that cannot be removed does not change the answer', async () => {

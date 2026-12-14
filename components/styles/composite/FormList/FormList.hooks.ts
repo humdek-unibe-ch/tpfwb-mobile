@@ -19,7 +19,6 @@ SPDX-License-Identifier: MPL-2.0
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
 import {
     getFormStaleVersion,
     type IFormListCompareData,
@@ -32,9 +31,10 @@ import {
     type IFormListVersionData,
     type TFormListRestoreData,
     type TFormListUrlChange,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { useRouteParams } from '@/components/renderer/RouteParamsContext';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import {
     fetchFormListCompare,
     fetchFormListHistory,
@@ -61,8 +61,8 @@ import { useServerStore } from '@/stores/serverStore';
 
 import {
     FORM_LIST_INPUT_DEBOUNCE_MS,
-    FORM_LIST_TEXT,
     failureOfError,
+    formListText,
     failureOfSeed,
     isAccessFailure,
     listCacheScope,
@@ -71,7 +71,6 @@ import {
     urlStateOfQuery,
     type IFormListSeed,
     type TFormListText,
-    type TFormListTextKey,
 } from './FormList.logic';
 
 /** A state read is fresh for this long; the list's own writes invalidate it at once. */
@@ -80,16 +79,10 @@ const LIST_GC_MS = 2 * 60_000;
 
 // -- text ---------------------------------------------------------------------------
 
-/** The list's words in the visitor's language (`formList.<key>` in the app's translations, English otherwise). */
+/** The list's words in the visitor's language (the system texts `mobile.form_list.*`). */
 export function useFormListText(): TFormListText {
-    const { t } = useTranslation();
-    return useMemo(() => {
-        const text: Record<string, string> = {};
-        for (const key of Object.keys(FORM_LIST_TEXT) as TFormListTextKey[]) {
-            text[key] = t(`formList.${key}`, { defaultValue: FORM_LIST_TEXT[key] });
-        }
-        return text as unknown as TFormListText;
-    }, [t]);
+    const t = useSystemText();
+    return useMemo(() => formListText(t), [t]);
 }
 
 // -- the list's own state --------------------------------------------------------------

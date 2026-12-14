@@ -153,4 +153,202 @@ module.exports = tseslint.config(
             'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
         },
     },
+
+    // ------------------------------------------------------------------
+    // tpfwb/layers (rule 1.4c): network only through services/; lower
+    // layers import no component. Flat config replaces a rule entirely, so
+    // stores/ and native/ (both network + component) get one combined block.
+    // ------------------------------------------------------------------
+    {
+        // Shared messages for the layer rules (inlined in each block so each
+        // config object stays self-contained for ESLint flat-config readers).
+        name: 'tpfwb/layers/no-network-ui-layers',
+        files: [
+            'app/**/*.{ts,tsx}',
+            'components/**/*.{ts,tsx}',
+            'hooks/**/*.{ts,tsx}',
+            'providers/**/*.{ts,tsx}',
+            'config/**/*.{ts,tsx}',
+            'constants/**/*.{ts,tsx}',
+            'styles/**/*.{ts,tsx}',
+        ],
+        ignores: ['**/__tests__/**', '**/*.{test,spec}.{ts,tsx}'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: "CallExpression[callee.name='fetch']",
+                    message:
+                        'Rule 1.4c: do not call fetch outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                },
+                {
+                    selector:
+                        "CallExpression[callee.object.name='window'][callee.property.name='fetch']",
+                    message:
+                        'Rule 1.4c: do not call fetch outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                },
+                {
+                    selector:
+                        "CallExpression[callee.object.name='globalThis'][callee.property.name='fetch']",
+                    message:
+                        'Rule 1.4c: do not call fetch outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                },
+            ],
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: [
+                        {
+                            name: 'axios',
+                            importNames: ['default'],
+                            message:
+                                'Rule 1.4c: do not import axios outside services/. Add a wrapper in services/ (AGENTS "Add an API Request"). Named AxiosError / isAxiosError imports stay allowed.',
+                        },
+                        {
+                            name: '@/services/apiClient',
+                            importNames: ['getApiClient'],
+                            message:
+                                'Rule 1.4c: do not call getApiClient outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                        },
+                    ],
+                    patterns: [
+                        {
+                            group: [
+                                '**/services/apiClient',
+                                '**/services/apiClient.*',
+                                '../services/apiClient',
+                                '../../services/apiClient',
+                                '../../../services/apiClient',
+                            ],
+                            importNames: ['getApiClient'],
+                            message:
+                                'Rule 1.4c: do not call getApiClient outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
+        // stores/ and native/: both "no network" and "no component import".
+        name: 'tpfwb/layers/no-network-and-no-component-stores-native',
+        files: ['stores/**/*.{ts,tsx}', 'native/**/*.{ts,tsx}'],
+        ignores: ['**/__tests__/**', '**/*.{test,spec}.{ts,tsx}'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: "CallExpression[callee.name='fetch']",
+                    message:
+                        'Rule 1.4c: do not call fetch outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                },
+                {
+                    selector:
+                        "CallExpression[callee.object.name='window'][callee.property.name='fetch']",
+                    message:
+                        'Rule 1.4c: do not call fetch outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                },
+                {
+                    selector:
+                        "CallExpression[callee.object.name='globalThis'][callee.property.name='fetch']",
+                    message:
+                        'Rule 1.4c: do not call fetch outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                },
+            ],
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: [
+                        {
+                            name: 'axios',
+                            importNames: ['default'],
+                            message:
+                                'Rule 1.4c: do not import axios outside services/. Add a wrapper in services/ (AGENTS "Add an API Request"). Named AxiosError / isAxiosError imports stay allowed.',
+                        },
+                        {
+                            name: '@/services/apiClient',
+                            importNames: ['getApiClient'],
+                            message:
+                                'Rule 1.4c: do not call getApiClient outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                        },
+                    ],
+                    patterns: [
+                        {
+                            group: [
+                                '**/services/apiClient',
+                                '**/services/apiClient.*',
+                                '../services/apiClient',
+                                '../../services/apiClient',
+                                '../../../services/apiClient',
+                            ],
+                            importNames: ['getApiClient'],
+                            message:
+                                'Rule 1.4c: do not call getApiClient outside services/. Add a wrapper in services/ (AGENTS "Add an API Request").',
+                        },
+                        {
+                            group: [
+                                '@/components',
+                                '@/components/*',
+                                '@/components/**',
+                            ],
+                            message:
+                                'Rule 1.4c: lower layers (services/, stores/, native/) must not import from components/. Move the shared piece out of components/ or call through a higher layer.',
+                        },
+                        {
+                            group: [
+                                '**/components/*',
+                                '**/components/**',
+                                '../components/*',
+                                '../components/**',
+                                '../../components/*',
+                                '../../components/**',
+                                '../../../components/*',
+                                '../../../components/**',
+                            ],
+                            message:
+                                'Rule 1.4c: lower layers (services/, stores/, native/) must not import from components/. Move the shared piece out of components/ or call through a higher layer.',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
+        // services/: API layer may call the network; must not import components.
+        name: 'tpfwb/layers/services-no-component',
+        files: ['services/**/*.{ts,tsx}'],
+        ignores: ['**/__tests__/**', '**/*.{test,spec}.{ts,tsx}'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: [
+                                '@/components',
+                                '@/components/*',
+                                '@/components/**',
+                            ],
+                            message:
+                                'Rule 1.4c: lower layers (services/, stores/, native/) must not import from components/. Move the shared piece out of components/ or call through a higher layer.',
+                        },
+                        {
+                            group: [
+                                '**/components/*',
+                                '**/components/**',
+                                '../components/*',
+                                '../components/**',
+                                '../../components/*',
+                                '../../components/**',
+                                '../../../components/*',
+                                '../../../components/**',
+                            ],
+                            message:
+                                'Rule 1.4c: lower layers (services/, stores/, native/) must not import from components/. Move the shared piece out of components/ or call through a higher layer.',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
 );

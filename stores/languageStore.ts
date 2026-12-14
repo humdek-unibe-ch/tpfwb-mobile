@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import type { ILanguagePreference } from '@selfhelp/shared';
+import type { ILanguagePreference } from '@tpfwb/shared';
 import { create } from 'zustand';
 
 interface ILanguageState {

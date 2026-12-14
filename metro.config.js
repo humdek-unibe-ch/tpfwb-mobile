@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Metro config — extended for:
  *   - Uniwind 1.6 Metro transformer (`withUniwindConfig`).
- *   - Workspace-style consumption of `@selfhelp/shared` via a `file:` dep
+ *   - Workspace-style consumption of `@tpfwb/shared` via a `file:` dep
  *     (no symlink needed; Metro resolves through the package.json).
  *
  * If you switch to a true monorepo, watchFolders should include the
@@ -19,7 +19,7 @@ const { withUniwindConfig } = require('uniwind/metro');
 const path = require('path');
 
 const projectRoot = __dirname;
-const sharedRoot = path.resolve(projectRoot, '..', 'sh-selfhelp_shared');
+const sharedRoot = path.resolve(projectRoot, '..', 'tpfwb-shared');
 const fs = require('fs');
 
 const config = getDefaultConfig(projectRoot);
@@ -27,23 +27,23 @@ const config = getDefaultConfig(projectRoot);
 /*
  * Mobile UI tier selection (OSS vs paid HeroUI Pro).
  *
- * The app imports UI primitives from the stable `@selfhelp/mobile-pro-ui`
+ * The app imports UI primitives from the stable `@tpfwb/mobile_pro_ui`
  * specifier. By default it resolves to the in-repo OSS adapters; a Pro
- * build sets `SELFHELP_MOBILE_UI_TIER=pro` and `SELFHELP_MOBILE_PRO_UI_PATH`
- * (pointing at the private `sh-selfhelp_mobile_pro_ui` checkout that lives
+ * build sets `TPFWB_MOBILE_UI_TIER=pro` and `TPFWB_MOBILE_PRO_UI_PATH`
+ * (pointing at the private `tpfwb-mobile_pro_ui` checkout that lives
  * side-by-side with this repo). The HeroUI Pro token is used only in the
  * private CI that installs/builds that package — never in this repo or its
  * runtime image.
  */
-const uiTier = process.env.SELFHELP_MOBILE_UI_TIER === 'pro' ? 'pro' : 'oss';
+const uiTier = process.env.TPFWB_MOBILE_UI_TIER === 'pro' ? 'pro' : 'oss';
 const ossAdaptersPath = path.resolve(projectRoot, 'components', 'ui', 'adapters', 'oss');
-const proAdaptersPath = process.env.SELFHELP_MOBILE_PRO_UI_PATH
-    ? path.resolve(projectRoot, process.env.SELFHELP_MOBILE_PRO_UI_PATH)
-    : path.resolve(projectRoot, '..', 'sh-selfhelp_mobile_pro_ui');
+const proAdaptersPath = process.env.TPFWB_MOBILE_PRO_UI_PATH
+    ? path.resolve(projectRoot, process.env.TPFWB_MOBILE_PRO_UI_PATH)
+    : path.resolve(projectRoot, '..', 'tpfwb-mobile_pro_ui');
 const mobileProUiResolvedPath = uiTier === 'pro' ? proAdaptersPath : ossAdaptersPath;
 
 // Only add shared workspace folder if it exists (local development).
-// In Docker builds, @selfhelp/shared is installed via npm.
+// In Docker builds, @tpfwb/shared is installed via npm.
 const hasLocalShared = fs.existsSync(sharedRoot);
 if (hasLocalShared) {
     config.watchFolders = [sharedRoot];
@@ -59,7 +59,7 @@ config.resolver = {
         : [path.resolve(projectRoot, 'node_modules')],
     extraNodeModules: {
         ...(config.resolver && config.resolver.extraNodeModules),
-        '@selfhelp/mobile-pro-ui': mobileProUiResolvedPath,
+        '@tpfwb/mobile_pro_ui': mobileProUiResolvedPath,
     },
 };
 

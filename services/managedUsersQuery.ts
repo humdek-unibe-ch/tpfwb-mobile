@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  * HTTP client so `node --test` can cover page-size caps without React Native.
  */
 
-import type { IManagedUsersQuery } from '@selfhelp/shared';
+import type { IManagedUsersQuery } from '@tpfwb/shared';
 
 const PAGE_SIZE_MAX = 50;
 const PAGE_SIZE_DEFAULT = 20;

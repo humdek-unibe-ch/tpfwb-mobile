@@ -7,7 +7,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { MobileButton } from '@/components/ui/adapters';
 import { mobileStyleProps } from '@/components/ui/mobileStyleProps';
 import { isExternalNavigationUrl } from '@/components/shell/externalUrl';
-import { usePageNavigation } from '@/components/shell/usePageNavigation';
+import { usePageNavigation } from '@/services/pageNavigation';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, readField, useInterpolatedField } from '@/components/renderer/useField';
 

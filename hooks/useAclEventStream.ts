@@ -27,32 +27,27 @@ import { Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import RNEventSource, { type ErrorEvent } from 'react-native-sse';
 
-import { ENDPOINTS, SYNC_EVENT_NAME } from '@selfhelp/shared';
+import { SYNC_EVENT_NAME } from '@tpfwb/shared';
 
 import { getWebPreviewRuntime } from '@/config/webPreview';
 import { useAppForeground } from '@/hooks/useAppForeground';
-import { getApiClient } from '@/services/apiClient';
 import { debugLogger } from '@/services/debugLogger';
 import { applySyncTags, type ISyncApplyOptions } from '@/services/syncApply';
 import {
+    fetchSyncBootstrap,
+    type TMercureTransport,
+} from '@/services/syncEventsService';
+import {
     createSyncDispatcher,
     needsCatchUp,
-    parseBootstrap,
     shouldStream,
     subscribeUrl,
-    type ISyncBootstrap,
 } from '@/services/syncStream';
 import { userDataQueryKey } from '@/services/userService';
 import { useAuthStore } from '@/stores/authStore';
 import { useServerStore } from '@/stores/serverStore';
 
 type TStreamEvent = typeof SYNC_EVENT_NAME;
-type TMercureTransport = 'header' | 'cookie';
-
-/** A bootstrap the server refused (401, 403, 404): nothing to retry until the sign-in state or the server changes. */
-interface IBootstrapRefused {
-    refused: true;
-}
 
 interface IClosableEventSource {
     close: () => void;
@@ -60,29 +55,6 @@ interface IClosableEventSource {
 
 const INITIAL_RECONNECT_DELAY_MS = 1_000;
 const MAX_RECONNECT_DELAY_MS = 30_000;
-const REFUSED_STATUSES: readonly number[] = [401, 403, 404];
-
-async function fetchBootstrap(transport: TMercureTransport): Promise<ISyncBootstrap | IBootstrapRefused | null> {
-    try {
-        const resp = await getApiClient().get<{ data?: unknown }>(ENDPOINTS.AUTH.EVENTS, {
-            params: transport === 'cookie' ? { transport: 'cookie' } : undefined,
-            withCredentials: transport === 'cookie',
-        });
-        const bootstrap = parseBootstrap(resp.data?.data);
-        if (!bootstrap) {
-            debugLogger.warn('events bootstrap missing fields', 'aclEvents', { data: resp.data?.data });
-        }
-        return bootstrap;
-    } catch (e) {
-        const status = (e as { response?: { status?: number } }).response?.status;
-        if (typeof status === 'number' && REFUSED_STATUSES.includes(status)) {
-            debugLogger.info(`events bootstrap refused (${status})`, 'aclEvents');
-            return { refused: true };
-        }
-        debugLogger.warn(`events bootstrap failed: ${(e as Error).message}`, 'aclEvents');
-        return null;
-    }
-}
 
 export function useAclEventStream(): void {
     const queryClient = useQueryClient();
@@ -226,7 +198,7 @@ export function useAclEventStream(): void {
             if (state.cancelled) return;
 
             const transport: TMercureTransport = Platform.OS === 'web' ? 'cookie' : 'header';
-            const bootstrap = await fetchBootstrap(transport);
+            const bootstrap = await fetchSyncBootstrap(transport);
             if (state.cancelled) return;
             if (bootstrap !== null && 'refused' in bootstrap) {
                 // The effect runs again when the sign-in state changes; until then there is nothing to listen to.

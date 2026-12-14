@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Soft update hint when a reply carries `X-Client-Update: available`.
- * Texts come from `GET /client-version` (`sh-mobile-config`). Dismissible for
+ * Texts come from `GET /client-version` (`tpfwb-mobile-config`). Dismissible for
  * the rest of the app start; no timer or polling.
  */
 

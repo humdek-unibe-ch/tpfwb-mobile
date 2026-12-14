@@ -24,7 +24,7 @@ import { FieldShell } from './_FieldShell';
  * HeroUI Native **Pro** override (RF-26): `DatePicker` / `Calendar` /
  * `DateField` / `DateRangePicker` / `DateTimePicker` / `TimePicker` /
  * `WheelDateTimePicker` / `WheelTimePicker`, swapped in by the Pro mobile build
- * via the `@selfhelp/mobile-pro-ui` adapter seam. Same CMS fields either way.
+ * via the `@tpfwb/mobile_pro_ui` adapter seam. Same CMS fields either way.
  */
 export function DatePicker({ section, values }: IStyleProps): React.ReactElement {
     const name = readField<string>(section, 'name') ?? '';

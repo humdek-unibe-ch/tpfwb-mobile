@@ -15,14 +15,14 @@ import type {
     INavigationMenuItem,
     INavigationPayload,
     IPageItem,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import {
     buildPublicPathFromRoute,
     getNavigationItemLabel,
     getNavigationItemMobileHref,
     isOnAnyMobileMenuFromPayload,
     pageUrlToMobileRoute,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 export function getNavigationItemHref(item: INavigationMenuItem): string {
     return getNavigationItemMobileHref(item);

@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Pure web-preview embed contract: types + parser. The only import is the
- * Live Preview bridge param NAMES from `@selfhelp/shared` (the single source of
+ * Live Preview bridge param NAMES from `@tpfwb/shared` (the single source of
  * truth for the bridge contract; a pure JS package the `node --test` loader
  * resolves) — no runtime/expo imports — so it stays unit-testable directly under
  * `node --test`. The runtime accessor that reads build config + `window.location`
@@ -23,7 +23,7 @@ SPDX-License-Identifier: MPL-2.0
  * `parentOrigin` is the shell origin the bridge `postMessage`s to.
  */
 
-import { PREVIEW_PARENT_ORIGIN_PARAM, PREVIEW_SHELL_PARAM } from '@selfhelp/shared';
+import { PREVIEW_PARENT_ORIGIN_PARAM, PREVIEW_SHELL_PARAM } from '@tpfwb/shared';
 
 export type TPreviewDevice = 'phone' | 'tablet';
 export type TPreviewOrientation = 'portrait' | 'landscape';

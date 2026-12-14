@@ -4,17 +4,16 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import axios from 'axios';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { ENDPOINTS, resolveMantineVariant } from '@selfhelp/shared';
+import { resolveMantineVariant } from '@tpfwb/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
-import { buildMobileClientHeaders } from '@/services/clientHeaders';
-import { useServerStore } from '@/stores/serverStore';
+import { registerAccount } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { mobileStyleProps } from '@/components/ui/mobileStyleProps';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * Register — the self-service registration form, built HeroUI-Native-first to
@@ -27,6 +26,7 @@ import { useAppColors } from '@/hooks/useAppColors';
  */
 export function Register({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const title = useInterpolatedField(section, 'title', values) || 'Registration';
     const labelUser = useInterpolatedField(section, 'label_user', values) || 'Email';
     const labelSubmit = useInterpolatedField(section, 'label_submit', values) || 'Register';
@@ -50,6 +50,7 @@ export function Register({ section, values }: IStyleProps): React.ReactElement {
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [done, setDone] = useState(false);
 
     // The backend requires `page_id` to locate the register section + read the
@@ -64,19 +65,29 @@ export function Register({ section, values }: IStyleProps): React.ReactElement {
         }
         setBusy(true);
         setError(null);
-        const baseURL = useServerStore.getState().serverUrl;
-        try {
-            await axios.post(
-                `${baseURL}${ENDPOINTS.AUTH.LOGIN.replace('/login', '/register')}`,
-                { page_id: pageId, email, ...(codeRequired && code ? { code } : {}) },
-                { headers: buildMobileClientHeaders() }
-            );
-            setDone(true);
-        } catch (e) {
-            setError((e as Error).message || alertFail);
-        }
+        setFieldErrors({});
+        const res = await registerAccount({
+            pageId,
+            email,
+            ...(codeRequired && code ? { code } : {}),
+        });
         setBusy(false);
+        if (res.kind === 'ok') {
+            setDone(true);
+        } else if (res.kind === 'rate-limited') {
+            setError(alertFail);
+        } else {
+            setFieldErrors(res.fieldErrors);
+            setError(res.message || alertFail || t('mobile.error_screen.title'));
+        }
     };
+
+    const fieldError = (field: string): React.ReactElement | null =>
+        fieldErrors[field] ? (
+            <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: 13 }}>
+                {fieldErrors[field]}
+            </Text>
+        ) : null;
 
     if (done) {
         return (
@@ -98,6 +109,7 @@ export function Register({ section, values }: IStyleProps): React.ReactElement {
                 isInvalid={!!error}
                 accessibilityLabel={labelUser}
             />
+            {fieldError('email')}
             {codeRequired ? (
                 <MobileInput
                     label={labelCode}
@@ -108,6 +120,7 @@ export function Register({ section, values }: IStyleProps): React.ReactElement {
                     accessibilityLabel={labelCode}
                 />
             ) : null}
+            {codeRequired ? fieldError('code') : null}
             {error ? <Text style={{ color: colors.danger, fontSize: 13 }}>{error}</Text> : null}
             <MobileButton
                 label={busy ? '…' : labelSubmit}

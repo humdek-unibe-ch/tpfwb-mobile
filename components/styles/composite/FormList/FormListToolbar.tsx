@@ -9,7 +9,7 @@ import type {
     IFormListState,
     IFormListUrlState,
     TFormListUrlChange,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { useDebouncedCommit } from './FormList.hooks';
 import { ListButton } from './FormListPrimitives';

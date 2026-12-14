@@ -18,19 +18,19 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
 import {
     colorToHex,
     flattenFormRecordPrefillValues,
-    LANGUAGE_INDEPENDENT_ID,
     parseFormRecordPrefill,
-} from '@selfhelp/shared';
+    type TMobileSystemTextKey,
+} from '@tpfwb/shared';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
 
@@ -44,18 +44,19 @@ import { styles } from './FormUserInput.styles';
 
 const ON_BEHALF_PERMISSION = 'form.on_behalf';
 
-const ON_BEHALF_LABEL_DEFAULTS = {
-    title: 'Fill in for',
-    search: 'Search participants',
-    clear: 'Clear selection',
-    self: 'Myself',
-    empty: 'No managed participants match.',
-    loadFailed: 'The participant list could not be loaded.',
-    previous: 'Previous',
-    next: 'Next',
-    close: 'Close',
-    pick: 'Choose a participant',
-} as const;
+/** The words of the on-behalf picker (system texts `mobile.form_user_input.on_behalf_*`). */
+const ON_BEHALF_LABEL_KEYS = {
+    title: 'mobile.form_user_input.on_behalf_title',
+    search: 'mobile.form_user_input.on_behalf_search',
+    clear: 'mobile.form_user_input.on_behalf_clear',
+    self: 'mobile.form_user_input.on_behalf_self',
+    empty: 'mobile.form_user_input.on_behalf_empty',
+    loadFailed: 'mobile.form_user_input.on_behalf_load_failed',
+    previous: 'mobile.form_user_input.on_behalf_previous',
+    next: 'mobile.form_user_input.on_behalf_next',
+    close: 'mobile.form_user_input.on_behalf_close',
+    pick: 'mobile.form_user_input.on_behalf_pick',
+} as const satisfies Record<string, TMobileSystemTextKey>;
 
 /** Maps the shared size token to RN padding + font size. */
 const SIZE_PADDING: Record<string, { v: number; h: number; font: number }> = {
@@ -88,8 +89,9 @@ const POSITION_JUSTIFY: Record<string, 'flex-start' | 'center' | 'flex-end' | 's
 };
 
 function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElement {
+    const t = useSystemText();
     const formName = readField<string>(section, 'name') ?? `form-${section.id}`;
-    const saveLabel = useInterpolatedField(section, 'btn_save_label', values) || 'Submit';
+    const saveLabel = useInterpolatedField(section, 'btn_save_label', values) || t('mobile.form_user_input.submit');
     const updateLabel = useInterpolatedField(section, 'btn_update_label', values) || saveLabel;
     const cancelLabel = useInterpolatedField(section, 'btn_cancel_label', values);
     const successMessage = useInterpolatedField(section, 'alert_success', values);
@@ -101,30 +103,29 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
     // Optional auto-styled heading + localizable alert titles + confirm dialog.
     const formTitle = useInterpolatedField(section, 'title', values);
     const formDescription = useInterpolatedField(section, 'description', values);
-    const alertSuccessTitle = useInterpolatedField(section, 'alert_success_title', values) || 'Success';
-    const alertErrorTitle = useInterpolatedField(section, 'alert_error_title', values) || 'Error';
+    const alertSuccessTitle = useInterpolatedField(section, 'alert_success_title', values) || t('mobile.form_user_input.alert_success_title');
+    const alertErrorTitle = useInterpolatedField(section, 'alert_error_title', values) || t('mobile.form_user_input.alert_error_title');
     const confirmSubmit = readBooleanField(section, 'confirm_submit', false);
-    const confirmMessage = useInterpolatedField(section, 'confirm_message', values) || 'Are you sure you want to submit?';
+    const confirmMessage = useInterpolatedField(section, 'confirm_message', values) || t('mobile.form_user_input.confirm_message');
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [onBehalfOfUserId, setOnBehalfOfUserId] = useState<number | null>(null);
     const colors = useAppColors();
-    const { t } = useTranslation();
     const permissions = useAuthStore((s) => s.user?.permissions);
     const allowOnBehalf = readBooleanField(section, 'allow_on_behalf', false);
     const canOnBehalf = allowOnBehalf
         && Array.isArray(permissions)
         && permissions.includes(ON_BEHALF_PERMISSION);
     const onBehalfLabels = useMemo(() => ({
-        title: t('formList.onBehalfTitle', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.title }),
-        search: t('formList.onBehalfSearch', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.search }),
-        clear: t('formList.onBehalfClear', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.clear }),
-        self: t('formList.onBehalfSelf', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.self }),
-        empty: t('formList.onBehalfEmpty', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.empty }),
-        loadFailed: t('formList.onBehalfLoadFailed', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.loadFailed }),
-        previous: t('formList.previous', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.previous }),
-        next: t('formList.next', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.next }),
-        close: t('formList.close', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.close }),
-        pick: t('formList.onBehalfPick', { defaultValue: ON_BEHALF_LABEL_DEFAULTS.pick }),
+        title: t(ON_BEHALF_LABEL_KEYS.title),
+        search: t(ON_BEHALF_LABEL_KEYS.search),
+        clear: t(ON_BEHALF_LABEL_KEYS.clear),
+        self: t(ON_BEHALF_LABEL_KEYS.self),
+        empty: t(ON_BEHALF_LABEL_KEYS.empty),
+        loadFailed: t(ON_BEHALF_LABEL_KEYS.loadFailed),
+        previous: t(ON_BEHALF_LABEL_KEYS.previous),
+        next: t(ON_BEHALF_LABEL_KEYS.next),
+        close: t(ON_BEHALF_LABEL_KEYS.close),
+        pick: t(ON_BEHALF_LABEL_KEYS.pick),
     }), [t]);
 
     // RF-21 — shared button knobs (same fields the web Mantine form reads).
@@ -158,10 +159,11 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
             if (listRecordId === null) {
                 return { recordId: null, recordVersion: null, values: {} };
             }
+            // The list sends plain values (already in the visitor's language): one row without a language.
             const sectionData = Array.isArray(listPrefill)
                 ? listPrefill
                 : listPrefill && typeof listPrefill === 'object'
-                  ? [{ record_id: listRecordId, id_languages: languageId ?? LANGUAGE_INDEPENDENT_ID, ...listPrefill }]
+                  ? [{ record_id: listRecordId, id_languages: null, ...listPrefill }]
                   : [];
             const fromList = parseFormRecordPrefill({
                 ...(section as object),
@@ -337,7 +339,7 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
                         <Text style={{ color: colors.text, fontSize: 16 }}>{confirmMessage}</Text>
                         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 16 }}>
                             <Pressable onPress={() => setConfirmOpen(false)}>
-                                <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: pad.font }}>{cancelLabel || 'Cancel'}</Text>
+                                <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: pad.font }}>{cancelLabel || t('mobile.form_user_input.cancel')}</Text>
                             </Pressable>
                             <Pressable onPress={() => { setConfirmOpen(false); void onSubmit(); }}>
                                 <Text style={{ color: saveColor, fontWeight: '600', fontSize: pad.font }}>{saveLabel}</Text>

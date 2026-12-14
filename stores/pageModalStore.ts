@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * whatever route is underneath. This is APP-WIDE core behaviour: any in-app
  * navigation to an OFF-MENU page (a page with no drawer/tab entry) opens it here
  * instead of routing full-screen, so closing returns to the previous page (see
- * `components/shell/usePageNavigation.ts` and `components/shell/PageModalHost.tsx`).
+ * `services/pageNavigation.ts` and `components/shell/PageModalHost.tsx`).
  *
  * Parameterized public URLs (`/team-members/5`) also carry `resolvePath` so the
  * modal fetches via `GET /pages/resolve` and hydrates route params correctly.

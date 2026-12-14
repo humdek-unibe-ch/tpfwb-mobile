@@ -6,8 +6,8 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInlineFormattedField } from '@/components/renderer/useField';
 import { InlineText } from '@/components/renderer/InlineText';
-import { FONT_SIZE_PX, LINE_HEIGHT, colorToHex } from '@selfhelp/shared';
-import type { TMantineSize } from '@selfhelp/shared';
+import { FONT_SIZE_PX, LINE_HEIGHT, colorToHex } from '@tpfwb/shared';
+import type { TMantineSize } from '@tpfwb/shared';
 import { useAppColors } from '@/hooks/useAppColors';
 
 export function TextStyle({ section, values }: IStyleProps): React.ReactElement {

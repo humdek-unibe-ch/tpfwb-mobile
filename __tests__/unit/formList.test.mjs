@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 import {
     buildDeleteRequest,
@@ -43,7 +43,7 @@ import {
     splitNavigationTarget,
     stringParams,
     toKeyword,
-} from '../../components/shell/navigationUtils.ts';
+} from '../../services/navigationUtils.ts';
 import {
     FORM_LIST_ROOT,
     FORM_LIST_HISTORY_ROOT,
@@ -110,9 +110,14 @@ import {
     togglePickedVersion,
     toggleMultiValue,
     urlStateOfQuery,
-    FORM_LIST_TEXT,
+    formListText,
+    FORM_LIST_WORD_KEYS,
     showsLanguageBadge,
 } from '../../components/styles/composite/FormList/FormList.logic.ts';
+import { systemTextOf } from '../../services/systemTexts.ts';
+
+/** The list's words before the server's answer: the generated English of the system texts. */
+const FORM_LIST_TEXT = formListText(systemTextOf(null));
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (path) => readFileSync(join(here, '../..', path), 'utf8');
@@ -252,7 +257,8 @@ test('a 2xx answer with an error is an error, any other 2xx answer is ok and a f
         normalizeFormResponse({ data: { field_errors: { title: 'Required' }, message: 'Check the form' } }),
         { kind: 'ok', data: { field_errors: { title: 'Required' }, message: 'Check the form' } },
     );
-    assert.deepEqual(normalizeFormResponse({ error: 'Nope' }), { kind: 'error', message: 'Nope' });
+    assert.deepEqual(normalizeFormResponse({ error: 'save_failed', message: 'Nope' }), { kind: 'error', message: 'Nope' });
+    assert.deepEqual(normalizeFormResponse({ error: 'save_failed' }), { kind: 'error', message: '' }, 'the code is never shown');
     assert.deepEqual(
         normalizeFormResponse({ data: { message: 'Saved', redirect_url: '/done' } }),
         { kind: 'ok', data: { message: 'Saved', redirect_url: '/done' } },
@@ -287,17 +293,22 @@ test('the server refusal of an invalid entry gives the field error of each input
     );
 });
 
-test('any other failure carries the server message', () => {
-    assert.deepEqual(failureOf({ response: { status: 500, data: { error: 'Boom' } } }), { kind: 'error', message: 'Boom' });
-    assert.deepEqual(failureOf(new Error('Network Error')), { kind: 'error', message: 'Network Error' });
+test('any other failure carries the server message, never the code or the Axios text', () => {
+    assert.deepEqual(
+        failureOf({ response: { status: 500, data: { error: 'internal_error', message: 'Boom' } } }),
+        { kind: 'error', message: 'Boom' },
+    );
+    assert.deepEqual(failureOf({ response: { status: 500, data: { error: 'internal_error' } } }), { kind: 'error', message: '' });
+    assert.deepEqual(failureOf(new Error('Request failed with status code 500')), { kind: 'error', message: '' });
 });
 
 test('describeFormFailure gives a sentence for every refusal that has no field to show it on', () => {
-    assert.match(describeFormFailure({ kind: 'stale', stale: { record_id: 1, expected_version: 1, current_version: 2 } }, 'x'), /changed by someone else/);
-    assert.equal(describeFormFailure({ kind: 'validation', fieldErrors: {} }, 'Could not save'), 'Could not save');
-    assert.equal(describeFormFailure({ kind: 'validation', fieldErrors: {}, message: 'Check it' }, 'x'), 'Check it');
-    assert.equal(describeFormFailure({ kind: 'error', message: 'Boom' }, 'x'), 'Boom');
-    assert.equal(describeFormFailure({ kind: 'error', message: '' }, 'Could not delete'), 'Could not delete');
+    const stale = 'Changed by someone else.';
+    assert.equal(describeFormFailure({ kind: 'stale', stale: { record_id: 1, expected_version: 1, current_version: 2 } }, 'x', stale), stale);
+    assert.equal(describeFormFailure({ kind: 'validation', fieldErrors: {} }, 'Could not save', stale), 'Could not save');
+    assert.equal(describeFormFailure({ kind: 'validation', fieldErrors: {}, message: 'Check it' }, 'x', stale), 'Check it');
+    assert.equal(describeFormFailure({ kind: 'error', message: 'Boom' }, 'x', stale), 'Boom');
+    assert.equal(describeFormFailure({ kind: 'error', message: '' }, 'Could not delete', stale), 'Could not delete');
 });
 
 // -- the inputs of a form ------------------------------------------------------------------------
@@ -453,6 +464,7 @@ test('cells are drawn from the text the server sent, the same on every device', 
     assert.equal(formatListCell('2026-11-13 09:12:00', 'date'), '2026-11-13');
     assert.equal(formatListCell('1', 'boolean'), 'Yes');
     assert.equal(formatListCell('no', 'boolean'), 'No');
+    assert.equal(formatListCell('1', 'boolean', { yes: 'Ja', no: 'Nein', entry: 'Eintrag' }), 'Ja');
     assert.equal(formatListCell(42, 'number'), '42');
     assert.equal(formatListCell(null, 'text'), '');
     assert.equal(formatListCell({ files: [{ index: 0, name: 'a.pdf', url: '/x' }] }, 'file'), '');
@@ -477,6 +489,7 @@ test('a record is named by its first column with text, else by its number', () =
     const row = { record_id: 7, values: { title: '', due: '2026-11-13', done: '1', doc: { files: [] } } };
     assert.equal(rowLabel(row, COLUMNS), '2026-11-13');
     assert.equal(rowLabel({ record_id: 8, values: {} }, COLUMNS), 'Entry 8');
+    assert.equal(rowLabel({ record_id: 8, values: {} }, COLUMNS, { yes: 'Ja', no: 'Nein', entry: 'Eintrag' }), 'Eintrag 8');
     const long = { record_id: 9, values: { title: 'x'.repeat(80) } };
     assert.equal(rowLabel(long, COLUMNS).length, 60);
     assert.equal(cellOf({ title: 'T' }, COLUMNS[0]), 'T');
@@ -1037,11 +1050,16 @@ test('a file of an earlier version is asked for with the page, the language and 
     });
     // The published page is the default: no flag at all.
     assert.equal('preview' in historicalFileRequest({ ...target, preview: false }).params, false);
-    // A language of 0 (no language chosen yet) reads the language-independent value; a negative position is the first.
+    // A language of 0 is a file without a language: no file language is named (language 1 is a real language).
+    // A negative position is the first.
     assert.deepEqual(historicalFileRequest({ ...target, languageId: 0, index: -3 }).params, {
         page_id: '4',
-        file_language: '1',
         index: '0',
+    });
+    assert.deepEqual(historicalFileRequest({ ...target, languageId: 1 }).params, {
+        page_id: '4',
+        file_language: '1',
+        index: '1',
     });
 });
 
@@ -1099,8 +1117,10 @@ test('a file of a change belongs to the version that held it: the revision itsel
     assert.deepEqual(fileVersionsOfComparison(5, 2), { before: 2, after: 5 });
 });
 
-test('a change row shows a language badge only for a real language', () => {
-    assert.equal(showsLanguageBadge(1), false);
+test('a change row shows a language badge only for a cell that has a language', () => {
+    // Language ids start at 1; id 0 is a cell without a language.
+    assert.equal(showsLanguageBadge(0), false);
+    assert.equal(showsLanguageBadge(1), true);
     assert.equal(showsLanguageBadge(2), true);
     const changes = read('components/styles/composite/FormList/FormListChanges.tsx');
     assert.match(changes, /showsLanguageBadge\(change\.language_id\)/);
@@ -1195,17 +1215,28 @@ test('a revision is described in one line: what, from where, by whom, through wh
         impersonated_by: null,
         restored_from_version: null,
     };
-    assert.equal(describeRevision(revision), 'Updated by Ada via form');
+    const text = FORM_LIST_TEXT;
+    assert.equal(describeRevision(revision, text), 'Updated by Ada via form');
     assert.equal(
-        describeRevision({ ...revision, operation: 'restore', restored_from_version: 2, source: 'admin' }),
+        describeRevision({ ...revision, operation: 'restore', restored_from_version: 2, source: 'admin' }, text),
         'Restored from version 2 by Ada via administration',
     );
     assert.equal(
-        describeRevision({ ...revision, impersonated_by: { id: 1, name: 'Root' } }),
+        describeRevision({ ...revision, impersonated_by: { id: 1, name: 'Root' } }, text),
         'Updated by Ada (by Root) via form',
     );
-    assert.equal(describeRevision({ ...revision, actor: null, source: 'job' }), 'Updated by unknown via scheduled job');
-    assert.equal(describeRevision({ ...revision, actor: { id: 8, name: null } }), 'Updated by user 8 via form');
+    assert.equal(describeRevision({ ...revision, actor: null, source: 'job' }, text), 'Updated by unknown via scheduled job');
+    assert.equal(describeRevision({ ...revision, actor: { id: 8, name: null } }, text), 'Updated by user 8 via form');
+    assert.equal(describeRevision({ ...revision, source: 'new_door' }, text), 'Updated by Ada via new_door');
+});
+
+test('every list word is the system text mobile.form_list.<snake_case>, and the server text wins', () => {
+    for (const [key, textKey] of Object.entries(FORM_LIST_WORD_KEYS)) {
+        assert.equal(textKey, `mobile.form_list.${key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}`);
+    }
+    const german = formListText(systemTextOf({ 'mobile.form_list.history_door_form': 'Formular' }));
+    assert.equal(german.historyDoorForm, 'Formular');
+    assert.equal(german.retry, 'Try again');
 });
 
 test('a comparison picks two versions and the last two picked stay; history is at least one page', () => {

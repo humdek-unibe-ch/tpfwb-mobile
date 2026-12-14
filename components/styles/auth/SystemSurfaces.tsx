@@ -20,13 +20,17 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
 import { useInterpolatedField } from '@/components/renderer/useField';
 import { mobileStyleProps } from '@/components/ui/mobileStyleProps';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
+import type { TMobileSystemTextKey } from '@tpfwb/shared';
 
 interface ISystemSurfaceProps extends IStyleProps {
-    defaultTitle: string;
+    /** The system text shown when the section sets no title. */
+    defaultTitleKey: TMobileSystemTextKey;
 }
 
-function SystemSurface({ section, values, defaultTitle }: ISystemSurfaceProps): React.ReactElement {
-    const title = useInterpolatedField(section, 'title', values, defaultTitle);
+function SystemSurface({ section, values, defaultTitleKey }: ISystemSurfaceProps): React.ReactElement {
+    const t = useSystemText();
+    const title = useInterpolatedField(section, 'title', values, t(defaultTitleKey));
     const message = useInterpolatedField(section, 'message', values);
     const radius = mobileStyleProps(section).radiusPx ?? 12;
     const colors = useAppColors();
@@ -55,13 +59,13 @@ function SystemSurface({ section, values, defaultTitle }: ISystemSurfaceProps): 
 }
 
 export function NoAccess(props: IStyleProps): React.ReactElement {
-    return <SystemSurface {...props} defaultTitle="Access denied" />;
+    return <SystemSurface {...props} defaultTitleKey="mobile.system_surfaces.no_access_title" />;
 }
 
 export function NotFound(props: IStyleProps): React.ReactElement {
-    return <SystemSurface {...props} defaultTitle="Page not found" />;
+    return <SystemSurface {...props} defaultTitleKey="mobile.system_surfaces.not_found_title" />;
 }
 
 export function Missing(props: IStyleProps): React.ReactElement {
-    return <SystemSurface {...props} defaultTitle="Content unavailable" />;
+    return <SystemSurface {...props} defaultTitleKey="mobile.system_surfaces.missing_title" />;
 }

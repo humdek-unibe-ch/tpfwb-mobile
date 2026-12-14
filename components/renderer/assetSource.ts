@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  * here — and only for that route on the configured backend, never for external
  * URLs.
  */
-import { resolveAssetUrl } from '@selfhelp/shared';
+import { resolveAssetUrl } from '@tpfwb/shared';
 
 const ASSET_ROUTE = '/cms-api/v1/assets/';
 /** Section-scoped current / historical list files (F165) also need the session. */

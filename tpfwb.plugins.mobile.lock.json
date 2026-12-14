@@ -5,18 +5,18 @@
   "profile": "web-preview",
   "plugins": [
     {
-      "id": "sh2-shp-survey-js",
+      "id": "tpfwb-pl-survey_js",
       "version": "0.4.0",
       "pluginApiVersion": "0.4.0",
-      "package": "@selfhelp/sh2-shp-survey-js-mobile",
+      "package": "@tpfwb/pl-survey_js-mobile",
       "packageVersion": "0.4.0"
     }
   ],
   "bundledPlugins": [
     {
-      "id": "sh2-shp-survey-js",
+      "id": "tpfwb-pl-survey_js",
       "version": "0.4.0",
-      "mobilePackage": "@selfhelp/sh2-shp-survey-js-mobile",
+      "mobilePackage": "@tpfwb/pl-survey_js-mobile",
       "mobilePackageVersion": "0.4.0"
     }
   ],

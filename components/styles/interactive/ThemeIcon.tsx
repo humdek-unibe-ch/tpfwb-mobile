@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField } from '@/components/renderer/useField';
-import type { TMantineSize } from '@selfhelp/shared';
+import type { TMantineSize } from '@tpfwb/shared';
 import { mobileStyleProps, mobileIntentPalette } from '@/components/ui/mobileStyleProps';
 import { resolveGlyphIcon, looksLikeIconName } from '@/components/ui/glyphIcon';
 

@@ -6,8 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Developers and technical operators.
 Status: active.
-Applies to: SelfHelp2 Expo/React Native mobile app (`sh-selfhelp_mobile`).
-Last verified: 2026-06-03.
+Applies to: TPF Workbench Expo/React Native mobile app (`tpfwb-mobile`).
+Last verified: 2026-12-07 (web-e2e.md added); the rest 2026-06-03.
 Source of truth: `app/`, `components/`, `services/`, `hooks/`, `providers/`, `stores/`, `styles/`, and `config/`.
 
 Engineering documentation for the mobile app. See [../README.md](../README.md) for the full docs map.
@@ -16,8 +16,9 @@ Engineering documentation for the mobile app. See [../README.md](../README.md) f
 - [auth-bootstrap.md](auth-bootstrap.md) - Server restore, auth persistence, refresh, direct reloads, and live updates.
 - [development.md](development.md) - Day-to-day workflow, scripts, debug tools, and conventions.
 - [best-practices.md](best-practices.md) - Do/don't list and performance/accessibility notes.
-- [plugins.md](plugins.md) - How the mobile app consumes SelfHelp plugins.
-- [mobile-preview.md](mobile-preview.md) - The `selfhelp-mobile-preview` web image: build mode, embed contract, boot flow, in-container proxy, curated plugin bundling, and live-reload dev.
+- [plugins.md](plugins.md) - How the mobile app consumes TPF Workbench plugins.
+- [mobile-preview.md](mobile-preview.md) - The `tpfwb-mobile-preview` web image: build mode, embed contract, boot flow, in-container proxy, curated plugin bundling, and live-reload dev.
+- [web-e2e.md](web-e2e.md) - Quick screen proof: Playwright on the web build against the kept-alive QA stack, pictures of every state, the console-error rule, and what the web build cannot prove.
 - [mobile-ui-tiers-and-distribution.md](mobile-ui-tiers-and-distribution.md) - OSS vs Pro UI adapter tiers, build-time tier selection, and the future per-instance distribution design.
 
 ## Styling

@@ -14,11 +14,12 @@ SPDX-License-Identifier: MPL-2.0
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
+import { adapters } from '@/components/ui/adapters';
 import { useAuthStore } from '@/stores/authStore';
 import { consumeInitialLink, subscribeToLinks } from '@/native/deepLinks';
 import { registerForPushNotifications, addNotificationResponseListener } from '@/native/notifications';
-import { reportPushToken } from '@/native/devicesService';
 import { checkForOtaUpdate } from '@/native/updates';
+import { reportPushToken } from '@/services/devicesService';
 import { registerMobileHostServices } from '@/services/pluginHostServices';
 import { shouldRunNativeStartupSideEffects } from './nativeBootstrapPolicy';
 
@@ -27,7 +28,9 @@ export function NativeBootstrap(): null {
         // Expose authenticated host services to plugin mobile packages (e.g. the
         // SurveyJS WebView renderer) before any plugin style renders. Runs on
         // web too — the preview embeds the app and plugins use the same bridge.
-        registerMobileHostServices();
+        // UI adapters are handed in here (providers may import components/);
+        // services/pluginHostServices never imports from components/.
+        registerMobileHostServices({ ui: adapters });
         if (!shouldRunNativeStartupSideEffects(Platform.OS)) return undefined;
 
         void consumeInitialLink();

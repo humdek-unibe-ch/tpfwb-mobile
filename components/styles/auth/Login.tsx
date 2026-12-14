@@ -7,13 +7,14 @@ import { Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import type { IStyleProps } from '@/components/renderer/types';
-import { formatRateLimitMessage, resolveMantineVariant } from '@selfhelp/shared';
+import { formatRateLimitMessage, resolveMantineVariant } from '@tpfwb/shared';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
 import { login } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { mobileStyleProps } from '@/components/ui/mobileStyleProps';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { LoginAuxModal } from '@/components/styles/auth/LoginAuxModal';
 
 /** CMS keywords of the auth pages the login links target (kebab-case = URL). */
@@ -32,6 +33,7 @@ const REGISTER_KEYWORD = 'register';
 export function Login({ section, values }: IStyleProps): React.ReactElement {
     const { redirect } = useLocalSearchParams<{ redirect?: string }>();
     const colors = useAppColors();
+    const t = useSystemText();
     const labelEmail = useInterpolatedField(section, 'label_user', values) || 'Email';
     const labelPassword = useInterpolatedField(section, 'label_pw', values) || 'Password';
     const labelLogin = useInterpolatedField(section, 'label_login', values) || 'Login';
@@ -40,6 +42,7 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
     const labelPwReset = useInterpolatedField(section, 'label_pw_reset', values) || 'Forgot password?';
     const labelRegister = useInterpolatedField(section, 'label_register', values) || 'Create account';
     const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
+    const alertFail = useInterpolatedField(section, 'alert_fail', values);
 
     // Configurable accent (`color`) — the SAME cross-platform field the web
     // renderer feeds into the Mantine button `color`. Web maps the full Mantine
@@ -62,6 +65,7 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
     const [password, setPassword] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     // The auxiliary auth pages (reset-password / register) open headlessly in a
     // modal, mirroring the web login's anchor links. `aux` holds the page to show.
     const [aux, setAux] = useState<{ keyword: string; title: string } | null>(null);
@@ -69,6 +73,7 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
     const onSubmit = async (): Promise<void> => {
         setBusy(true);
         setError(null);
+        setFieldErrors({});
         const res = await login({ email, password });
         setBusy(false);
         if (res.kind === 'ok') {
@@ -78,9 +83,17 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
         } else if (res.kind === 'rate-limited') {
             setError(formatRateLimitMessage(alertRateLimited, res.retryAfter));
         } else {
-            setError(res.message);
+            setFieldErrors(res.fieldErrors);
+            setError(res.message || alertFail || t('mobile.error_screen.title'));
         }
     };
+
+    const fieldError = (field: string): React.ReactElement | null =>
+        fieldErrors[field] ? (
+            <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: 13 }}>
+                {fieldErrors[field]}
+            </Text>
+        ) : null;
 
     return (
         <View className={buildSectionClasses(section)} style={{ padding: 16, gap: 12 }}>
@@ -94,6 +107,7 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
                 isInvalid={!!error}
                 accessibilityLabel={labelEmail}
             />
+            {fieldError('email')}
             <MobileInput
                 label={labelPassword}
                 value={password}
@@ -102,6 +116,7 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
                 isInvalid={!!error}
                 accessibilityLabel={labelPassword}
             />
+            {fieldError('password')}
             {error ? (
                 <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: colors.danger, fontSize: 13 }}>
                     {error}

@@ -39,7 +39,7 @@ function memoryStore(initial = {}) {
 
 const SERVER = 'https://cms.example.com';
 
-function storageFor(store, state, pluginId = 'sh2-shp-survey-js') {
+function storageFor(store, state, pluginId = 'tpfwb-pl-survey_js') {
     return createPluginStorage(store, () => state, pluginId);
 }
 
@@ -48,8 +48,8 @@ test('keys carry server, user and plugin id', async () => {
     const state = { serverUrl: `${SERVER}/`, userId: 7 };
     await storageFor(store, state).setItem('draft.1', '{"a":1}');
 
-    assert.deepEqual([...store.data.keys()], ['selfhelp.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.7.sh2-shp-survey-js.draft.1']);
-    assert.equal(pluginStoragePrefix(state, 'sh2-shp-survey-js'), 'selfhelp.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.7.sh2-shp-survey-js.');
+    assert.deepEqual([...store.data.keys()], ['tpfwb.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.7.tpfwb-pl-survey_js.draft.1']);
+    assert.equal(pluginStoragePrefix(state, 'tpfwb-pl-survey_js'), 'tpfwb.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.7.tpfwb-pl-survey_js.');
     // A trailing slash and letter case do not make a second server.
     assert.equal(serverKey('HTTPS://CMS.example.com/'), serverKey(SERVER));
     assert.equal(serverKey(null), 'none');
@@ -63,7 +63,7 @@ test('a guest and a signed-in user with the same plugin and key do not see each 
 
     await handle.setItem('draft', 'guest draft');
     assert.equal(await handle.getItem('draft'), 'guest draft');
-    assert.ok([...store.data.keys()][0].includes('.0.sh2-shp-survey-js.'), 'a guest is user 0');
+    assert.ok([...store.data.keys()][0].includes('.0.tpfwb-pl-survey_js.'), 'a guest is user 0');
 
     // The same handle follows the user who signs in: it never serves the guest's value.
     state.userId = 12;
@@ -167,7 +167,7 @@ test('removeItem removes one key and clear() removes only its own plugin, user a
 });
 
 test('clearAllPluginStorage removes every plugin key and nothing else', async () => {
-    const store = memoryStore({ 'selfhelp.query-cache': 'keep', unrelated: 'keep' });
+    const store = memoryStore({ 'tpfwb.query-cache': 'keep', unrelated: 'keep' });
     await storageFor(store, { serverUrl: SERVER, userId: 1 }).setItem('a', '1');
     await storageFor(store, { serverUrl: SERVER, userId: null }, 'other-plugin').setItem('a', '2');
     await storageFor(store, { serverUrl: 'https://other.example.org', userId: 9 }).setItem('a', '3');
@@ -175,5 +175,5 @@ test('clearAllPluginStorage removes every plugin key and nothing else', async ()
 
     await clearAllPluginStorage(store);
 
-    assert.deepEqual([...store.data.keys()].sort(), ['selfhelp.query-cache', 'unrelated']);
+    assert.deepEqual([...store.data.keys()].sort(), ['tpfwb.query-cache', 'unrelated']);
 });

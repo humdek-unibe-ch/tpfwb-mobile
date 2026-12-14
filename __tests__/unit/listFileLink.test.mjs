@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 import {
     currentFileRequest,
@@ -77,24 +77,24 @@ test('InlineText catches a failed list-file download and shows the history failu
     assert.match(source, /catch\s*\(/);
 });
 
-test('messageForFileDownloadFailure matches FormList history wording (F181 i18n keys)', async () => {
-    const { messageForFileDownloadFailure, historicalFileFailure, FILE_DOWNLOAD_FAILURE_MESSAGES } = await import(
-        '../../services/formListFiles.ts'
-    );
-    const source = readFileSync(join(here, '../../services/formListFiles.ts'), 'utf8');
-    assert.match(source, /formList\.historyDownloadDenied/);
-    assert.match(source, /formList\.historyDownloadGone/);
-    assert.match(source, /formList\.historyDownloadFailed/);
+test('messageForFileDownloadFailure shows the system texts FormList history uses (F181)', async () => {
+    const { messageForFileDownloadFailure, historicalFileFailure } = await import('../../services/formListFiles.ts');
+    const { systemTextOf } = await import('../../services/systemTexts.ts');
     assert.equal(historicalFileFailure({ response: { status: 403 } }), 'denied');
     assert.equal(historicalFileFailure({ response: { status: 404 } }), 'gone');
     assert.equal(historicalFileFailure({ response: { status: 500 } }), 'failed');
-    assert.equal(messageForFileDownloadFailure({ response: { status: 403 } }), FILE_DOWNLOAD_FAILURE_MESSAGES.denied);
-    assert.equal(messageForFileDownloadFailure({ response: { status: 404 } }), FILE_DOWNLOAD_FAILURE_MESSAGES.gone);
-    assert.equal(messageForFileDownloadFailure({ response: { status: 500 } }), FILE_DOWNLOAD_FAILURE_MESSAGES.failed);
+
+    const english = systemTextOf(null);
+    assert.equal(messageForFileDownloadFailure({ response: { status: 403 } }, english), 'You may not download this file.');
+    assert.equal(messageForFileDownloadFailure({ response: { status: 404 } }, english), 'This file is no longer available.');
+    assert.equal(messageForFileDownloadFailure({ response: { status: 500 } }, english), 'This file could not be downloaded. Try again.');
+
+    const german = systemTextOf({ 'mobile.form_list.history_download_gone': 'Diese Datei gibt es nicht mehr.' });
+    assert.equal(messageForFileDownloadFailure({ response: { status: 410 } }, german), 'Diese Datei gibt es nicht mehr.');
 });
 
 test('formListFileDownload exports downloadCurrentFile into the shared cache folder', () => {
     const source = readFileSync(join(here, '../../services/formListFileDownload.ts'), 'utf8');
     assert.match(source, /export async function downloadCurrentFile/);
-    assert.match(source, /selfhelp-history-files/);
+    assert.match(source, /tpfwb-history-files/);
 });

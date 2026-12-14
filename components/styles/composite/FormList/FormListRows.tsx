@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import type { IFormListColumn, IFormListRow, IFormListState } from '@selfhelp/shared';
+import type { IFormListColumn, IFormListRow, IFormListState } from '@tpfwb/shared';
 
 import { BasicStyle } from '@/components/renderer/BasicStyle';
 import { FormListCell } from './FormListCell';
@@ -69,7 +69,7 @@ export function FormListCards({ state, palette, text, busy, onOpenRow, renderAct
     return (
         <View style={{ gap: 10, opacity: busy ? 0.7 : 1 }} testID="form-list-cards">
             {state.rows.map((row) => {
-                const label = rowLabel(row, state.columns);
+                const label = rowLabel(row, state.columns, text);
                 return (
                     <RowFrame
                         key={row.record_id}
@@ -115,7 +115,7 @@ export function FormListTemplateRows({ state, text, busy, onOpenRow, values }: I
     return (
         <View style={{ gap: 12, opacity: busy ? 0.7 : 1 }} testID="form-list-custom">
             {state.rows.map((row) => {
-                const label = rowLabel(row, state.columns);
+                const label = rowLabel(row, state.columns, text);
                 const card = (
                     <View testID={`form-list-row-${row.record_id}`}>
                         {rowTemplateSections(row).map((section) => (
@@ -159,7 +159,7 @@ export function FormListDenseRows({ state, palette, text, busy, onOpenRow, rende
     return (
         <View style={{ gap: 8, opacity: busy ? 0.7 : 1 }} testID="form-list-table">
             {state.rows.map((row) => {
-                const label = rowLabel(row, state.columns);
+                const label = rowLabel(row, state.columns, text);
                 const title = titleColumn(row, state.columns);
                 return (
                     <RowFrame
@@ -174,7 +174,7 @@ export function FormListDenseRows({ state, palette, text, busy, onOpenRow, rende
                     >
                         {title !== null ? (
                             <Text style={[styles.cardTitle, { color: palette.text }]}>
-                                {formatListCell(cellOf(row.values, title), title.format)}
+                                {formatListCell(cellOf(row.values, title), title.format, text)}
                             </Text>
                         ) : null}
                         <View style={styles.densePairs}>

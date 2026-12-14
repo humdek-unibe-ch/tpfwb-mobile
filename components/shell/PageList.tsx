@@ -15,17 +15,20 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { usePages } from '@/hooks/usePages';
-import { flattenPages, getPageHref, getPageLabel, isPageActive } from './navigationUtils';
+import { useSystemText } from '@/providers/SystemTextsProvider';
+import { apiErrorText } from '@/services/authFailure';
+import { flattenPages, getPageHref, getPageLabel, isPageActive } from '@/services/navigationUtils';
 
 export function PageList(): React.ReactElement {
     const { t } = useTranslation();
+    const text = useSystemText();
     const pathname = usePathname();
     const { data, isLoading, error } = usePages();
     const items = data ? flattenPages(data) : [];
 
     if (isLoading) return <Text>{t('loading')}</Text>;
-    if (error) return <Text style={{ color: '#fa5252' }}>{(error).message}</Text>;
-    if (!items.length) return <Text>{t('menu.empty', 'No pages available')}</Text>;
+    if (error) return <Text style={{ color: '#fa5252' }}>{apiErrorText(error, text('mobile.error_screen.title'))}</Text>;
+    if (!items.length) return <Text>{text('mobile.page_list.empty')}</Text>;
 
     return (
         <View style={{ gap: 4 }}>

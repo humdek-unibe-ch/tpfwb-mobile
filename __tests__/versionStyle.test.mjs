@@ -31,7 +31,7 @@ const item = (name, version, license = 'MIT') => ({ name, version, license });
 /** A server `about` block; with `detail` false the server sends no versions. */
 const serverAbout = (detail) => ({
     detail,
-    product: { name: 'SelfHelp', version: '0.1.43' },
+    product: { name: 'TPF Workbench', version: '0.1.43' },
     frameworks: [item('PHP', detail ? '8.4.2' : null, 'PHP-3.01'), item('Symfony', detail ? '7.4.1' : null)],
     plugins: [item('survey-js', detail ? '0.3.3' : null, 'MPL-2.0')],
     libraries: [item('doctrine/orm', detail ? '3.3.0' : null)],
@@ -65,7 +65,7 @@ test('with detail, server lists and the app list are drawn with exact versions',
     const model = buildVersionAbout(versionSection(serverAbout(true)), appList());
 
     assert.equal(model.title, 'Über diese Plattform');
-    assert.equal(model.product, 'SelfHelp 0.1.43');
+    assert.equal(model.product, 'TPF Workbench 0.1.43');
     assert.deepEqual(
         model.groups.map((group) => [group.key, group.heading]),
         [
@@ -98,9 +98,9 @@ test('without detail, no exact version is drawn anywhere, also not from the app 
     assert.equal(model.groups[3].items[0].license, 'MIT');
 });
 
-test('the SelfHelp version is always drawn, with or without detail', () => {
-    assert.equal(buildVersionAbout(versionSection(serverAbout(false)), []).product, 'SelfHelp 0.1.43');
-    assert.equal(buildVersionAbout(versionSection(serverAbout(true)), []).product, 'SelfHelp 0.1.43');
+test('the TPF Workbench version is always drawn, with or without detail', () => {
+    assert.equal(buildVersionAbout(versionSection(serverAbout(false)), []).product, 'TPF Workbench 0.1.43');
+    assert.equal(buildVersionAbout(versionSection(serverAbout(true)), []).product, 'TPF Workbench 0.1.43');
 });
 
 test('versions the server should not have sent are still dropped without detail', () => {
@@ -226,9 +226,9 @@ test('the model carries the filter labels from the style fields', () => {
     assert.equal(model.noMatchLabel, 'Nichts entspricht dem Filter.');
 });
 
-// --- an older backend, malformed data --------------------------------------------------------------------------
+// --- contract error: about missing or not the schema's shape ---------------------------------------------------
 
-test('a section without a usable about block draws nothing', () => {
+test('a section without a usable about block is a contract error (null model)', () => {
     const cases = [
         undefined,
         null,
@@ -237,8 +237,8 @@ test('a section without a usable about block draws nothing', () => {
         {},
         { detail: true },
         { detail: true, product: null },
-        { detail: true, product: { name: 'SelfHelp' } },
-        { detail: true, product: { name: 'SelfHelp', version: 42 } },
+        { detail: true, product: { name: 'TPF Workbench' } },
+        { detail: true, product: { name: 'TPF Workbench', version: 42 } },
         { detail: true, product: { name: '', version: '0.1.43' } },
     ];
     for (const about of cases) {
@@ -249,7 +249,7 @@ test('a section without a usable about block draws nothing', () => {
 test('malformed list entries are skipped and never drawn as "undefined" or "null"', () => {
     const about = {
         detail: true,
-        product: { name: 'SelfHelp', version: '0.1.43' },
+        product: { name: 'TPF Workbench', version: '0.1.43' },
         frameworks: [null, 'PHP', 7, [], {}, { name: '' }, { name: 'PHP', version: 8, license: ['MIT'] }, item('Symfony', '7.4.1')],
         plugins: 'not a list',
         libraries: undefined,
