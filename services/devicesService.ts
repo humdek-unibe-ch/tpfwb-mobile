@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Reports the current device's push token to the backend. The
- * endpoint is `/auth/devices` (legacy SelfHelp). If your backend
+ * endpoint is `/auth/devices` (legacy TPF Workbench). If your backend
  * doesn't yet expose it, the call fails silently — push will simply
  * not be wired up server-side.
  */
@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
-import { API_VERSION_PREFIX } from '@selfhelp/shared';
+import { API_VERSION_PREFIX } from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 

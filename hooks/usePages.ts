@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { useQuery } from '@tanstack/react-query';
-import type { IPageItem } from '@selfhelp/shared';
+import type { IPageItem } from '@tpfwb/shared';
 
 import { fetchPages } from '@/services/pageService';
 import { useAuthStore } from '@/stores/authStore';

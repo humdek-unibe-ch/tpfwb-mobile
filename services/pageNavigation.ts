@@ -37,7 +37,7 @@ import {
     pageUrlToMobileRoute,
     type INavigationPayload,
     type IPageItem,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { navigationQueryKey } from '@/hooks/useNavigation';
 import { pagesQueryKey } from '@/hooks/usePages';

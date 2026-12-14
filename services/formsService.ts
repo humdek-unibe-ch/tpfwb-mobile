@@ -23,7 +23,7 @@ import type {
     IFormSubmitResponse,
     IFormUpdateRequest,
     IFormUpdateResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 import {

@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { ENDPOINTS, type ISystemTextsApiResponse, type ISystemTextsResponse } from '@selfhelp/shared';
+import { ENDPOINTS, type ISystemTextsApiResponse, type ISystemTextsResponse } from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 

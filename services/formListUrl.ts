@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * The URL of one read of a list's state (`GET /cms-api/v1/lists/{section_id}/state`).
  * Pure (no React Native, no network), so `node --test` covers the exact request.
  */
-import { ENDPOINTS, formListRouteQuery } from '@selfhelp/shared';
+import { ENDPOINTS, formListRouteQuery } from '@tpfwb/shared';
 
 /** What one read of a list's state asks for. */
 export interface IFormListStateRequest {

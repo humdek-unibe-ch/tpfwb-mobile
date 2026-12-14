@@ -23,11 +23,11 @@ SPDX-License-Identifier: MPL-2.0
  * Pure: it takes the minimal part of the TanStack query client it needs, so `node --test` covers it.
  * Bundled plugin sync entries are registered by the generated `components/styles/registered.ts`.
  */
-import { pageDependsOn, type ISyncBlock } from '@selfhelp/shared';
+import { pageDependsOn, type ISyncBlock } from '@tpfwb/shared';
 import {
     matchPluginSyncEntries,
     type IPluginSyncEntry,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import { FORM_LIST_HISTORY_ROOT, FORM_LIST_ROOT } from '@/services/formListQueryKeys';
 import { SYSTEM_TEXTS_ROOT } from '@/services/systemTexts';

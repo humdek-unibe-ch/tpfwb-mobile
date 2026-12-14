@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Lightweight in-memory debug log buffer used by the floating debug
- * panel. Mirrors the spirit of `sh-selfhelp_frontend`'s debug-logger
+ * panel. Mirrors the spirit of `tpfwb-frontend`'s debug-logger
  * but keeps the dependency footprint to plain JS — no Zustand, no
  * React. Components subscribe via `subscribe()` and re-render on push.
  *

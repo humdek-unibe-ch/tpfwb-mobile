@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Web-preview embed runtime.
  *
- * When the app runs as the `selfhelp-mobile-preview` web image (or a local
+ * When the app runs as the `tpfwb-mobile-preview` web image (or a local
  * `expo start --web` dev server embedded by the CMS page editor), the hosting
  * iframe passes the preview intent through the URL query string. The pure
  * parser + types live in `config/webPreviewContract.ts` (unit-tested without

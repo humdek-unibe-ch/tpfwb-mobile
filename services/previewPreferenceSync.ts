@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
 import type {
     IPreviewPreferences,
     TPreviewColorScheme,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 export function resolveInitialLocale(
     previewLocale: string | null,

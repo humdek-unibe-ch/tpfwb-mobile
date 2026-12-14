@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { getRateLimitRetryAfter } from '@selfhelp/shared';
+import { getRateLimitRetryAfter } from '@tpfwb/shared';
 
 import { handleClientUpdateError } from '@/services/clientUpdate';
 

@@ -30,7 +30,7 @@ interface IWebPreviewSessionSnapshot {
     search: string;
 }
 
-export const WEB_PREVIEW_SESSION_KEY = 'sh_web_preview_runtime_v1';
+export const WEB_PREVIEW_SESSION_KEY = 'tpfwb_web_preview_runtime_v1';
 
 function isPreviewSessionSearch(search: string): boolean {
     const params = parseWebPreviewParams(search);

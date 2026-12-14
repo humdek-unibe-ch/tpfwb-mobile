@@ -16,7 +16,7 @@ interface IExtra {
     instanceSlug: string;
     bakedBackendUrl: string | null;
     isDevInstance: boolean;
-    /** True for the `selfhelp-mobile-preview` web image / preview mode. */
+    /** True for the `tpfwb-mobile-preview` web image / preview mode. */
     webPreviewEnabled: boolean;
     /** Base path the preview is served under (default `/mobile-preview`). */
     webPreviewBaseUrl: string;

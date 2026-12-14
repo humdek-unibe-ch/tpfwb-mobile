@@ -15,7 +15,7 @@ import {
     type IFormSubmitData,
     type IFormSubmitResponse,
     type IFormUpdateResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { apiErrorText } from '@/services/authFailure';
 

@@ -24,7 +24,7 @@ import {
     type IClientUpdateTexts,
     type IClientVersionInfo,
     type TMobileSystemTextKey,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { buildMobileClientHeaders } from '@/services/clientHeaders';
 

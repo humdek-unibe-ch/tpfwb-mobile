@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Pure (no React Native); `services/apiClient.ts` feeds it, `hooks/useAclStampWatcher.ts` connects it.
  */
-import { ENDPOINTS, HEADER_ACL_STAMP } from '@selfhelp/shared';
+import { ENDPOINTS, HEADER_ACL_STAMP } from '@tpfwb/shared';
 
 export interface IAclStampWatcherDeps {
     /** The stamp in the user data the app holds; null or undefined while it has none (a guest, an older core). */

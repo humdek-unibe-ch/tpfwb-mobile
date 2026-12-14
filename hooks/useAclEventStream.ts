@@ -27,7 +27,7 @@ import { Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import RNEventSource, { type ErrorEvent } from 'react-native-sse';
 
-import { SYNC_EVENT_NAME } from '@selfhelp/shared';
+import { SYNC_EVENT_NAME } from '@tpfwb/shared';
 
 import { getWebPreviewRuntime } from '@/config/webPreview';
 import { useAppForeground } from '@/hooks/useAppForeground';

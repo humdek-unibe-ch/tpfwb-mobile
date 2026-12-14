@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Deep-link handling for the mobile app.
  *
  * Supported schemes:
- *   - Custom scheme: `selfhelp://<path>` (configurable via APP_SCHEME)
+ *   - Custom scheme: `tpfwb://<path>` (configurable via APP_SCHEME)
  *   - Universal links / app links: `https://<APP_UNIVERSAL_LINK_DOMAIN>/<path>`
  *
  * The incoming URL is parsed to a path and classified by the pure
@@ -17,7 +17,7 @@ SPDX-License-Identifier: MPL-2.0
  * `route_params` hydrate entry-record / entry-record-form pages (issue #30).
  * Parameterized resolve failures never keyword-fallback (that drops hydration).
  *
- * The query of a link travels with it (`selfhelp://events?events.page=2&events.q=ana`):
+ * The query of a link travels with it (`tpfwb://events?events.page=2&events.q=ana`):
  * a page that keeps its state in the link, like an entry list, opens in that state.
  */
 

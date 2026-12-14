@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /** Utilities for the dev server picker. */
 
 import axios from 'axios';
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 import { buildMobileClientHeaders } from '@/services/clientHeaders';
 import { handleClientUpdateError } from '@/services/clientUpdate';

@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  * temporary startup routes must not be reported as NAVIGATED before READY.
  */
 
-import { previewKeywordFromPath } from '@selfhelp/shared';
+import { previewKeywordFromPath } from '@tpfwb/shared';
 
 interface IPreviewBridgeReadyOptions {
     active: boolean;

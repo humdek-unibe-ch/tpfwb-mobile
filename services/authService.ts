@@ -30,7 +30,7 @@ import {
     type ITwoFactorRequiredResponse,
     type ITwoFactorVerifyRequest,
     type ITwoFactorVerifySuccessResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 import axios from 'axios';
 
 import { authFailure, type TAuthFailure } from '@/services/authFailure';

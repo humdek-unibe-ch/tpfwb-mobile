@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * see each other's values. It is not encrypted: no secrets, no tokens. The
  * server still decides everything on submit.
  *
- * Every key is `selfhelp.plugin.<server>.<user>.<pluginId>.<key>`. The server
+ * Every key is `tpfwb.plugin.<server>.<user>.<pluginId>.<key>`. The server
  * and the key may not break that shape (the server part is encoded, the plugin
  * id has no dot), so clearing one plugin or every plugin is a prefix match.
  *
@@ -20,10 +20,10 @@ SPDX-License-Identifier: MPL-2.0
  * (`clearAllPluginStorage`), so logout, a server switch and a rejected token
  * refresh leave nothing behind (concept rule 3.3).
  */
-import type { IMobilePluginStorage } from '@selfhelp/shared/plugin-sdk';
+import type { IMobilePluginStorage } from '@tpfwb/shared/plugin-sdk';
 
 /** Every key this module writes starts with this. */
-export const PLUGIN_STORAGE_PREFIX = 'selfhelp.plugin.';
+export const PLUGIN_STORAGE_PREFIX = 'tpfwb.plugin.';
 
 /** Total size per plugin, user and server: the keys and values in UTF-8 bytes. 256 KB. */
 export const PLUGIN_STORAGE_MAX_BYTES = 256 * 1024;
@@ -32,7 +32,7 @@ export const PLUGIN_STORAGE_MAX_BYTES = 256 * 1024;
 export const PLUGIN_STORAGE_MAX_KEY_LENGTH = 128;
 
 /** Same pattern as the manifest `id` (`plugin-manifest.schema.json`). */
-const PLUGIN_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
+const PLUGIN_ID_PATTERN = /^[a-z][a-z0-9_-]*$/;
 
 /** The part of the device store this module uses (AsyncStorage satisfies it). */
 export interface IPluginKeyValueStore {

@@ -23,7 +23,7 @@ import {
     type IPageContent,
     type IPageItem,
     type IResolvePageResponse,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 import { pageViewHeaders } from '@/services/pageViewPolicy';

@@ -30,7 +30,7 @@ export interface IClientCacheSteps {
     imageMemory: () => Promise<unknown>;
     /** Files of earlier record versions the person downloaded (form list history), kept in the app cache. */
     historyFiles: () => Promise<unknown>;
-    /** Device storage of the plugins (`selfhelp.plugin.*` keys, every plugin, user and server). */
+    /** Device storage of the plugins (`tpfwb.plugin.*` keys, every plugin, user and server). */
     pluginStorage: () => Promise<unknown>;
 }
 

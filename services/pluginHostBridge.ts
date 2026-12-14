@@ -20,7 +20,7 @@ import type {
     IMobileHostUploadRequest,
     TMobileHostPermission,
     TMobileHostPermissionState,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import type { TMultipartPart } from '@/services/formRequests';
 

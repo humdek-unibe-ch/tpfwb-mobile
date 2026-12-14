@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  * sheet. Everything in here is pure (no React Native, no network), so
  * `node --test` covers the exact request.
  */
-import { ENDPOINTS, type TMobileSystemTextKey } from '@selfhelp/shared';
+import { ENDPOINTS, type TMobileSystemTextKey } from '@tpfwb/shared';
 
 import type { TSystemText } from '@/services/systemTexts';
 

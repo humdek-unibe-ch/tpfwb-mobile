@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Plugin mobile packages (e.g. the SurveyJS WebView renderer) never own
  * authenticated network access. They call `getMobileHostServices()` from
- * `@selfhelp/shared/plugin-sdk` and route every protected request through the
+ * `@tpfwb/shared/plugin-sdk` and route every protected request through the
  * `IMobileHostServices` the host registers here at boot.
  *
  * The implementation reuses the app's `getApiClient()` singleton, so a plugin
@@ -50,7 +50,7 @@ import {
     type IMobileHostUploadRequest,
     type TMobileHostPermission,
     type TMobileHostPermissionState,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 
 import { ensureCameraPermission, ensureMicrophonePermission } from '@/native/permissions';
 import { getApiClient } from '@/services/apiClient';
@@ -127,7 +127,7 @@ async function performHostRequest<TData>(req: IMobileHostRequest): Promise<IMobi
 }
 
 /** Where `base64` upload inputs are written for the request; each file is removed right after it. */
-const UPLOAD_TEMP_FOLDER = 'selfhelp-plugin-upload';
+const UPLOAD_TEMP_FOLDER = 'tpfwb-plugin-upload';
 let uploadTempCounter = 0;
 
 /**

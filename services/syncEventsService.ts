@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  * Rule 1.4c: network only through services/.
  */
 
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 import { getApiClient } from '@/services/apiClient';
 import { debugLogger } from '@/services/debugLogger';

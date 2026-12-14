@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  * turn it into the authenticated current-file request. The app never builds the
  * path; it only parses what the page already received.
  */
-import { ENDPOINTS } from '@selfhelp/shared';
+import { ENDPOINTS } from '@tpfwb/shared';
 
 /** Target for downloading the current file of a record (not a historical version). */
 export interface ICurrentFileTarget {

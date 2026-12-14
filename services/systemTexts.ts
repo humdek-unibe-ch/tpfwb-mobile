@@ -5,12 +5,12 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * The app's built-in labels are system texts (task `2026-12-04-text-store`): the server answers every `mobile.*`
  * text in the request language (`GET /texts/mobile`, admin overrides included), and the generated English of
- * `@selfhelp/shared` (`SYSTEM_TEXT_DEFAULTS`) shows until that answer is there. A `texts` sync tag reads them again.
+ * `@tpfwb/shared` (`SYSTEM_TEXT_DEFAULTS`) shows until that answer is there. A `texts` sync tag reads them again.
  *
  * Pure (no request, no React), so `node --test` covers the key, the options and the resolution; the request is
  * `fetchSystemTexts` (`systemTextsService.ts`), the context is `providers/SystemTextsProvider.tsx`.
  */
-import { resolveSystemText, type ISystemTextsResponse, type TMobileSystemTextKey } from '@selfhelp/shared';
+import { resolveSystemText, type ISystemTextsResponse, type TMobileSystemTextKey } from '@tpfwb/shared';
 
 /** Root of the cached system texts; the `texts` sync tag invalidates it. */
 export const SYSTEM_TEXTS_ROOT = 'system-texts';
