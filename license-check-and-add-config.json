@@ -21,7 +21,9 @@
         "web-preview/Dockerfile",
         "release-manifest.json",
         "release/mobile-preview-release.template.json",
-        "version.json"
+        "version.json",
+        "assets/brand/*.png",
+        "assets/brand/source.sha256"
     ],
     "licenseFormats": {
         "d.ts|md": {
