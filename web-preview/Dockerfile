@@ -16,7 +16,7 @@
 # ----------------------------------------------------------------------------
 # Builder: install deps, bundle curated plugins, export the web build.
 # ----------------------------------------------------------------------------
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 
 # Image version (release tag without the leading `v`), baked into the served
@@ -53,7 +53,7 @@ RUN node -e "const fs=require('fs');const s=JSON.parse(fs.readFileSync('web-prev
 # ----------------------------------------------------------------------------
 # Runtime: slim Node serving the static export + proxy (no dev dependencies).
 # ----------------------------------------------------------------------------
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production \
