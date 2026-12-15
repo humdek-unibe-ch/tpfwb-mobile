@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers extending the system.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-12.
+Last verified: 2026-12-14.
 Source of truth: Runtime code and the established patterns it follows.
 
 Each customer gets their own production-grade build profile (`production-{slug}`), bundle id, package name, deep-link scheme, and store listing. This is how a single codebase ships as N apps.
@@ -91,7 +91,7 @@ npm run submit:ios     -- --profile production-{slug}
 - [ ] Backend URL reachable from public internet (TLS valid, no self-signed certs).
 - [ ] CMS has a `home` page accessible to anonymous + authenticated users.
 - [ ] CMS auth pages (`login`, `register`, `validate`, `resetPassword`, `twoFactorAuth`, `profile`) exist with the correct keywords.
-- [ ] Splash + icon assets in `assets/brand/` (named by `BRAND_ASSETS` in `app.config.ts`) are 1:1 quality (1024×1024 for icon, splash for all sizes).
+- [ ] After pinning a `@tpfwb/shared` version with a new icon, run `npm run brand:sync` so `assets/brand/` has the five PNGs (named by `BRAND_ASSETS` in `app.config.ts`).
 
 ### iOS
 
