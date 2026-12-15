@@ -4,6 +4,11 @@ SPDX-License-Identifier: MPL-2.0
 */
 # Changelog
 
+## Unreleased
+
+- The five app images in `assets/brand/` are rendered from `@tpfwb/shared` 0.1.1 by `npm run brand:sync` (D297, F669).
+- Node 26 in CI, `engines`, `@types/node`, and the web-preview image (D294).
+
 ## 0.1.0 - 2026-12-12
 
 First version as TPF Workbench (`tpfwb-mobile`). The entries of the earlier versions follow below, under "Before TPF Workbench".
