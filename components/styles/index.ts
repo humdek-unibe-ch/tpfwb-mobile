@@ -63,7 +63,7 @@ import { Indicator } from './interactive/Indicator';
 import { ThemeIcon } from './interactive/ThemeIcon';
 import { Notification } from './interactive/Notification';
 
-import { FormLog, FormRecord, FormEntryRecordForm } from './forms/FormUserInput/index';
+import { FormLog, FormRecord } from './forms/FormUserInput/index';
 import { Input } from './forms/Input';
 import { TextInput } from './forms/TextInput';
 import { Textarea } from './forms/Textarea';
@@ -93,9 +93,6 @@ import { Tab } from './composite/Tab';
 import { Timeline } from './composite/Timeline';
 import { ListStyle } from './composite/ListStyle';
 import { ListItem } from './composite/ListItem';
-import { EntryList } from './composite/EntryList';
-import { EntryRecord } from './composite/EntryRecord';
-import { EntryRecordDelete } from './composite/EntryRecordDelete';
 import { Loop } from './composite/Loop';
 
 import { Login } from './auth/Login';
@@ -109,9 +106,7 @@ import { Version } from './auth/Version';
 
 // established catalog styles that were missing from the mobile registry
 import { RefContainer } from './layout/RefContainer';
-import { DataContainer } from './layout/DataContainer';
 import { TimelineItem } from './composite/TimelineItem';
-import { EntryTable } from './forms/EntryTable';
 import { FormList } from './composite/FormList';
 
 export const styleImpls: TStyleImplMap = {
@@ -134,7 +129,6 @@ export const styleImpls: TStyleImplMap = {
     'aspect-ratio': AspectRatio,
     'background-image': BackgroundImage,
     'ref-container': RefContainer,
-    'data-container': DataContainer,
     // typography
     title: Title,
     text: TextStyle,
@@ -166,7 +160,6 @@ export const styleImpls: TStyleImplMap = {
     // forms
     'form-log': FormLog,
     'form-record': FormRecord,
-    'entry-record-form': FormEntryRecordForm,
     input: Input,
     'text-input': TextInput,
     textarea: Textarea,
@@ -188,7 +181,6 @@ export const styleImpls: TStyleImplMap = {
     progress: Progress,
     'progress-root': ProgressRoot,
     'progress-section': ProgressSection,
-    'entry-table': EntryTable,
     'entry-form-list': FormList,
     'data-view': FormList,
     // composite
@@ -200,9 +192,6 @@ export const styleImpls: TStyleImplMap = {
     'timeline-item': TimelineItem,
     list: ListStyle,
     'list-item': ListItem,
-    'entry-list': EntryList,
-    'entry-record': EntryRecord,
-    'entry-record-delete': EntryRecordDelete,
     loop: Loop,
     // auth
     login: Login,
