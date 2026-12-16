@@ -27,7 +27,6 @@ const FILES = {
     'components/feedback/ErrorScreen.tsx': ['mobile.error_screen.'],
     'components/plugin-runtime/PluginVersionMismatchBanner.tsx': ['mobile.plugin_version_mismatch_banner.'],
     'components/shell/PageList.tsx': ['mobile.page_list.'],
-    'components/styles/forms/EntryTable.tsx': ['mobile.entry_table.'],
     'components/styles/auth/SystemSurfaces.tsx': ['mobile.system_surfaces.'],
     'services/clientUpdate.ts': ['mobile.update_required.', 'mobile.update_available.'],
 };

@@ -1,23 +1,23 @@
 {
   "schemaVersion": "1.0",
   "generatedBy": "plugins-sync@web-preview",
-  "generatedAt": "2026-12-04T11:15:56.425Z",
+  "generatedAt": "2026-12-14T14:06:12.828Z",
   "profile": "web-preview",
   "plugins": [
     {
       "id": "tpfwb-pl-survey_js",
-      "version": "0.4.0",
-      "pluginApiVersion": "0.4.0",
+      "version": "0.1.0",
+      "pluginApiVersion": "0.1.0",
       "package": "@tpfwb/pl-survey_js-mobile",
-      "packageVersion": "0.4.0"
+      "packageVersion": "0.1.0"
     }
   ],
   "bundledPlugins": [
     {
       "id": "tpfwb-pl-survey_js",
-      "version": "0.4.0",
+      "version": "0.1.0",
       "mobilePackage": "@tpfwb/pl-survey_js-mobile",
-      "mobilePackageVersion": "0.4.0"
+      "mobilePackageVersion": "0.1.0"
     }
   ],
   "mobileRendererVersion": "0.5.0"

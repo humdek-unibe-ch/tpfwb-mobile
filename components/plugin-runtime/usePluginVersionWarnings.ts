@@ -29,11 +29,10 @@ SPDX-License-Identifier: MPL-2.0
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
+import type { IPublicPluginManifest } from '@tpfwb/shared';
+
 import { registeredPluginVersions } from '@/components/styles/registered';
-import {
-    fetchPluginManifest,
-    type IPluginManifestResponse,
-} from '@/services/pluginManifestService';
+import { fetchPluginManifest } from '@/services/pluginManifestService';
 import { useServerStore } from '@/stores/serverStore';
 
 export type TPluginMobileWarningKind =
@@ -50,11 +49,11 @@ export interface IPluginMobileVersionWarning {
     message: string;
 }
 
-function buildWarnings(manifest: IPluginManifestResponse): IPluginMobileVersionWarning[] {
+function buildWarnings(manifest: IPublicPluginManifest): IPluginMobileVersionWarning[] {
     const warnings: IPluginMobileVersionWarning[] = [];
     for (const entry of manifest.plugins ?? []) {
         if (!entry.enabled) continue;
-        const pluginId = entry.pluginId ?? entry.id;
+        const pluginId = entry.pluginId;
         if (!pluginId) continue;
         const hostVersion = entry.version;
         const appVersion = registeredPluginVersions[pluginId];

@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Theme-aware colours come from `useAppColors()` (no hard-coded hexes). Reads
  * cross-platform content fields: `label`, optional `description`, and the
- * web-only `web_accordion_item_value` (interpolated per entry-list row) so each
+ * web-only `web_accordion_item_value` (interpolated per list/data-view row) so each
  * hydrated clone gets a unique accordion value — matching the web renderer.
  */
 

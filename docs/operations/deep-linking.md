@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Operators and deployers.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-11-13.
+Last verified: 2026-12-15 (contracts-and-record-styles P6: detail pages are record-mode data views).
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
 The app handles three classes of link, all routed through `native/deepLinks.ts`:
@@ -25,15 +25,15 @@ The app handles three classes of link, all routed through `native/deepLinks.ts`:
 ### DB-driven path resolution (parameterized links)
 
 The single-keyword parser above covers the auth flows. For richer parameterized
-public URLs — e.g. an entry-record deep link `/team/{record_id}` — the app
-resolves the **full path** against the backend `page_routes` contract with
-`pageService.resolvePageByPath('/team/7')` (which calls
-`GET /cms-api/v1/pages/resolve?path=...`). The resolved page carries snake_case
-`route_params` (`{ record_id: '7' }`) plus `matched_url_pattern` and
-`canonical_url`, so the renderer shows the right record without hardcoding slug
-parsing. Open-access applies only to the resolve API route; the resolved page
-still enforces full page ACL, so an unauthorized deep link renders nothing
-sensitive.
+public URLs — e.g. a detail page `/team/{record_id}` that is a `data-view` in
+**record mode** — the app resolves the **full path** against the backend
+`page_routes` contract with `pageService.resolvePageByPath('/team/7')` (which
+calls `GET /cms-api/v1/pages/resolve?path=...`). The resolved page carries
+snake_case `route_params` (`{ record_id: '7' }`) plus `matched_url_pattern` and
+`canonical_url`, so the one-record data view shows that entry without hardcoding
+slug parsing. Open-access applies only to the resolve API route; the resolved
+page still enforces full page ACL, so an unauthorized deep link answers 404
+("Page not found"; a guest is offered Login).
 
 ### Links that carry the state of an entry list
 

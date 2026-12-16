@@ -333,7 +333,7 @@ export function isParameterizedNavigationPath(target: string): boolean {
  *
  * Backend `canonical_url` and page `url` are often route *patterns*
  * (`/team-members/{record_id}`). Those are not fetchable — using them made
- * off-menu entry-record opens (Live Preview sync + in-app "Profil ansehen")
+ * off-menu one-record opens (Live Preview sync + in-app "Profil ansehen")
  * look like a no-op. Prefer a non-template candidate, else the concrete
  * requested path that just resolved.
  */

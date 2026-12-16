@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { pageViewHeaders, shouldCountPageView } from '../../services/pageViewPolicy.ts';
-import { pageScreenOutcome } from '../../services/pageScreenOutcome.ts';
+import { pageErrorAction, pageReturnPath, pageScreenOutcome } from '../../services/pageScreenOutcome.ts';
 import { mergeRefreshedInitialValues } from '../../components/styles/forms/formFields.ts';
 import {
     createPageDirtyRegistry,
@@ -73,6 +73,15 @@ test('a page that is on screen stays when the read is refused, with a notice', (
     }
     assert.equal(pageScreenOutcome({ ...base, hasError: true, status: 500 }), 'page', 'a flaky read keeps the page');
     assert.equal(pageScreenOutcome({ ...base, hasData: false, hasError: true, status: 403 }), 'error');
+});
+
+test('a page that is not there offers login to a guest and home to a person', () => {
+    assert.equal(pageErrorAction(404, false), 'login');
+    assert.equal(pageErrorAction(404, true), 'home');
+    assert.equal(pageErrorAction(401, false), 'login');
+    assert.equal(pageErrorAction(403, true), 'home');
+    assert.equal(pageErrorAction(500, false), 'retry');
+    assert.equal(pageErrorAction(null, true), 'retry');
 });
 
 test('typed input is kept when the page is read again; untouched fields take the new value', () => {
@@ -183,4 +192,10 @@ test('the page keeps the sync block that the server sends next to it, so a chang
         /from ['"]@\/services\/pagePayload['"]/,
         'no local pagePayload import remains',
     );
+});
+
+test('login returns to the page with the parameters of its address (D307)', () => {
+    assert.equal(pageReturnPath('home', { keyword: 'home' }), '/home');
+    assert.equal(pageReturnPath('news-record', { keyword: 'news-record', record_id: '7' }), '/news-record?record_id=7');
+    assert.equal(pageReturnPath('page', { keyword: 'page', q: 'a b&c', redirect: '/x', list: ['1'] }), '/page?q=a+b%26c');
 });

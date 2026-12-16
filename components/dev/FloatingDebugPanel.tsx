@@ -245,7 +245,7 @@ function AuthTab(): React.ReactElement {
             <Row label="hasAccessToken" value={String(Boolean(accessToken))} />
             <Row label="user.id" value={user ? String(user.id ?? '?') : '—'} />
             <Row label="user.name" value={(user?.name as string | undefined) ?? '—'} />
-            <Row label="user.email" value={(user?.email as string | undefined) ?? '—'} />
+            <Row label="user.email" value={user?.email ?? '—'} />
         </ScrollView>
     );
 }

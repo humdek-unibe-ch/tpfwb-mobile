@@ -4,6 +4,16 @@ SPDX-License-Identifier: MPL-2.0
 */
 # Changelog
 
+## Unreleased
+
+- Pins `@tpfwb/shared` 0.1.2: generated permissions and true auth/plugin types; session user is `TSessionUser` so login's five fields fit without a cast.
+- A page the person may not see answers 404: a guest gets "Page not found" with Login (`redirect`); a signed-in person gets Back to home (D307).
+- Login on a page with parameters in its address returns to the same record
+- `data-view` in record mode draws one record (or the not-found text); export and language preview stay web-only.
+- Removes the old style renderers `entry-list`, `entry-record`, `entry-record-delete`, `entry-table`, `entry-record-form`, and `data-container`.
+- The five app images in `assets/brand/` are rendered from `@tpfwb/shared` by `npm run brand:sync` (D297, F669).
+- Node 26 in CI, `engines`, `@types/node`, and the web-preview image (D294).
+
 ## 0.1.0 - 2026-12-12
 
 First version as TPF Workbench (`tpfwb-mobile`). The entries of the earlier versions follow below, under "Before TPF Workbench".

@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
  * single-keyword links route locally (offline, no network). Anything
  * parameterized or nested (`/team/{record_id}`, `/help/getting-started`) is
  * resolved through `navigateToResolvedPath` → `GET /pages/resolve` so
- * `route_params` hydrate entry-record / entry-record-form pages (issue #30).
+ * `route_params` hydrate one-record data views (issue #30).
  * Parameterized resolve failures never keyword-fallback (that drops hydration).
  *
  * The query of a link travels with it (`tpfwb://events?events.page=2&events.q=ana`):

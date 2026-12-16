@@ -80,9 +80,9 @@ export function CommunicationPreferences({
                     {notificationsLabel ?? t('profile.communication.notifications', 'Receive notifications')}
                 </Text>
                 <Switch
-                    value={user.receives_notifications}
+                    value={user.receives_notifications ?? false}
                     disabled={saving}
-                    onValueChange={(value) => persist(value, user.receives_emails)}
+                    onValueChange={(value) => persist(value, user.receives_emails ?? false)}
                     accessibilityLabel={notificationsLabel ?? t('profile.communication.notifications', 'Receive notifications')}
                 />
             </View>
@@ -92,9 +92,9 @@ export function CommunicationPreferences({
                     {emailsLabel ?? t('profile.communication.emails', 'Receive emails')}
                 </Text>
                 <Switch
-                    value={user.receives_emails}
+                    value={user.receives_emails ?? false}
                     disabled={saving}
-                    onValueChange={(value) => persist(user.receives_notifications, value)}
+                    onValueChange={(value) => persist(user.receives_notifications ?? false, value)}
                     accessibilityLabel={emailsLabel ?? t('profile.communication.emails', 'Receive emails')}
                 />
             </View>

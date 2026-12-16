@@ -604,6 +604,16 @@ export function rowTemplateSections(row: Pick<IFormListRow, 'sections'>): NonNul
     return row.sections ?? [];
 }
 
+/** True when the list state is a one-record data view (`view_mode` `record`). */
+export function showsOneRecord(state: Pick<IFormListState, 'list'>): boolean {
+    return state.list.view_mode === 'record';
+}
+
+/** The author's "not found" text for a one-record view (empty when the server sent none). */
+export function notFoundText(state: Pick<IFormListState, 'list'>): string {
+    return state.list.labels.not_found ?? '';
+}
+
 // -- filter controls -----------------------------------------------------------------
 
 /** `from..to`, either side may be empty. */

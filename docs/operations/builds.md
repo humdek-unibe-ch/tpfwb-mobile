@@ -7,14 +7,14 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Operators and deployers.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-12.
+Last verified: 2026-12-14.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
 Cloud builds use **EAS Build**. Profiles live in `eas.json`.
 
 ## Brand assets
 
-App icon, splash, adaptive icon, favicon and notification icon live in one folder: `assets/brand/`. `app.config.ts` names them once in `BRAND_ASSETS` (decision D7). Replace the five PNGs there to change the logo; do not scatter copies under other paths. The image files are not in the repository yet (native images pending, D15); see `assets/brand/README.md`.
+App icon, splash, adaptive icon, favicon and notification icon are generated into `assets/brand/` from the shared master `@tpfwb/shared/brand/icon.svg` by `npm run brand:sync` (decision D297). `app.config.ts` names them once in `BRAND_ASSETS`. Do not edit the PNGs by hand; `source.sha256` records the master's hash. Sizes: `icon.png` / `adaptive-icon.png` / `splash.png` 1024×1024, `favicon.png` 48×48, `notification-icon.png` 96×96. After pinning a shared version with a new icon, run `npm run brand:sync`. See `assets/brand/README.md`.
 
 ## Profiles
 

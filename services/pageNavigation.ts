@@ -14,7 +14,7 @@ SPDX-License-Identifier: MPL-2.0
  *     so they are reachable in context and closing returns to the previous page.
  *
  * Parameterized public URLs (`/team-members/5`) are resolved through
- * `pageService.resolvePageByPath()` so route params hydrate entry-record pages.
+ * `pageService.resolvePageByPath()` so route params hydrate one-record data views.
  *
  * Every "go to this page" affordance — links, buttons, action icons, form
  * redirects, and plugin host redirects (e.g. a survey's "redirect on completion")
@@ -124,7 +124,7 @@ function pushResolvedPage(
  *
  * Backend `canonical_url` and page `url` are often route *patterns*
  * (`/team-members/{record_id}`). Those are not fetchable — using them made
- * off-menu entry-record opens (Live Preview sync + in-app "Profil ansehen")
+ * off-menu one-record opens (Live Preview sync + in-app "Profil ansehen")
  * look like a no-op. Always prefer the concrete path that just resolved.
  */
 export async function navigateToResolvedPath(path: string, queryParams: Record<string, string> = {}): Promise<void> {
@@ -144,7 +144,7 @@ export async function navigateToResolvedPath(path: string, queryParams: Record<s
         pushResolvedPage(page.keyword, resolvePath, { ...queryParams, ...(page.route_params ?? {}) });
     } catch (error) {
         // Never keyword-fallback a parameterized path — that drops route_params
-        // and leaves entry-record / entry-record-form unhydrated.
+        // and leaves a one-record data view unhydrated.
         if (isParameterizedNavigationPath(path)) {
             const message =
                 error instanceof Error && error.message.trim() !== ''
