@@ -45,7 +45,6 @@ const FORM_FIELD_STYLES: ReadonlySet<string> = new Set([
 const NESTED_FORM_STYLES: ReadonlySet<string> = new Set([
     'form-log',
     'form-record',
-    'entry-record-form',
     'entry-form-list',
 ]);
 
