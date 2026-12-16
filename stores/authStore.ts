@@ -8,15 +8,16 @@ SPDX-License-Identifier: MPL-2.0
  * dev preview only). Logout clears both.
  */
 
-import type { IUserData } from '@tpfwb/shared';
 import { create } from 'zustand';
+
+import type { TSessionUser } from '@/services/authSessionPersistence';
 
 interface IAuthState {
     accessToken: string | null;
-    user: IUserData | null;
+    user: TSessionUser | null;
     bootstrapped: boolean;
-    setSession: (accessToken: string, user: IUserData) => void;
-    setUser: (user: IUserData | null) => void;
+    setSession: (accessToken: string, user: TSessionUser) => void;
+    setUser: (user: TSessionUser | null) => void;
     setAccessToken: (accessToken: string | null) => void;
     setBootstrapped: (b: boolean) => void;
     clear: () => void;
