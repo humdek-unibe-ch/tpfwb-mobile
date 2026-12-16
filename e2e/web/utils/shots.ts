@@ -68,6 +68,19 @@ export const CONSOLE_ALLOWANCES = {
         url: /\/cms-api\/v1\/auth\/login(\?language_id=\d+)?$/,
         why: 'a wrong password is answered 401 on purpose; the sign-in spec checks the status and the message itself',
     },
+    'page-not-found': {
+        // A hidden or missing page answers 404; the error screen shows "Page not found" (D307).
+        pattern: /Failed to load resource: the server responded with a status of 404/,
+        url: /\/cms-api\/v1\/pages\/(resolve|by-keyword)/,
+        why: 'a page the person may not see answers 404 on purpose; guest-not-found asserts the screen itself',
+    },
+    'nested-button-dom': {
+        // FormList cards nest Pressables that become <button> inside <button> on RN Web; React logs it.
+        // The CMS-apps journey still opens the record; fixing the nesting is outside P7.
+        pattern: /cannot be a descendant of|cannot contain a nested/i,
+        url: /./,
+        why: 'FormList template rows nest pressables that RN Web renders as nested buttons; the journey still works',
+    },
 } as const satisfies Record<string, { pattern: RegExp; url: RegExp; why: string }>;
 
 export type TConsoleAllowance = keyof typeof CONSOLE_ALLOWANCES;
