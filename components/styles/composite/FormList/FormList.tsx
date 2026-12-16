@@ -30,6 +30,7 @@ import {
     type IFormStaleVersionData,
 } from '@tpfwb/shared';
 
+import { BasicStyle } from '@/components/renderer/BasicStyle';
 import type { IStyleProps } from '@/components/renderer/types';
 import { readBooleanField, readStringField, useInterpolatedField } from '@/components/renderer/useField';
 import { navigateToPage } from '@/services/pageNavigation';
@@ -46,6 +47,7 @@ import {
     useFormListState,
     useFormListText,
 } from './FormList.hooks';
+import { FormListCell } from './FormListCell';
 import { FormListConfirm } from './FormListConfirm';
 import { FormListErrorState } from './FormListErrorState';
 import { FormListRecord } from './FormListRecord';
@@ -57,11 +59,13 @@ import { ListBanner, ListButton, ListText } from './FormListPrimitives';
 import { listPalette, styles, type IListPalette } from './FormList.styles';
 import type { IFormListDeleteTarget, IFormListNotice, IFormListQuickTarget } from './FormList.types';
 import {
+    cellOf,
     resolveListFormSection,
     isNarrowed,
     listDrawing,
     needsConfirmation,
     nextFrozen,
+    notFoundText,
     pageRouteParams,
     rangeText,
     readFormListSeed,
@@ -69,6 +73,8 @@ import {
     resultsText,
     rowHasActions,
     rowLabel,
+    rowTemplateSections,
+    showsOneRecord,
     type TFormListKind,
     type TFormListOpenTab,
     type TFormListText,
@@ -107,7 +113,7 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
     const sectionId = Number(section.id);
     const pageId = Number(values.page_id) || 0;
     const kind: TFormListKind = String(section.style_name) === 'data-view' ? 'data-view' : 'entry-form-list';
-    const isEntryList = kind === 'entry-form-list';
+    const isEntryFormList = kind === 'entry-form-list';
     const listKey = readStringField(section, 'list_key').trim();
     const heading = useInterpolatedField(section, 'title', values);
     const presentationField = readStringField(section, 'form_presentation', 'modal');
@@ -158,8 +164,8 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
         () => resolveListFormSection(section, state?.list.form_section_id ?? null),
         [section, state?.list.form_section_id],
     );
-    const presentation = state?.list.form_presentation ?? (isEntryList && presentationField === 'page' ? 'page' : 'modal');
-    const historyOffered = isEntryList && showHistoryField && Boolean(state?.capabilities.history);
+    const presentation = state?.list.form_presentation ?? (isEntryFormList && presentationField === 'page' ? 'page' : 'modal');
+    const historyOffered = isEntryFormList && showHistoryField && Boolean(state?.capabilities.history);
 
     // -- leaving a form with unsaved input --------------------------------------------------
     const dirtyCheckRef = useRef<(() => boolean) | null>(null);
@@ -389,12 +395,45 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
         );
     }
 
+    // One-record mode: draw the row's sections (or columns as label/value); never a toolbar or sheet.
+    // capabilities.export and language_preview are web only and ignored here.
+    if (showsOneRecord(state)) {
+        const row = state.rows[0];
+        if (!row) {
+            return (
+                <View style={styles.root} testID={`form-list-${listKey}-not-found`}>
+                    <ListText palette={palette}>{notFoundText(state)}</ListText>
+                </View>
+            );
+        }
+        const sections = rowTemplateSections(row);
+        if (sections.length > 0) {
+            return (
+                <View style={styles.root} testID={`form-list-${listKey}-record`}>
+                    {sections.map((child) => (
+                        <BasicStyle key={child.id} section={child} values={values} />
+                    ))}
+                </View>
+            );
+        }
+        return (
+            <View style={[styles.root, { gap: 12 }]} testID={`form-list-${listKey}-record`}>
+                {state.columns.map((column) => (
+                    <View key={column.field} style={styles.cell}>
+                        <Text style={[styles.detailLabel, { color: palette.textMuted }]}>{column.label}</Text>
+                        <FormListCell value={cellOf(row.values, column)} column={column} palette={palette} text={text} />
+                    </View>
+                ))}
+            </View>
+        );
+    }
+
     const labels = state.list.labels;
     const addLabel = labels.add ?? text.add;
     const searchLabel = labels.search ?? text.search;
     const emptyLabel = labels.empty ?? text.empty;
     const deleteQuestion = labels.confirm_delete ?? text.confirmDelete;
-    const canCreate = isEntryList && state.capabilities.create;
+    const canCreate = isEntryFormList && state.capabilities.create;
     const narrowed = isNarrowed(urlState);
     const pagination = state.pagination;
     const drawing = listDrawing(state.list);
@@ -429,7 +468,7 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
     // A read-only list has nothing to open unless the author gave it a detail page: its rows are then plain
     // text, not buttons that do nothing.
     const hasDetailPage = state.rows.some((row) => row.detail_url !== null);
-    const onOpenRow = isEntryList
+    const onOpenRow = isEntryFormList
         ? (row: IFormListRow) => openRecordFromRow(row, 'view', 'details')
         : (hasDetailPage ? (row: IFormListRow) => openDetail(row) : null);
 
