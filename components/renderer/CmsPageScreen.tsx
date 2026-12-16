@@ -28,7 +28,7 @@ import { useAppColors } from '@/hooks/useAppColors';
 import { useAuthStore } from '@/stores/authStore';
 import { useNavigation } from '@/hooks/useNavigation';
 import { recordLastVisited } from '@/services/navigationService';
-import { pageScreenOutcome } from '@/services/pageScreenOutcome';
+import { pageErrorAction, pageReturnPath, pageScreenOutcome } from '@/services/pageScreenOutcome';
 import { findPageByKeyword } from '@/services/navigationUtils';
 import { apiErrorText } from '@/services/authFailure';
 import { PageRenderer } from './PageRenderer';
@@ -74,7 +74,9 @@ export function CmsPageScreen({
     const accessToken = useAuthStore((s) => s.accessToken);
     const status = httpErrorStatus(error);
     // A page that is already on screen is never taken away by a later refusal: it keeps a notice (see below).
-    const shouldRedirectToLogin = !accessToken && !data && (status === 401 || status === 403);
+    // Guests on 404 stay on the error screen with Login (D307); only a bare 401 still auto-redirects.
+    const shouldRedirectToLogin = !accessToken && !data && status === 401;
+    const returnPath = pageReturnPath(keyword, routeParams);
     const pathname = usePathname();
     const redirectedRef = useRef(false);
     const holderRedirectRef = useRef(false);
@@ -89,9 +91,9 @@ export function CmsPageScreen({
         redirectedRef.current = true;
         router.replace({
             pathname: '/(public)/login',
-            params: { redirect: `/${keyword}` },
+            params: { redirect: returnPath },
         });
-    }, [keyword, pathname, shouldRedirectToLogin]);
+    }, [pathname, returnPath, shouldRedirectToLogin]);
 
     const resolvedPageId = data?.id ?? navPageId;
 
@@ -189,6 +191,7 @@ export function CmsPageScreen({
     if (outcome === 'loading') return <LoadingScreen message={t('loading')} />;
     if (outcome === 'error' || !data) {
         if (status === 404) {
+            const action = pageErrorAction(status, Boolean(accessToken));
             return (
                 <ErrorScreen
                     title={t('page.notFound.title', 'Page not found')}
@@ -196,8 +199,21 @@ export function CmsPageScreen({
                         'page.notFound.message',
                         'The page you are looking for does not exist or has been moved.',
                     )}
-                    actionLabel={t('page.backHome', 'Back to home')}
-                    onAction={() => router.replace('/(app)/')}
+                    actionLabel={
+                        action === 'login'
+                            ? t('auth.login', 'Login')
+                            : t('page.backHome', 'Back to home')
+                    }
+                    onAction={() => {
+                        if (action === 'login') {
+                            router.replace({
+                                pathname: '/(public)/login',
+                                params: { redirect: returnPath },
+                            });
+                            return;
+                        }
+                        router.replace('/(app)/');
+                    }}
                 />
             );
         }
@@ -223,7 +239,7 @@ export function CmsPageScreen({
                     onAction={() =>
                         router.replace({
                             pathname: '/(public)/login',
-                            params: { redirect: `/${keyword}` },
+                            params: { redirect: returnPath },
                         })
                     }
                 />
