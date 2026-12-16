@@ -30,15 +30,15 @@ import axios from 'axios';
 import {
     MOBILE_PREVIEW_ENDPOINTS,
     type IMobilePreviewExchangeResponse,
-    type IUserData,
 } from '@tpfwb/shared';
 
+import type { TSessionUser } from '@/services/authSessionPersistence';
 import { buildMobileClientHeaders } from '@/services/clientHeaders';
 
 export interface IPreviewSessionResult {
     accessToken: string;
     expiresIn: number;
-    user: IUserData;
+    user: TSessionUser;
 }
 
 /**
