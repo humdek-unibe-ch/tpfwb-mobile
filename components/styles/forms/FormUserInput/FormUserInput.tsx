@@ -5,10 +5,9 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * FormUserInput style — render-only file.
  *
- * `form-log`, `form-record`, and `entry-record-form` reuse the same component.
- * Submit mode is decided by `isLog`. Create vs edit for record forms is driven
- * entirely by backend `section_data` hydration (`load_record_from` on
- * `entry-record-form` leaves create routes empty and edit routes prefilled).
+ * `form-log` and `form-record` reuse the same component. Submit mode is decided
+ * by `isLog`. Create vs edit for record forms is driven entirely by backend
+ * `section_data` hydration.
  *
  * Inside an `entry-form-list` the list is the form (`FormListFormContext`):
  * which record is edited (or that a new one is created), the values the server
@@ -357,11 +356,5 @@ export function FormLog(props: IStyleProps): React.ReactElement {
 }
 
 export function FormRecord(props: IStyleProps): React.ReactElement {
-    return <FormBase {...props} isLog={false} />;
-}
-
-export function FormEntryRecordForm(props: IStyleProps): React.ReactElement {
-    // Prefill comes from backend `section_data` when `load_record_from` resolves
-    // a route record id; create routes arrive with empty `section_data`.
     return <FormBase {...props} isLog={false} />;
 }
