@@ -18,11 +18,14 @@ import { ACCESS_TOKEN_EXPIRY_SKEW_MS, getAccessTokenExpiresAt } from '@/services
 import { debugLogger } from '@/services/debugLogger';
 import { secureStore } from '@/services/secureStore';
 
+/** Right after login the server sends five fields (`ILoginUser`); the full data follows from `/auth/user-data`. */
+export type TSessionUser = Pick<IUserData, 'id' | 'email' | 'name'> & Partial<Omit<IUserData, 'id' | 'email' | 'name'>>;
+
 export interface IPersistedAuthSession {
     accessToken: string;
     accessTokenExpiresAt: number;
     serverUrl: string;
-    user: IUserData;
+    user: TSessionUser;
     savedAt: number;
 }
 
@@ -30,7 +33,7 @@ export interface IAuthSessionCommit {
     accessToken: string;
     refreshToken?: string | null;
     serverUrl: string;
-    user: IUserData;
+    user: TSessionUser;
 }
 
 export async function persistRefreshToken(refreshToken: string): Promise<void> {
