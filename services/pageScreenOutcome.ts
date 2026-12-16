@@ -45,3 +45,37 @@ export function pageScreenOutcome(state: {
     }
     return 'page';
 }
+
+/**
+ * Where the login screen returns to (D307): the page with the parameters of its address, so a record page
+ * (`/news-record?record_id=7`) opens the same record again and not the page without one.
+ */
+export function pageReturnPath(keyword: string, params: Readonly<Record<string, string | string[] | undefined>>): string {
+    const query = new URLSearchParams();
+    for (const [name, value] of Object.entries(params)) {
+        if (name === 'keyword' || name === 'redirect' || typeof value !== 'string') continue;
+        query.append(name, value);
+    }
+    const text = query.toString();
+    return text === '' ? `/${keyword}` : `/${keyword}?${text}`;
+}
+
+/** What the error screen offers when the first page read failed. */
+export type TPageErrorAction = 'login' | 'home' | 'retry';
+
+/**
+ * Which action the page error screen should offer.
+ * 401 → login; 404 → login for a guest, home when signed in; 403 → home; anything else → retry.
+ */
+export function pageErrorAction(status: number | null, signedIn: boolean): TPageErrorAction {
+    if (status === 401) {
+        return 'login';
+    }
+    if (status === 404) {
+        return signedIn ? 'home' : 'login';
+    }
+    if (status === 403) {
+        return 'home';
+    }
+    return 'retry';
+}
