@@ -4,9 +4,9 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Regression: parameterized mobile navigation must call resolve-by-path so
- * `route_params` hydrate entry-record / entry-record-form pages. Keyword-only
- * fallback is forbidden for parameterized targets. Modal/fetch paths must be
- * concrete (`/team-members/5`), never `{param}` templates from canonical_url.
+ * `route_params` hydrate one-record data views. Keyword-only fallback is
+ * forbidden for parameterized targets. Modal/fetch paths must be concrete
+ * (`/team-members/5`), never `{param}` templates from canonical_url.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -117,9 +117,9 @@ test('deepLinks resolve case uses navigateToResolvedPath (no keyword fallback)',
     );
 });
 
-test('entry-record and entry-record-form parameterized opens require path resolve', () => {
-    // Both styles hydrate from backend section_data only when /pages/resolve
-    // receives the concrete path (load_record_from + route_params).
+test('one-record data views require path resolve for parameterized opens', () => {
+    // A record-mode data view hydrates from route_params only when /pages/resolve
+    // receives the concrete path.
     assert.match(navSource, /resolvePageByPath/);
     assert.match(navSource, /isParameterizedNavigationPath/);
     assert.match(navSource, /navigateToResolvedPath/);
