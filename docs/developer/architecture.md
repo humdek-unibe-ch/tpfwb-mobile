@@ -7,10 +7,12 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-08 (architecture cleanup part 3: F576 exception list empty).
+Last verified: 2026-12-15 (contracts-and-record-styles P6: 404 + Login for guests).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 How the mobile app, backend, and shared package fit together.
+
+A page the person may not see answers **404** (same as a missing page). A guest sees "Page not found" with a **Login** button that carries the page as `redirect`; they are never auto-sent to login. A signed-in person gets **Back to home**.
 
 ## High-level diagram
 
@@ -86,6 +88,9 @@ sequenceDiagram
     App->>Store: write rotated refresh_token
     App->>API: GET /pages/by-keyword/x (retry)
     API-->>App: 200
+    App->>API: GET /pages/resolve?path=/hidden (guest, no access)
+    API-->>App: 404
+    Note over App: Error screen "Page not found" with Login (never auto-sent to login)
 ```
 
 ## Layers
