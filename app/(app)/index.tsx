@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { resolveMobileStartupKeyword, resolveMobileStartupRoute } from '@tpfwb/shared';
 
 import { CmsPageScreen } from '@/components/renderer/CmsPageScreen';
@@ -16,6 +16,7 @@ import { useAuthStore } from '@/stores/authStore';
  * hardcoding `home`.
  */
 export default function HomeScreen(): React.ReactElement {
+    const focused = useIsFocused();
     const { data: navigation, isLoading } = useNavigation();
     const accessToken = useAuthStore((s) => s.accessToken);
     const isLoggedIn = Boolean(accessToken);
@@ -50,5 +51,5 @@ export default function HomeScreen(): React.ReactElement {
         );
     }
 
-    return <CmsPageScreen keyword={startupKeyword} />;
+    return <CmsPageScreen keyword={startupKeyword} focused={focused} />;
 }

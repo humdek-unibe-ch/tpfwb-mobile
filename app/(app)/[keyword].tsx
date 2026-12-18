@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { useEffect, useRef } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { ErrorScreen } from '@/components/feedback/ErrorScreen';
 import { useSystemText } from '@/providers/SystemTextsProvider';
@@ -28,6 +28,7 @@ import { usePageModalStore } from '@/stores/pageModalStore';
  * on/off/auto mode, so the route must not second-guess them.
  */
 export default function PageByKeywordScreen(): React.ReactElement | null {
+    const focused = useIsFocused();
     const t = useSystemText();
     const { keyword, ...search } = useLocalSearchParams<{ keyword: string }>();
     const router = useRouter();
@@ -52,5 +53,5 @@ export default function PageByKeywordScreen(): React.ReactElement | null {
     // Off-menu: the root modal host renders it over home; show a brief loader for
     // the one-tick redirect so the full-screen page never flashes underneath.
     if (offMenu) return <LoadingScreen />;
-    return <CmsPageScreen keyword={keyword} />;
+    return <CmsPageScreen keyword={keyword} focused={focused} />;
 }

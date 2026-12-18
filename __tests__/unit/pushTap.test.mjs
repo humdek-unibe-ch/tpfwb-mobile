@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { handlePushOpened, pushTapTarget } from '../../native/pushTap.ts';
-import { pagePrompt, resetPagePrompt, setCurrentPagePrompt } from '../../services/pagePrompt.ts';
+import { clearPagePrompt, pagePrompt, resetPagePrompt, setPagePrompt } from '../../services/pagePrompt.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -46,12 +46,22 @@ test('a prompt that is not a public id is not added', () => {
 test('pagePrompt answers the current prompt when it is a public id', () => {
     resetPagePrompt();
     assert.equal(pagePrompt(), null);
-    setCurrentPagePrompt(JOB);
+    setPagePrompt('p', 'route', JOB);
     assert.equal(pagePrompt(), JOB);
-    setCurrentPagePrompt('12');
+    setPagePrompt('p', 'route', '12');
     assert.equal(pagePrompt(), null);
     resetPagePrompt();
 });
+
+test('the prompt of a sheet survives the page under it', () => {
+    resetPagePrompt();
+    setPagePrompt('b', 'sheet', JOB);
+    setPagePrompt('home', 'route', null);
+    assert.equal(pagePrompt(), JOB);
+    clearPagePrompt('b');
+    assert.equal(pagePrompt(), null);
+});
+
 
 test('NativeBootstrap wires Firebase taps and the host reads pagePrompt', () => {
     const bootstrap = read('providers/NativeBootstrap.tsx');

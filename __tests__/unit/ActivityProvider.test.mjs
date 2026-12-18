@@ -78,16 +78,16 @@ function session(options) {
 test('queues nothing while untracked', async () => {
     const h = session({ sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
     h.tracker.setPolicy({ ...TRACKED, tracked: false });
-    await h.tracker.showPage(PAGE);
+    await h.tracker.showPage('p', 'route', PAGE);
     h.advance(5000);
-    await h.tracker.leavePage();
+    await h.tracker.leavePage('p');
     assert.deepEqual(await h.tracker.pending(), []);
 });
 
 test('pauses in background', async () => {
     const h = session({ sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
     h.tracker.setPolicy(TRACKED);
-    await h.tracker.showPage(PAGE);
+    await h.tracker.showPage('p', 'route', PAGE);
     h.advance(3000);
     await h.tracker.setAppActive(false);
     h.advance(2000);
@@ -105,9 +105,9 @@ test('keeps the session of queued events after a restart', async () => {
         storage,
     });
     first.tracker.setPolicy(TRACKED);
-    await first.tracker.showPage(PAGE);
+    await first.tracker.showPage('p', 'route', PAGE);
     first.advance(1000);
-    await first.tracker.leavePage();
+    await first.tracker.leavePage('p');
 
     const second = session({
         sessionId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
@@ -118,9 +118,9 @@ test('keeps the session of queued events after a restart', async () => {
         },
     });
     second.tracker.setPolicy(TRACKED);
-    await second.tracker.showPage(PAGE);
+    await second.tracker.showPage('p', 'route', PAGE);
     second.advance(1000);
-    await second.tracker.leavePage();
+    await second.tracker.leavePage('p');
     await second.tracker.flush();
 
     assert.equal(second.sent.length, 1);
@@ -209,3 +209,89 @@ test('ActivityProvider sits after SessionSyncProvider and flushes on background'
     assert.match(provider, /session\.flush/);
     assert.match(read('components/renderer/CmsPageScreen.tsx'), /showPage/);
 });
+
+test('a page that loads under a sheet changes nothing', async () => {
+    const h = session({ sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
+    h.tracker.setPolicy(TRACKED);
+    const B = { pageId: 8, pageRef: 'page:8@v1', track: true };
+    const HOME = { pageId: 1, pageRef: 'page:1@v1', track: false };
+    await h.tracker.showPage('b', 'sheet', B);
+    h.advance(275);
+    await h.tracker.showPage('home', 'route', HOME);
+    h.advance(5000);
+    await h.tracker.queueClick(304);
+    h.advance(1000);
+    await h.tracker.leavePage('b');
+    const pending = await h.tracker.pending();
+    assert.equal(pending.length, 2);
+    const click = pending.find((event) => event.kind === 'click');
+    const view = pending.find((event) => event.kind === 'page_view');
+    assert.equal(click?.page_id, B.pageId);
+    assert.equal(click?.section_id, 304);
+    assert.equal(view?.page_id, B.pageId);
+    assert.equal(view?.visible_ms, 6275);
+});
+
+test('a late leave does not erase the next page', async () => {
+    const data = new Map();
+    const storage = {
+        getItem: async (key) => data.get(key) ?? null,
+        setItem: async (key, value) => {
+            await new Promise((resolve) => {
+                setTimeout(resolve, 10);
+            });
+            data.set(key, value);
+        },
+        removeItem: async (key) => {
+            data.delete(key);
+        },
+    };
+    const h = session({ sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', storage });
+    h.tracker.setPolicy(TRACKED);
+    const A = { pageId: 2, pageRef: 'page:2@v1', track: true };
+    const B = { pageId: 9, pageRef: 'page:9@v1', track: true };
+    await h.tracker.showPage('a', 'route', A);
+    const leaving = h.tracker.leavePage('a');
+    const showing = h.tracker.showPage('b', 'sheet', B);
+    await h.tracker.queueClick(1);
+    await leaving;
+    await showing;
+    const pending = await h.tracker.pending();
+    const click = pending.find((event) => event.kind === 'click');
+    assert.equal(click?.page_id, B.pageId);
+});
+
+test('an event queued during a send is kept', async () => {
+    const stored = {
+        client_event_id: '11111111-1111-4111-8111-111111111111',
+        session_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        kind: 'page_view',
+        page_id: 4,
+        page_ref: 'page:4@v1',
+        started_at: new Date(1_700_000_000_000).toISOString(),
+        visible_ms: 1000,
+    };
+    let release;
+    const waiting = new Promise((resolve) => {
+        release = resolve;
+    });
+    const h = session({
+        sessionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        storage: memoryStorage(JSON.stringify([stored])),
+        send: async () => {
+            await waiting;
+            return 'settled';
+        },
+    });
+    h.tracker.setPolicy(TRACKED);
+    await h.tracker.showPage('p', 'route', PAGE);
+    const flushing = h.tracker.flush();
+    await h.tracker.queueClick(2);
+    release();
+    await flushing;
+    const pending = await h.tracker.pending();
+    assert.equal(pending.length, 1);
+    assert.equal(pending[0].kind, 'click');
+    assert.equal(pending[0].section_id, 2);
+});
+

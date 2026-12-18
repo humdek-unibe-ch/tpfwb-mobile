@@ -72,7 +72,7 @@ export function ActivityProvider({ children }: IActivityProviderProps): ReactNod
         return () => {
             sub.remove();
             clearInterval(timer);
-            void session.leavePage();
+            void session.leaveAll();
             setActivitySession(null);
         };
     }, []);

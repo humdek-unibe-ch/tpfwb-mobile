@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { AxiosError } from 'axios';
@@ -17,6 +17,7 @@ import {
     resolveHolderRedirectPath,
     resolveMobileSegmentGroup,
     findPageRefInNavigationPayload,
+    isPublicId,
 } from '@tpfwb/shared';
 
 import { LoadingScreen } from '@/components/feedback/LoadingScreen';
@@ -26,7 +27,8 @@ import { usePageContent } from '@/hooks/usePageContent';
 import { usePages } from '@/hooks/usePages';
 import { useAppColors } from '@/hooks/useAppColors';
 import { getActivitySession } from '@/services/activitySession';
-import { pagePrompt, setCurrentPagePrompt } from '@/services/pagePrompt';
+import { clearPagePrompt, setPagePrompt } from '@/services/pagePrompt';
+import type { TScreenLayer } from '@/services/screenStack';
 import { useAuthStore } from '@/stores/authStore';
 import { useNavigation } from '@/hooks/useNavigation';
 import { recordLastVisited } from '@/services/navigationService';
@@ -47,22 +49,32 @@ interface ICmsPageScreenProps {
      * underneath, not to this page.
      */
     routeParams?: Record<string, string>;
+    /** `sheet` when this screen is a page sheet over another page; default `'route'`. */
+    layer?: TScreenLayer;
+    /** False when a route screen is mounted but not focused; default `true`. */
+    focused?: boolean;
 }
 
 export function CmsPageScreen({
     keyword,
     resolvePath: resolvePathProp,
     routeParams: routeParamsProp,
+    layer = 'route',
+    focused = true,
 }: ICmsPageScreenProps): React.ReactElement {
+    const screenKey = useId();
     const searchParams = useLocalSearchParams<Record<string, string>>();
     const routeParams = routeParamsProp ?? searchParams;
+    const rawPrompt = routeParams.prompt;
     useEffect(() => {
-        const raw = routeParams.prompt;
-        setCurrentPagePrompt(typeof raw === 'string' ? raw : null);
+        if (!focused) {
+            return undefined;
+        }
+        setPagePrompt(screenKey, layer, typeof rawPrompt === 'string' ? rawPrompt : null);
         return () => {
-            setCurrentPagePrompt(null);
+            clearPagePrompt(screenKey);
         };
-    }, [routeParams.prompt]);
+    }, [focused, layer, rawPrompt, screenKey]);
     const { t } = useTranslation();
     const colors = useAppColors();
     const { data: pages } = usePages();
@@ -155,22 +167,28 @@ export function CmsPageScreen({
         });
     }, [accessToken, data, keyword, resolvedPageId]);
 
+    const pageId = data?.id;
+    const pageRef = (data as { activity?: { track?: boolean; page_ref?: string } } | undefined)?.activity?.page_ref;
+    const pageTrack = (data as { activity?: { track?: boolean; page_ref?: string } } | undefined)?.activity?.track;
     useEffect(() => {
         const session = getActivitySession();
-        if (!session || !data) {
+        if (!session || !focused || pageId === undefined) {
             return undefined;
         }
-        const activity = (data as { activity?: { track?: boolean; page_ref?: string } }).activity;
-        void session.showPage({
-            pageId: data.id,
-            pageRef: activity?.page_ref ?? '',
-            track: activity?.track === true,
-            job: pagePrompt(),
+        const prompt = typeof rawPrompt === 'string' && isPublicId(rawPrompt) ? rawPrompt : null;
+        void session.showPage(screenKey, layer, {
+            pageId,
+            pageRef: pageRef ?? '',
+            track: pageTrack === true,
+            job: prompt,
         });
+        return undefined;
+    }, [pageId, pageRef, pageTrack, focused, layer, screenKey, rawPrompt]);
+    useEffect(() => {
         return () => {
-            void session.leavePage();
+            void getActivitySession()?.leavePage(screenKey);
         };
-    }, [data?.id, data?.activity?.page_ref, data?.activity?.track, data]);
+    }, [screenKey, focused]);
 
     // Swipe left/right between the sibling pages of the branch tab strip.
     // The pan only activates on a mostly-horizontal drag (activeOffsetX) and

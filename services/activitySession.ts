@@ -5,7 +5,8 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * One app-start activity session: page views and clicks are queued with this
  * session id. Visible time counts only while the app is `active`. Nothing is
- * queued while the person is not tracked.
+ * queued while the person is not tracked. The tracked page is the top open
+ * screen: a sheet before the route under it.
  */
 
 import type { IActivityEventInput, IUserActivity } from '@tpfwb/shared';
@@ -18,6 +19,7 @@ import {
     type IActivityStorage,
     type TActivitySendResult,
 } from '@/services/activityService';
+import { createScreenStack, type TScreenLayer } from '@/services/screenStack';
 
 export interface IActivityOpenPage {
     pageId: number;
@@ -43,12 +45,26 @@ interface IOpenView {
 }
 
 export function createActivitySession(deps: IActivitySessionDeps) {
+    const screens = createScreenStack<IActivityOpenPage>();
+    const openKeys = new Set<string>();
     let policy: IUserActivity | null = null;
     let page: IActivityOpenPage | null = null;
     let view: IOpenView | null = null;
     let appActive = true;
+    let chain: Promise<unknown> = Promise.resolve();
 
     const iso = (ms: number): string => new Date(ms).toISOString();
+
+    const exclusive = <T,>(work: () => Promise<T>): Promise<T> => {
+        const run = chain.then(() => work(), () => work());
+        chain = run.then(
+            () => undefined,
+            () => undefined,
+        );
+        return run;
+    };
+
+    const settled = (): Promise<void> => exclusive(async () => undefined);
 
     const canTrackPage = (): boolean =>
         Boolean(policy?.tracked && policy.kinds.page_view && page?.track);
@@ -78,15 +94,9 @@ export function createActivitySession(deps: IActivitySessionDeps) {
         };
     };
 
-    const queue = async (event: IActivityEventInput): Promise<void> => {
-        const stored = await readActivityQueue(deps.storage);
-        const next = prepareQueue([...stored, event], deps.now());
-        await writeActivityQueue(deps.storage, next);
-    };
-
-    const finishView = async (): Promise<void> => {
+    const takeView = (): IActivityEventInput | null => {
         if (!view) {
-            return;
+            return null;
         }
         pauseView();
         const ended = deps.now();
@@ -104,7 +114,32 @@ export function createActivitySession(deps: IActivitySessionDeps) {
             event.job = view.page.job;
         }
         view = null;
-        await queue(event);
+        return event;
+    };
+
+    const queue = (event: IActivityEventInput): Promise<void> =>
+        exclusive(async () => {
+            const stored = await readActivityQueue(deps.storage);
+            const next = prepareQueue([...stored, event], deps.now());
+            await writeActivityQueue(deps.storage, next);
+        });
+
+    const follow = (): Promise<void> => {
+        const next = screens.top();
+        const same =
+            page !== null &&
+            next !== null &&
+            page.pageId === next.pageId &&
+            page.pageRef === next.pageRef &&
+            page.track === next.track;
+        if (same) {
+            page = next;
+            return settled();
+        }
+        const ended = takeView();
+        page = next;
+        startView();
+        return ended === null ? settled() : queue(ended);
     };
 
     return {
@@ -123,23 +158,30 @@ export function createActivitySession(deps: IActivitySessionDeps) {
             }
             appActive = active;
             if (!active) {
-                await finishView();
+                const ended = takeView();
+                if (ended !== null) {
+                    await queue(ended);
+                }
                 return;
             }
             startView();
         },
-        async showPage(next: IActivityOpenPage): Promise<void> {
-            if (page && view && page.pageId === next.pageId && page.pageRef === next.pageRef) {
-                page = next;
-                return;
-            }
-            await finishView();
-            page = next;
-            startView();
+        async showPage(screenKey: string, layer: TScreenLayer, next: IActivityOpenPage): Promise<void> {
+            screens.set(screenKey, layer, next);
+            openKeys.add(screenKey);
+            await follow();
         },
-        async leavePage(): Promise<void> {
-            await finishView();
-            page = null;
+        async leavePage(screenKey: string): Promise<void> {
+            screens.remove(screenKey);
+            openKeys.delete(screenKey);
+            await follow();
+        },
+        async leaveAll(): Promise<void> {
+            for (const key of [...openKeys]) {
+                screens.remove(key);
+            }
+            openKeys.clear();
+            await follow();
         },
         async queueClick(sectionId: number): Promise<void> {
             if (!policy?.tracked || !policy.kinds.click || !page?.track) {
@@ -165,6 +207,7 @@ export function createActivitySession(deps: IActivitySessionDeps) {
                 storage: deps.storage,
                 send: deps.send,
                 nowMs: deps.now(),
+                exclusive,
             });
         },
         async pending(): Promise<IActivityEventInput[]> {

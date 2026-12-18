@@ -126,15 +126,26 @@ export async function flushActivityQueue(options: {
     storage: IActivityStorage;
     send: (events: IActivityEventInput[]) => Promise<TActivitySendResult>;
     nowMs: number;
+    exclusive: <T>(work: () => Promise<T>) => Promise<T>;
 }): Promise<IActivityEventInput[]> {
-    const queue = prepareQueue(await readActivityQueue(options.storage), options.nowMs);
-    const batch = nextBatch(queue);
-    if (batch.length === 0) {
+    const batch = await options.exclusive(async () => {
+        const queue = prepareQueue(await readActivityQueue(options.storage), options.nowMs);
         await writeActivityQueue(options.storage, queue);
-        return queue;
+        return nextBatch(queue);
+    });
+    if (batch.length === 0) {
+        return options.exclusive(async () => prepareQueue(await readActivityQueue(options.storage), options.nowMs));
     }
     const result = await options.send(batch);
-    const remaining = result === 'settled' ? queue.slice(batch.length) : queue;
-    await writeActivityQueue(options.storage, remaining);
-    return remaining;
+    return options.exclusive(async () => {
+        const queue = prepareQueue(await readActivityQueue(options.storage), options.nowMs);
+        if (result !== 'settled') {
+            await writeActivityQueue(options.storage, queue);
+            return queue;
+        }
+        const sent = new Set(batch.map((event) => event.client_event_id));
+        const remaining = queue.filter((event) => !sent.has(event.client_event_id));
+        await writeActivityQueue(options.storage, remaining);
+        return remaining;
+    });
 }

@@ -94,7 +94,7 @@ export function PageModalHost(): React.ReactElement | null {
                         </Pressable>
                     </View>
                     <View style={{ flex: 1 }}>
-                        <CmsPageScreen keyword={keyword} resolvePath={resolvePath} routeParams={params} />
+                        <CmsPageScreen keyword={keyword} resolvePath={resolvePath} routeParams={params} layer="sheet" />
                     </View>
                 </SafeAreaView>
             </View>
