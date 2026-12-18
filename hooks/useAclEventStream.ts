@@ -5,10 +5,11 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Mobile equivalent of the web frontend's live-sync stream.
  *
- * What it listens to: the Mercure topics the backend names in `GET /auth/events` (`syncTopics`): for a
- * signed-in person their own, their groups', their roles' and the public topic, for a guest the public one
- * (live-sync contract C4). A `changed` message carries tags, never content; `services/syncApply.ts` maps
- * them to the pages, menus and lists that are read again.
+ * What it listens to: every topic of `GET /auth/events` `topics` whose events this app handles
+ * (`changed`, `impersonation-status`, `plugin`). A `changed` message carries tags, never content;
+ * `services/syncApply.ts` maps them to the pages, menus and lists that are read again, and
+ * `dispatchChangedNotice` also hands the notice to `IHostRealtime` listeners of `changed`. The
+ * `activity` tag reads user data and the open page again. Plugin `plugin` events reach `realtimeHost`.
  *
  * When it listens: only while the app is open in the foreground (decision 2026-11-20). Going to the
  * background closes the stream; coming back opens a new one with a fresh bootstrap and reads again what is on
@@ -27,7 +28,7 @@ import { Platform } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import RNEventSource, { type ErrorEvent } from 'react-native-sse';
 
-import { SYNC_EVENT_NAME } from '@tpfwb/shared';
+import { REALTIME_EVENTS } from '@tpfwb/shared';
 
 import { getWebPreviewRuntime } from '@/config/webPreview';
 import { useAppForeground } from '@/hooks/useAppForeground';
@@ -38,16 +39,22 @@ import {
     type TMercureTransport,
 } from '@/services/syncEventsService';
 import {
+    dispatchChangedNotice,
+    dispatchRealtimeEvent,
+    setGrantedRealtimeTopics,
+} from '@/services/realtimeHost';
+import {
     createSyncDispatcher,
     needsCatchUp,
     shouldStream,
     subscribeUrl,
+    type TMobileStreamEvent,
 } from '@/services/syncStream';
 import { userDataQueryKey } from '@/services/userService';
 import { useAuthStore } from '@/stores/authStore';
 import { useServerStore } from '@/stores/serverStore';
 
-type TStreamEvent = typeof SYNC_EVENT_NAME;
+type TStreamEvent = TMobileStreamEvent;
 
 interface IClosableEventSource {
     close: () => void;
@@ -117,6 +124,7 @@ export function useAclEventStream(): void {
                 }
                 state.es = null;
             }
+            setGrantedRealtimeTopics([]);
         };
 
         const scheduleReconnect = (): void => {
@@ -164,7 +172,17 @@ export function useAclEventStream(): void {
                 state.delay = INITIAL_RECONNECT_DELAY_MS;
             });
 
-            es.addEventListener(SYNC_EVENT_NAME, (event) => dispatcher.receive(String(event.data ?? '')));
+            es.addEventListener(REALTIME_EVENTS.CHANGED, (event) => {
+                const raw = String(event.data ?? '');
+                dispatcher.receive(raw);
+                dispatchChangedNotice(raw);
+            });
+            es.addEventListener(REALTIME_EVENTS.PLUGIN, (event) => {
+                receivePlugin(String(event.data ?? ''));
+            });
+            es.addEventListener(REALTIME_EVENTS.IMPERSONATION_STATUS, (event) => {
+                receiveImpersonation(String(event.data ?? ''), queryClient, applyOptions);
+            });
 
             es.addEventListener('error', () => {
                 debugLogger.warn('event source error', 'aclEvents');
@@ -185,7 +203,17 @@ export function useAclEventStream(): void {
                 state.delay = INITIAL_RECONNECT_DELAY_MS;
             });
 
-            es.addEventListener(SYNC_EVENT_NAME, (event) => dispatcher.receive(event.data ?? ''));
+            es.addEventListener(REALTIME_EVENTS.CHANGED, (event) => {
+                const raw = String(event.data ?? '');
+                dispatcher.receive(raw);
+                dispatchChangedNotice(raw);
+            });
+            es.addEventListener(REALTIME_EVENTS.PLUGIN, (event) => {
+                receivePlugin(event.data ?? '');
+            });
+            es.addEventListener(REALTIME_EVENTS.IMPERSONATION_STATUS, (event) => {
+                receiveImpersonation(event.data ?? '', queryClient, applyOptions);
+            });
 
             es.addEventListener('error', (event) => {
                 const message = (event as ErrorEvent).message;
@@ -216,9 +244,10 @@ export function useAclEventStream(): void {
                     ? {
                           note: 'mercureAuthorization is HttpOnly; check browser storage/network headers, not document.cookie',
                       }
-                    : { hasToken: Boolean(bootstrap.token), topics: bootstrap.syncTopics.length }
+                    : { hasToken: Boolean(bootstrap.token), topics: bootstrap.topics.length }
             );
 
+            setGrantedRealtimeTopics(bootstrap.topics.map((item) => item.topic));
             const url = subscribeUrl(bootstrap);
             debugLogger.info(`subscribe ${url}`, 'aclEvents');
 
@@ -253,6 +282,30 @@ export function useAclEventStream(): void {
         };
         // A refreshed token of the same person keeps the stream; the sign-in state and the foreground decide.
     }, [streaming, signedIn, queryClient]);
+}
+
+function receivePlugin(raw: string): void {
+    try {
+        dispatchRealtimeEvent(REALTIME_EVENTS.PLUGIN, JSON.parse(raw) as unknown);
+    } catch {
+        /* ignore a payload that is not JSON */
+    }
+}
+
+function receiveImpersonation(
+    raw: string,
+    queryClient: ReturnType<typeof useQueryClient>,
+    applyOptions: () => ISyncApplyOptions,
+): void {
+    try {
+        JSON.parse(raw);
+    } catch {
+        return;
+    }
+    const key = applyOptions().userDataKey;
+    if (key !== null) {
+        void queryClient.invalidateQueries({ queryKey: key });
+    }
 }
 
 /** The key of the user data to read again; null for a guest (no user data). */

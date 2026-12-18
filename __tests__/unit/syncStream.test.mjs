@@ -75,6 +75,84 @@ test('a bootstrap without hub or sync topics is unusable', () => {
     assert.equal(parseBootstrap({ hubUrl: 'https://hub.test/h' }), null);
 });
 
+test('stream topics are every granted topic whose events the app handles', () => {
+    const bootstrap = parseBootstrap({
+        hubUrl: 'https://hub.test/h',
+        syncTopics: ['sync/public'],
+        topics: [
+            { topic: 'sync/public', events: ['changed'] },
+            { topic: 'users/1/impersonation', events: ['impersonation-status'] },
+            { topic: 'instance/plugin/tpfwb-pl-survey_js/presence', events: ['plugin', 'changed'] },
+            { topic: 'users/1/system-update', events: ['system-update'] },
+        ],
+        token: 'jwt',
+    });
+    assert.deepEqual(streamTopics(bootstrap), [
+        'sync/public',
+        'users/1/impersonation',
+        'instance/plugin/tpfwb-pl-survey_js/presence',
+    ]);
+});
+
+test('activity tag and plugin event', async () => {
+    const { applySyncTags } = await import('../../services/syncApply.ts');
+    const {
+        dispatchRealtimeEvent,
+        gatedRealtimeHost,
+        resetRealtimeHost,
+        setGrantedRealtimeTopics,
+    } = await import('../../services/realtimeHost.ts');
+
+    const touched = [];
+    const cache = {
+        getQueryCache: () => ({ findAll: () => [] }),
+        invalidateQueries: (filters) => {
+            touched.push(String(filters.queryKey?.[0] ?? ''));
+        },
+    };
+    applySyncTags(['activity'], cache, { userDataKey: ['user-data', 'https://x.test'] });
+    assert.ok(touched.includes('user-data'), 'activity tag reads user data again');
+    assert.ok(touched.includes('page'), 'activity tag reads the open page again');
+
+    resetRealtimeHost();
+    setGrantedRealtimeTopics(['instance/plugin/tpfwb-pl-survey_js/presence']);
+    const seen = [];
+    const stop = gatedRealtimeHost.subscribe(
+        'plugin/tpfwb-pl-survey_js/presence',
+        'plugin',
+        (data) => {
+            seen.push(data);
+        },
+    );
+    const ignored = [];
+    gatedRealtimeHost.subscribe('plugin/other/presence', 'plugin', (data) => {
+        ignored.push(data);
+    });
+    const payload = { pluginId: 'tpfwb-pl-survey_js', event: 'presence', payload: { n: 1 } };
+    dispatchRealtimeEvent('plugin', payload);
+    assert.deepEqual(seen, [payload]);
+    assert.deepEqual(ignored, []);
+    stop();
+    resetRealtimeHost();
+});
+
+test('a changed notice reaches a plugin listener', async () => {
+    const { realtimeHost, dispatchChangedNotice, resetRealtimeHost } = await import(
+        '../../services/realtimeHost.ts'
+    );
+
+    resetRealtimeHost();
+    const got = [];
+    const off = realtimeHost.subscribe('plugin/p/x', 'changed', (d) => {
+        got.push(d);
+    });
+    dispatchChangedNotice('{"v":1,"tags":["res:surveyjs_survey:7"]}');
+    dispatchChangedNotice('not json');
+    off();
+    assert.deepEqual(got, [{ v: 1, tags: ['res:surveyjs_survey:7'] }]);
+    resetRealtimeHost();
+});
+
 test('messages within one delay are merged into one apply', () => {
     const h = harness();
     h.dispatcher.receive(message(['page:1']));

@@ -30,6 +30,7 @@ SPDX-License-Identifier: MPL-2.0
  * behind them are pure and tested in `pluginHostBridge.ts` and `pluginStorage.ts`;
  * this file wires the HTTP
  * client, the file system and the permission libraries into them.
+ * Renderer 0.6.0 adds `realtime` and `pagePrompt()`.
  *
  * `ui` (C35) hands plugins the app's active adapter set, the same components the
  * core styles render with, so a plugin's native chrome gets HeroUI and the app's
@@ -68,6 +69,8 @@ import {
     type IUploadDeps,
     type IUploadTempFile,
 } from '@/services/pluginHostBridge';
+import { pagePrompt } from '@/services/pagePrompt';
+import { gatedRealtimeHost } from '@/services/realtimeHost';
 import { createPluginStorage, type IPluginStorageContext } from '@/services/pluginStorage';
 import { currentSystemText } from '@/services/systemTexts';
 import { useAuthStore } from '@/stores/authStore';
@@ -248,6 +251,8 @@ export function createMobileHostServices(options: IMobileHostServicesOptions): I
         },
         ui: options.ui,
         text: currentSystemText,
+        pagePrompt,
+        realtime: gatedRealtimeHost,
     };
 }
 
