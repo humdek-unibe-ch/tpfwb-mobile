@@ -46,7 +46,7 @@ function installStorage() {
     };
 }
 
-const user = { id: 7, name: 'QA Preview' };
+const user = { id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b07', name: 'QA Preview' };
 
 beforeEach(() => {
     installStorage();
@@ -59,7 +59,7 @@ test('a reload reuses the token cached under the SAME one-time code', () => {
     assert.ok(hit, 'expected a cache hit for the same code');
     assert.equal(hit.accessToken, 'jwt-A');
     assert.equal(hit.expiresIn, 300);
-    assert.equal(hit.user.id, 7);
+    assert.equal(hit.user.id, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b07');
 });
 
 test('a different code misses (a consumed code is never reused for another page session)', () => {

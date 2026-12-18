@@ -6,9 +6,10 @@ SPDX-License-Identifier: MPL-2.0
  * Device storage for plugins: `host.getPluginStorage(pluginId)` (C29).
  *
  * A small key-value store for drafts and view state, kept per server, per user
- * (a guest is user `0`) and per plugin, so a signed-in user and a guest never
- * see each other's values. It is not encrypted: no secrets, no tokens. The
- * server still decides everything on submit.
+ * (the signed-in person's public id; a guest is user `0`) and per plugin, so a
+ * signed-in user and a guest never see each other's values. It is not
+ * encrypted: no secrets, no tokens. The server still decides everything on
+ * submit.
  *
  * Every key is `tpfwb.plugin.<server>.<user>.<pluginId>.<key>`. The server
  * and the key may not break that shape (the server part is encoded, the plugin
@@ -20,6 +21,7 @@ SPDX-License-Identifier: MPL-2.0
  * (`clearAllPluginStorage`), so logout, a server switch and a rejected token
  * refresh leave nothing behind (concept rule 3.3).
  */
+import { isPublicId } from '@tpfwb/shared';
 import type { IMobilePluginStorage } from '@tpfwb/shared/plugin-sdk';
 
 /** Every key this module writes starts with this. */
@@ -45,7 +47,8 @@ export interface IPluginKeyValueStore {
 /** Who is asking: the current server URL and the signed-in user id (`null` for a guest). */
 export interface IPluginStorageContext {
     serverUrl: string | null;
-    userId: number | null;
+    /** the signed-in person's public id, null for a guest */
+    userId: string | null;
 }
 
 /** A stable, dot-free key of a server URL. */
@@ -70,7 +73,7 @@ function assertKey(key: string): void {
 /** The prefix of everything one plugin keeps for one user on one server. */
 export function pluginStoragePrefix(context: IPluginStorageContext, pluginId: string): string {
     assertPluginId(pluginId);
-    const user = context.userId !== null && Number.isInteger(context.userId) && context.userId > 0 ? context.userId : 0;
+    const user = context.userId !== null && isPublicId(context.userId) ? context.userId : '0';
     return `${PLUGIN_STORAGE_PREFIX}${serverKey(context.serverUrl)}.${user}.${pluginId}.`;
 }
 

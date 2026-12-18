@@ -38,6 +38,7 @@ function memoryStore(initial = {}) {
 }
 
 const SERVER = 'https://cms.example.com';
+const person = (n) => `3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b${String(n).padStart(2, '0')}`;
 
 function storageFor(store, state, pluginId = 'tpfwb-pl-survey_js') {
     return createPluginStorage(store, () => state, pluginId);
@@ -45,15 +46,22 @@ function storageFor(store, state, pluginId = 'tpfwb-pl-survey_js') {
 
 test('keys carry server, user and plugin id', async () => {
     const store = memoryStore();
-    const state = { serverUrl: `${SERVER}/`, userId: 7 };
+    const state = { serverUrl: `${SERVER}/`, userId: person(7) };
     await storageFor(store, state).setItem('draft.1', '{"a":1}');
 
-    assert.deepEqual([...store.data.keys()], ['tpfwb.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.7.tpfwb-pl-survey_js.draft.1']);
-    assert.equal(pluginStoragePrefix(state, 'tpfwb-pl-survey_js'), 'tpfwb.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.7.tpfwb-pl-survey_js.');
+    assert.deepEqual([...store.data.keys()], [`tpfwb.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.${person(7)}.tpfwb-pl-survey_js.draft.1`]);
+    assert.equal(pluginStoragePrefix(state, 'tpfwb-pl-survey_js'), `tpfwb.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.${person(7)}.tpfwb-pl-survey_js.`);
     // A trailing slash and letter case do not make a second server.
     assert.equal(serverKey('HTTPS://CMS.example.com/'), serverKey(SERVER));
     assert.equal(serverKey(null), 'none');
     assert.ok(!serverKey(SERVER).includes('.'), 'the server part has no dot, so the prefix is unambiguous');
+});
+
+test('a number is not a person', () => {
+    assert.equal(
+        pluginStoragePrefix({ serverUrl: SERVER, userId: 7 }, 'tpfwb-pl-survey_js'),
+        'tpfwb.plugin.https%3A%2F%2Fcms%2Eexample%2Ecom.0.tpfwb-pl-survey_js.',
+    );
 });
 
 test('a guest and a signed-in user with the same plugin and key do not see each other', async () => {
@@ -66,7 +74,7 @@ test('a guest and a signed-in user with the same plugin and key do not see each 
     assert.ok([...store.data.keys()][0].includes('.0.tpfwb-pl-survey_js.'), 'a guest is user 0');
 
     // The same handle follows the user who signs in: it never serves the guest's value.
-    state.userId = 12;
+    state.userId = person(12);
     assert.equal(await handle.getItem('draft'), null);
     await handle.setItem('draft', 'user draft');
     assert.equal(await handle.getItem('draft'), 'user draft');
@@ -74,16 +82,16 @@ test('a guest and a signed-in user with the same plugin and key do not see each 
     state.userId = null;
     assert.equal(await handle.getItem('draft'), 'guest draft');
 
-    state.userId = 13;
+    state.userId = person(13);
     assert.equal(await storageFor(store, state).getItem('draft'), null, 'another user');
-    state.userId = 12;
+    state.userId = person(12);
     state.serverUrl = 'https://other.example.org';
     assert.equal(await handle.getItem('draft'), null, 'another server');
 });
 
 test('two plugins keep separate values, and a plugin id is not a prefix of another', async () => {
     const store = memoryStore();
-    const state = { serverUrl: SERVER, userId: 1 };
+    const state = { serverUrl: SERVER, userId: person(1) };
     await storageFor(store, state, 'survey').setItem('k', 'one');
     await storageFor(store, state, 'survey-extra').setItem('k', 'two');
     await storageFor(store, state, 'survey').setItem('extra.k', 'three');
@@ -95,7 +103,7 @@ test('two plugins keep separate values, and a plugin id is not a prefix of anoth
 
 test('an invalid plugin id or key throws', async () => {
     const store = memoryStore();
-    const state = { serverUrl: SERVER, userId: 1 };
+    const state = { serverUrl: SERVER, userId: person(1) };
 
     for (const bad of ['', 'Survey', '1survey', 'sur vey', 'a.b', 'a/b', '../x', undefined, 5]) {
         assert.throws(() => createPluginStorage(store, () => state, bad), /invalid_plugin_id/, String(bad));
@@ -112,7 +120,7 @@ test('an invalid plugin id or key throws', async () => {
 
 test('setItem over 256 KB rejects with plugin_storage_full and leaves the old value', async () => {
     const store = memoryStore();
-    const state = { serverUrl: SERVER, userId: 1 };
+    const state = { serverUrl: SERVER, userId: person(1) };
     const handle = storageFor(store, state);
 
     await handle.setItem('a', 'x'.repeat(PLUGIN_STORAGE_MAX_BYTES - 10));
@@ -132,13 +140,13 @@ test('setItem over 256 KB rejects with plugin_storage_full and leaves the old va
     const full = memoryStore();
     await storageFor(full, state).setItem('a', 'x'.repeat(PLUGIN_STORAGE_MAX_BYTES - 10));
     await storageFor(full, state, 'other-plugin').setItem('a', 'x'.repeat(PLUGIN_STORAGE_MAX_BYTES - 10));
-    await storageFor(full, { ...state, userId: 2 }).setItem('a', 'x'.repeat(PLUGIN_STORAGE_MAX_BYTES - 10));
+    await storageFor(full, { ...state, userId: person(2) }).setItem('a', 'x'.repeat(PLUGIN_STORAGE_MAX_BYTES - 10));
     assert.equal(full.data.size, 3);
 });
 
 test('the cap counts bytes, not characters', async () => {
     const store = memoryStore();
-    const handle = storageFor(store, { serverUrl: SERVER, userId: 1 });
+    const handle = storageFor(store, { serverUrl: SERVER, userId: person(1) });
     // 3 bytes per character: 100,000 characters are 300,000 bytes, over 256 KB.
     await assert.rejects(handle.setItem('k', '€'.repeat(100_000)), /plugin_storage_full/);
     await handle.setItem('k', '€'.repeat(80_000));
@@ -146,12 +154,12 @@ test('the cap counts bytes, not characters', async () => {
 
 test('removeItem removes one key and clear() removes only its own plugin, user and server', async () => {
     const store = memoryStore();
-    const state = { serverUrl: SERVER, userId: 1 };
+    const state = { serverUrl: SERVER, userId: person(1) };
     const mine = storageFor(store, state);
     await mine.setItem('a', '1');
     await mine.setItem('b', '2');
     await storageFor(store, state, 'other-plugin').setItem('a', '3');
-    await storageFor(store, { ...state, userId: 2 }).setItem('a', '4');
+    await storageFor(store, { ...state, userId: person(2) }).setItem('a', '4');
     await storageFor(store, { ...state, userId: null }).setItem('a', '5');
     await storageFor(store, { ...state, serverUrl: 'https://other.example.org' }).setItem('a', '6');
     store.data.set('some.other.app.key', 'untouched');
@@ -168,9 +176,9 @@ test('removeItem removes one key and clear() removes only its own plugin, user a
 
 test('clearAllPluginStorage removes every plugin key and nothing else', async () => {
     const store = memoryStore({ 'tpfwb.query-cache': 'keep', unrelated: 'keep' });
-    await storageFor(store, { serverUrl: SERVER, userId: 1 }).setItem('a', '1');
+    await storageFor(store, { serverUrl: SERVER, userId: person(1) }).setItem('a', '1');
     await storageFor(store, { serverUrl: SERVER, userId: null }, 'other-plugin').setItem('a', '2');
-    await storageFor(store, { serverUrl: 'https://other.example.org', userId: 9 }).setItem('a', '3');
+    await storageFor(store, { serverUrl: 'https://other.example.org', userId: person(9) }).setItem('a', '3');
     assert.equal([...store.data.keys()].filter((k) => k.startsWith(PLUGIN_STORAGE_PREFIX)).length, 3);
 
     await clearAllPluginStorage(store);

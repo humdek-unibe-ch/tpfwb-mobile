@@ -59,13 +59,13 @@ test('a guest bootstrap names only the public topic and no private one', () => {
 test('a signed-in bootstrap subscribes to every sync topic once', () => {
     const bootstrap = parseBootstrap({
         hubUrl: 'https://hub.test/h?x=1',
-        syncTopics: ['sync/users/4', 'sync/groups/2', 'sync/public', 'sync/public'],
+        syncTopics: ['sync/users/3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b04', 'sync/groups/2', 'sync/public', 'sync/public'],
         token: 'jwt',
     });
-    assert.deepEqual(streamTopics(bootstrap), ['sync/users/4', 'sync/groups/2', 'sync/public']);
+    assert.deepEqual(streamTopics(bootstrap), ['sync/users/3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b04', 'sync/groups/2', 'sync/public']);
     assert.equal(
         subscribeUrl(bootstrap),
-        'https://hub.test/h?x=1&topic=sync%2Fusers%2F4&topic=sync%2Fgroups%2F2&topic=sync%2Fpublic',
+        'https://hub.test/h?x=1&topic=sync%2Fusers%2F3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b04&topic=sync%2Fgroups%2F2&topic=sync%2Fpublic',
     );
 });
 

@@ -158,7 +158,7 @@ export interface IUseFormListStateResult {
 }
 
 /** The account and server a read belongs to; also the identity of the history keys. */
-export function useFormListIdentity(): { apiBase: string; account: number | null } {
+export function useFormListIdentity(): { apiBase: string; account: string | null } {
     const serverUrl = useServerStore((s) => s.serverUrl);
     const account = useAuthStore((s) => s.user?.id ?? null);
     return { apiBase: serverUrl ?? 'no-server', account };
