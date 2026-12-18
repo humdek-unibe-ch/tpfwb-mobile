@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Activity and the push prompt follow the page on screen: a sheet before the page under it, the focused route before others; events queued during a send are kept
 - Pins `@tpfwb/shared` 0.1.2: generated permissions and true auth/plugin types; session user is `TSessionUser` so login's five fields fit without a cast.
 - A page the person may not see answers 404: a guest gets "Page not found" with Login (`redirect`); a signed-in person gets Back to home (D307).
 - Login on a page with parameters in its address returns to the same record
