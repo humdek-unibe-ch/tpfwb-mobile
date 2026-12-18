@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "description": "Curated official-plugin snapshot baked into the tpfwb-mobile-preview image. The web-preview build runs `plugins-sync.mjs --snapshot` against this file (NOT a live instance) so the listed plugins render natively (RN-on-web) in the preview; every other plugin falls back to OpenOnWebFallback. mobileRendererVersion is the mobile renderer contract the image is built against (mirrors @tpfwb/shared MOBILE_RENDERER_VERSION); plugin compatibility.mobile ranges gate against it.",
-  "mobileRendererVersion": "0.5.0",
+  "mobileRendererVersion": "0.6.0",
   "plugins": [
     {
       "pluginId": "tpfwb-pl-survey_js",
