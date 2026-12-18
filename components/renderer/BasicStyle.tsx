@@ -24,6 +24,7 @@ SPDX-License-Identifier: MPL-2.0
 import type { TStylePlatform } from '@tpfwb/shared';
 import { getStylePluginId, isKnownStyleName, isStyleSupportedOnPlatform } from '@tpfwb/shared/registry';
 
+import { ActivityTapWrapper } from './ActivityTapWrapper';
 import { DebugWrapper } from './DebugWrapper';
 import { styleImpls } from '@/components/styles';
 import { registeredPluginStyleImpls, registeredPluginStyleOwners } from '@/components/styles/registered';
@@ -31,6 +32,17 @@ import { UnknownStyle } from './UnknownStyle';
 import { OpenOnWebFallback } from './OpenOnWebFallback';
 import { PluginStyleHost } from './PluginStyleHost';
 import type { IStyleProps } from './types';
+
+function trackedSection(section: IStyleProps['section'], child: React.ReactElement): React.ReactElement {
+    return (
+        <ActivityTapWrapper
+            sectionId={section.id}
+            trackClicks={'track_clicks' in section && section.track_clicks === true}
+        >
+            {child}
+        </ActivityTapWrapper>
+    );
+}
 
 export function BasicStyle({ section, values }: IStyleProps): React.ReactElement | null {
     const rawName = String(section.style_name ?? '');
@@ -50,34 +62,38 @@ export function BasicStyle({ section, values }: IStyleProps): React.ReactElement
     if (isKnownStyleName(rawName)) {
         const Impl = styleImpls[rawName];
         const Component = Impl ?? UnknownStyle;
-        return (
+        return trackedSection(
+            section,
             <DebugWrapper section={section}>
                 <Component section={section} values={values} />
-            </DebugWrapper>
+            </DebugWrapper>,
         );
     }
 
     const PluginImpl = registeredPluginStyleImpls[rawName];
     if (PluginImpl) {
-        return (
+        return trackedSection(
+            section,
             <DebugWrapper section={section}>
                 <PluginStyleHost component={PluginImpl} section={section} values={values} />
-            </DebugWrapper>
+            </DebugWrapper>,
         );
     }
 
     const ownerPluginId = registeredPluginStyleOwners[rawName] ?? getStylePluginId(rawName);
     if (ownerPluginId) {
-        return (
+        return trackedSection(
+            section,
             <DebugWrapper section={section}>
                 <OpenOnWebFallback section={section} values={values} pluginId={ownerPluginId} />
-            </DebugWrapper>
+            </DebugWrapper>,
         );
     }
 
-    return (
+    return trackedSection(
+        section,
         <DebugWrapper section={section}>
             <UnknownStyle section={section} values={values} />
-        </DebugWrapper>
+        </DebugWrapper>,
     );
 }

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-12-04.
+Last verified: 2026-12-17 (one stream `topics`; activity queue cleared with the other caches).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Boot Order
@@ -50,6 +50,8 @@ server URL and the auth bootstrap are settled. The order is fixed:
 7. **`SessionSyncProvider`** keeps `user-data` fresh, watches
    `acl_version` to invalidate `pages` / `page`, and runs the
    live-update channel (see "Live Updates" below).
+8. **`ActivityProvider`** starts the activity session after session sync
+   (see [architecture.md](./architecture.md)).
 
 ## Single Refresh Path
 
@@ -201,12 +203,16 @@ the web frontend already uses. A guest may call it too:
 
 ```
 GET /cms-api/v1/auth/events
-→ { hubUrl, syncTopics, token, expiresIn }
+→ { hubUrl, syncTopics, topics, token, expiresIn }
 ```
 
-`syncTopics` is `[sync/users/<id>, sync/groups/<id>…, sync/roles/<id>…, sync/public]`
+`topics` is the list the token grants, each with the event names it carries.
+The app keeps `topics` whose `events` include `changed`, `impersonation-status`
+or `plugin`. `syncTopics` remains `[sync/users/<id>, sync/groups/<id>…, sync/roles/<id>…, sync/public]`
 for a signed-in person and `[sync/public]` for a guest (`token` is `null` for a
-guest, who needs no subscriber JWT for the public topic).
+guest, who needs no subscriber JWT for the public topic). When an older answer
+omits `topics`, the client derives them from `syncTopics`, `pluginTopics` and
+`impersonationTopic`.
 
 The mobile app subscribes **directly** to the Mercure hub — no BFF —
 via `react-native-sse`, which is an XHR-backed `EventSource`
@@ -222,8 +228,8 @@ Mercure cookie instead.
    and opens again on return) and not in the CMS preview, call
    `GET /cms-api/v1/auth/events`, signed in or as a guest.
 2. Open an SSE connection to the hub with one `topic=` parameter per
-   `syncTopics` entry (and the `Authorization: Bearer ${token}` header when
-   there is a token).
+   handled granted topic (and the `Authorization: Bearer ${token}` header when
+   there is a token). The grants are stored for `realtimeHost`.
 3. On `changed` (`{ v: 1, tags: [...] }`, names and ids only), merge what
    arrives within a random 0–300 ms delay and read again only what the tags
    name (`services/syncApply.ts`):
@@ -232,7 +238,11 @@ Mercure cookie instead.
    - `navigation` — menus and the page list;
    - `acl` — user data, pages, navigation and lists, and a new bootstrap
      (the groups or roles of the person may have changed, so the topics do);
+   - `activity` — user data and every open page;
+   - `texts` — the system texts;
    - other tags are editor tags and ignored.
+   A `plugin` event is parsed and passed to `dispatchRealtimeEvent`. An
+   `impersonation-status` event reads user data again.
 4. On error, exponential backoff (1s → 2s → … → 30s capped). Reset on
    the next successful `open`.
 5. ~30 seconds before the subscriber JWT expires, reconnect with a
@@ -296,7 +306,8 @@ not-yet-allow-listed dev preview).
 | `tpfwb.refresh_token`               | `expo-secure-store` (Keychain on iOS, EncryptedSharedPreferences on Android) | `localStorage` |
 | `tpfwb.server_url` (dev picker)     | `expo-secure-store` | `localStorage` |
 | `tpfwb.language_locale`             | `expo-secure-store` | `localStorage` |
-| `tpfwb.device_token` (push)         | `expo-secure-store` | `localStorage` (unused on web) |
+| `tpfwb.device_token` (Firebase push token) | `expo-secure-store` | `localStorage` (unused on web) |
+| `tpfwb.activity.queue` (queued activity events) | `@react-native-async-storage/async-storage` | same |
 | `tpfwb.dev_mode`                    | `expo-secure-store` | `localStorage` |
 | Persisted React Query cache (`tpfwb.rq`) | `@react-native-async-storage/async-storage` (encrypted only on iOS by default) | not persisted (in-memory only) |
 | Downloaded images (`expo-image` cache, restricted assets included) | device disk + memory cache, emptied on logout / server switch / rejected refresh | no image cache of its own |
@@ -330,7 +341,8 @@ Implementation details:
   query cache + AsyncStorage entry for the React Query persister + the
   `expo-image` disk and memory caches, which hold downloaded restricted
   assets + the files of earlier entry versions the person downloaded
-  (`historyFiles` step). The cache steps live in `services/clientCaches.ts`; every step
+  (`historyFiles` step) + the activity queue (`activityQueue` step,
+  `tpfwb.activity.queue`). The cache steps live in `services/clientCaches.ts`; every step
   runs even when another one fails, and a failing step never stops the
   sign-out.
 

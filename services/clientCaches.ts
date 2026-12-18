@@ -32,6 +32,8 @@ export interface IClientCacheSteps {
     historyFiles: () => Promise<unknown>;
     /** Device storage of the plugins (`tpfwb.plugin.*` keys, every plugin, user and server). */
     pluginStorage: () => Promise<unknown>;
+    /** Queued participant activity events (`tpfwb.activity.queue`). */
+    activityQueue: () => Promise<unknown>;
 }
 
 export type TClientCacheStep = keyof IClientCacheSteps;
@@ -43,6 +45,7 @@ const STEP_ORDER: readonly TClientCacheStep[] = [
     'imageMemory',
     'historyFiles',
     'pluginStorage',
+    'activityQueue',
 ];
 
 /** Run every cache step. Resolves with the names of the steps that threw, in a fixed order. */

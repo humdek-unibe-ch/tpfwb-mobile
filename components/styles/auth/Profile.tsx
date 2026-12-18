@@ -12,6 +12,7 @@ import { Children } from '@/components/renderer/Children';
 import { useAuthStore } from '@/stores/authStore';
 import { logout } from '@/services/authService';
 import { CommunicationPreferences } from '@/components/styles/auth/CommunicationPreferences';
+import { ProfileActivitySwitch } from '@/components/styles/auth/ProfileActivitySwitch';
 import { useAppColors } from '@/hooks/useAppColors';
 
 /**
@@ -26,6 +27,8 @@ export function Profile({ section, values }: IStyleProps): React.ReactElement {
     const communicationDescription = useInterpolatedField(section, 'profile_communication_preferences_description', values) || undefined;
     const notificationsLabel = useInterpolatedField(section, 'profile_receive_notifications_label', values) || undefined;
     const emailsLabel = useInterpolatedField(section, 'profile_receive_emails_label', values) || undefined;
+    const activityShareLabel = useInterpolatedField(section, 'activity_share_label', values);
+    const activityShareDescription = useInterpolatedField(section, 'activity_share_description', values);
     const user = useAuthStore((s) => s.user);
     const colors = useAppColors();
 
@@ -49,6 +52,7 @@ export function Profile({ section, values }: IStyleProps): React.ReactElement {
                 notificationsLabel={notificationsLabel}
                 emailsLabel={emailsLabel}
             />
+            <ProfileActivitySwitch label={activityShareLabel} description={activityShareDescription} />
             <Pressable
                 onPress={() => {
                     void onLogout();

@@ -56,7 +56,7 @@ These rules apply to every documentation change in active TPF Workbench reposito
 
 ## Architecture Rules
 
-- Keep the root provider order from `providers/AppProviders.tsx`: `ErrorBoundary -> ServerProvider -> QueryProvider -> I18nProvider -> ThemeProvider -> AuthProvider -> SessionSyncProvider -> NativeBootstrap -> children`.
+- Keep the root provider order from `providers/AppProviders.tsx`: `ErrorBoundary -> ServerProvider -> QueryProvider -> I18nProvider -> SystemTextsProvider -> ThemeProvider -> AuthProvider -> SessionSyncProvider -> ActivityProvider -> NativeBootstrap and children`.
 - Do not start CMS page/menu queries until server hydration and auth bootstrap are complete.
 - Use Expo Router file routes. CMS pages are fetched by keyword: `home`, `menu`, `profile`, or dynamic `/<keyword>`.
 - Treat this app as a mobile frontend for existing CMS content, not as a CMS editor/admin. Page creation, page configuration, style setup, and content authoring belong to the web/admin/backend side.

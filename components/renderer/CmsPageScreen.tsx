@@ -25,6 +25,8 @@ import { PageNotice } from '@/components/feedback/PageNotice';
 import { usePageContent } from '@/hooks/usePageContent';
 import { usePages } from '@/hooks/usePages';
 import { useAppColors } from '@/hooks/useAppColors';
+import { getActivitySession } from '@/services/activitySession';
+import { pagePrompt, setCurrentPagePrompt } from '@/services/pagePrompt';
 import { useAuthStore } from '@/stores/authStore';
 import { useNavigation } from '@/hooks/useNavigation';
 import { recordLastVisited } from '@/services/navigationService';
@@ -54,6 +56,13 @@ export function CmsPageScreen({
 }: ICmsPageScreenProps): React.ReactElement {
     const searchParams = useLocalSearchParams<Record<string, string>>();
     const routeParams = routeParamsProp ?? searchParams;
+    useEffect(() => {
+        const raw = routeParams.prompt;
+        setCurrentPagePrompt(typeof raw === 'string' ? raw : null);
+        return () => {
+            setCurrentPagePrompt(null);
+        };
+    }, [routeParams.prompt]);
     const { t } = useTranslation();
     const colors = useAppColors();
     const { data: pages } = usePages();
@@ -145,6 +154,23 @@ export function CmsPageScreen({
             lastVisitedRef.current = null;
         });
     }, [accessToken, data, keyword, resolvedPageId]);
+
+    useEffect(() => {
+        const session = getActivitySession();
+        if (!session || !data) {
+            return undefined;
+        }
+        const activity = (data as { activity?: { track?: boolean; page_ref?: string } }).activity;
+        void session.showPage({
+            pageId: data.id,
+            pageRef: activity?.page_ref ?? '',
+            track: activity?.track === true,
+            job: pagePrompt(),
+        });
+        return () => {
+            void session.leavePage();
+        };
+    }, [data?.id, data?.activity?.page_ref, data?.activity?.track, data]);
 
     // Swipe left/right between the sibling pages of the branch tab strip.
     // The pan only activates on a mostly-horizontal drag (activeOffsetX) and

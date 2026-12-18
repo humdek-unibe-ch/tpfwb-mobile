@@ -33,6 +33,11 @@ test('no timer invalidates user data while the app stays in the foreground (P5-A
             /USER_POLL_FALLBACK|useUserDataPollingFallback/,
             `${file.name} must not poll user data`,
         );
+        if (file.name === 'ActivityProvider.tsx') {
+            // The activity queue is sent at most every 30 s; that timer does not read user data.
+            assert.match(file.text, /ACTIVITY_FLUSH_MS/);
+            continue;
+        }
         assert.doesNotMatch(file.text, /setInterval/, `${file.name} must not set an interval`);
     }
 
