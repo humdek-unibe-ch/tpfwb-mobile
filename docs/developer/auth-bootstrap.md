@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-17 (one stream `topics`; activity queue cleared with the other caches).
+Last verified: 2026-12-18 (the signed-in person's id is the public id, D329); 2026-12-17 (one stream `topics`; activity queue cleared with the other caches).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Boot Order
@@ -37,7 +37,8 @@ server URL and the auth bootstrap are settled. The order is fixed:
    cleared. Network/timeout failures keep the refresh token so the next
    launch / next 401 can recover.
 4. **`AuthProvider` Phase 2** fetches `/cms-api/v1/auth/user-data` and
-   stores the user in `useAuthStore`. This step never clears the
+   stores the user in `useAuthStore`. The user-data `id` is the person's
+   public id (UUID v4). This step never clears the
    tokens: the access token is freshly minted, so any 401 here will be
    handled by the apiClient interceptor on the next request.
 5. **`AuthProvider`** flips `useAuthStore.bootstrapped = true`. The
@@ -208,7 +209,7 @@ GET /cms-api/v1/auth/events
 
 `topics` is the list the token grants, each with the event names it carries.
 The app keeps `topics` whose `events` include `changed`, `impersonation-status`
-or `plugin`. `syncTopics` remains `[sync/users/<id>, sync/groups/<id>…, sync/roles/<id>…, sync/public]`
+or `plugin`. `syncTopics` remains `[sync/users/<public id>, sync/groups/<id>…, sync/roles/<id>…, sync/public]`
 for a signed-in person and `[sync/public]` for a guest (`token` is `null` for a
 guest, who needs no subscriber JWT for the public topic). When an older answer
 omits `topics`, the client derives them from `syncTopics`, `pluginTopics` and
@@ -350,7 +351,7 @@ Implementation details:
 
 In dev/preview, the Floating Debug Panel exposes:
 
-- **Auth tab**: `bootstrapped`, has-access-token, current user id.
+- **Auth tab**: `bootstrapped`, has-access-token, current user's public id.
 - **Server tab**: selected URL + the dev-only web preview controls
   (`Device frame`, `Device`, `Orientation`, and `Preview content`).
 - **Queries tab**: every cached key, including the persisted ones.
