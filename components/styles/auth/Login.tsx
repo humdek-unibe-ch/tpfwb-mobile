@@ -79,7 +79,7 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
         if (res.kind === 'ok') {
             router.replace(redirect && redirect !== '/login' ? redirect : '/');
         } else if (res.kind === '2fa') {
-            router.replace({ pathname: '/two-factor', params: { user_id: String(res.userId) } });
+            router.replace({ pathname: '/two-factor', params: { challenge: res.challenge } });
         } else if (res.kind === 'rate-limited') {
             setError(formatRateLimitMessage(alertRateLimited, res.retryAfter));
         } else {

@@ -18,16 +18,10 @@ import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * `validate` finishes the registration flow: the user receives a
- * one-time link `/validate/{user_id}/{token}` and submits a password.
+ * one-time link `/validate/{token}` and submits a password.
  *
- * Route params (issue #30): the `user_id` + `token` this screen reads are the
- * resolved `page_routes` parameters. The deep-link handler (`native/deepLinks.ts`)
- * classifies the incoming `/validate/{user_id}/{token}` link and pushes those
- * snake_case values as Expo Router params, so `useLocalSearchParams` here is the
- * concrete delivery of the page's `route_params` — the param names match the
- * backend route pattern exactly. (For richer parameterized links the same
- * handler calls `pageService.resolvePageByPath()` and forwards the resolved
- * `route_params` the same way.)
+ * The deep-link handler (`native/deepLinks.ts`) classifies `/validate/{token}`
+ * and pushes `token` as an Expo Router param.
  *
  * Built HeroUI-Native-first like `login`/`register`: title, inputs and submit
  * render through the adapter seam (`MobileText`/`MobileInput`/`MobileButton`)
@@ -47,9 +41,8 @@ export function Validate({ section, values }: IStyleProps): React.ReactElement {
     const sharedColor = readField<string>(section, 'btn_save_color');
     const accent = sharedColor ? resolveMantineVariant('filled', sharedColor).accent : colors.primary;
 
-    // Resolved page_routes params (`user_id`, `token`) delivered as Expo Router
-    // params by native/deepLinks.ts — see the file docblock (issue #30).
-    const params = useLocalSearchParams<{ user_id?: string; token?: string }>();
+    // The token of `/validate/{token}` delivered as an Expo Router param by native/deepLinks.ts.
+    const params = useLocalSearchParams<{ token?: string }>();
     const [pw, setPw] = useState('');
     const [pw2, setPw2] = useState('');
     const [busy, setBusy] = useState(false);
@@ -59,14 +52,13 @@ export function Validate({ section, values }: IStyleProps): React.ReactElement {
             Alert.alert(t('mobile.validate.error_title'), t('mobile.validate.passwords_mismatch'));
             return;
         }
-        if (!params.user_id || !params.token) {
+        if (!params.token) {
             Alert.alert(t('mobile.validate.error_title'), t('mobile.validate.invalid_link'));
             return;
         }
         setBusy(true);
         try {
             await completeValidation({
-                userId: Number(params.user_id),
                 token: params.token,
                 password: pw,
             });

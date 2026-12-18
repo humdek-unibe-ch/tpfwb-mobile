@@ -27,6 +27,7 @@ import {
     type IForgotPasswordRequest,
     type ILoginRequest,
     type ILoginSuccessResponse,
+    type IResetPasswordRequest,
     type ITwoFactorRequiredResponse,
     type ITwoFactorVerifyRequest,
     type ITwoFactorVerifySuccessResponse,
@@ -49,11 +50,12 @@ import {
     removeAuthScopedQueries,
 } from '@/services/sessionService';
 import { fetchCurrentUser, userDataQueryKey } from '@/services/userService';
+import { loginChallenge } from '@/services/authRequests';
 import { withVisitorLanguage } from '@/services/visitorLanguage';
 
 export type TLoginResult =
     | { kind: 'ok' }
-    | { kind: '2fa'; userId: number }
+    | { kind: '2fa'; challenge: string }
     | TAuthFailure;
 
 export async function login(payload: ILoginRequest): Promise<TLoginResult> {
@@ -66,8 +68,9 @@ export async function login(payload: ILoginRequest): Promise<TLoginResult> {
             { headers: buildMobileClientHeaders(), params: withVisitorLanguage(ENDPOINTS.AUTH.LOGIN, undefined) }
         );
         const data = resp.data.data;
-        if (data && 'requires_2fa' in data && data.requires_2fa) {
-            return { kind: '2fa', userId: data.id_users };
+        const challenge = loginChallenge(data);
+        if (challenge !== null) {
+            return { kind: '2fa', challenge };
         }
         if (data && 'access_token' in data) {
             await commitAuthSuccess(baseURL, data.access_token, data.refresh_token, data.user);
@@ -144,13 +147,9 @@ export async function requestPasswordReset(payload: IForgotPasswordRequest): Pro
 /**
  * Finish registration / set password from a validation link (CMS `validate` style).
  */
-export async function completeValidation(payload: {
-    userId: number;
-    token: string;
-    password: string;
-}): Promise<void> {
+export async function completeValidation(payload: { token: string; password: string }): Promise<void> {
     const baseURL = useServerStore.getState().serverUrl;
-    const url = ENDPOINTS.USER.COMPLETE_VALIDATION(payload.userId, payload.token);
+    const url = ENDPOINTS.USER.COMPLETE_VALIDATION(payload.token);
     await axios.post(
         `${baseURL}${url}`,
         { password: payload.password },
@@ -158,15 +157,29 @@ export async function completeValidation(payload: {
     );
 }
 
+/** Set a new password from a `/reset/<token>` link. */
+export async function completePasswordReset(payload: IResetPasswordRequest): Promise<void> {
+    const baseURL = useServerStore.getState().serverUrl;
+    const url = ENDPOINTS.AUTH.RESET_PASSWORD;
+    await axios.post(`${baseURL}${url}`, payload, {
+        headers: buildMobileClientHeaders(),
+        params: withVisitorLanguage(url, undefined),
+    });
+}
+
 export async function logout(): Promise<void> {
     try {
         const baseURL = useServerStore.getState().serverUrl;
         const accessToken = useAuthStore.getState().accessToken;
         const refreshToken = await secureStore.get(SECURE_STORE_KEYS.REFRESH_TOKEN).catch(() => null);
+        const deviceToken = await secureStore.get(SECURE_STORE_KEYS.DEVICE_TOKEN).catch(() => null);
         if (baseURL && accessToken) {
+            const body: { refresh_token?: string; device_token?: string } = {};
+            if (refreshToken) body.refresh_token = refreshToken;
+            if (deviceToken) body.device_token = deviceToken;
             await axios.post(
                 `${baseURL}${ENDPOINTS.AUTH.LOGOUT}`,
-                refreshToken ? { refresh_token: refreshToken } : undefined,
+                Object.keys(body).length > 0 ? body : undefined,
                 {
                     headers: {
                         Authorization: `Bearer ${accessToken}`,

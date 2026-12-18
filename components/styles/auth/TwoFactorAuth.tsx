@@ -32,19 +32,19 @@ export function TwoFactorAuth({ section, values }: IStyleProps): React.ReactElem
     const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
     const alertFail = useInterpolatedField(section, 'alert_fail', values);
 
-    const params = useLocalSearchParams<{ user_id?: string }>();
+    const params = useLocalSearchParams<{ challenge?: string }>();
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState<string | null>(null);
 
     const onSubmit = async (): Promise<void> => {
-        if (!params.user_id) {
-            setErr('Missing user id');
+        if (!params.challenge) {
+            setErr(alertFail || t('mobile.error_screen.title'));
             return;
         }
         setBusy(true);
         setErr(null);
-        const res = await verifyTwoFactor({ id_users: Number(params.user_id), code });
+        const res = await verifyTwoFactor({ challenge: params.challenge, code });
         setBusy(false);
         if (res.kind === 'ok') router.replace('/');
         else if (res.kind === 'rate-limited') setErr(formatRateLimitMessage(alertRateLimited, res.retryAfter));

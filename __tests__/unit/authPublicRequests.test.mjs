@@ -50,12 +50,12 @@ test('requestPasswordReset posts email to FORGOT_PASSWORD', () => {
 test('completeValidation posts password to USER.COMPLETE_VALIDATION', () => {
     const source = read('services/authService.ts');
     const fn = source.slice(source.indexOf('export async function completeValidation'));
-    assert.match(fn, /ENDPOINTS\.USER\.COMPLETE_VALIDATION\(payload\.userId, payload\.token\)/);
+    assert.match(fn, /ENDPOINTS\.USER\.COMPLETE_VALIDATION\(payload\.token\)/);
     assert.match(fn, /\{\s*password:\s*payload\.password\s*\}/);
     assert.match(fn, /buildMobileClientHeaders\s*\(/);
     assert.equal(
-        ENDPOINTS.USER.COMPLETE_VALIDATION(9, 'tok'),
-        '/cms-api/v1/validate/9/tok/complete',
+        ENDPOINTS.USER.COMPLETE_VALIDATION('tok'),
+        '/cms-api/v1/validate/tok/complete',
     );
     assert.doesNotMatch(read('components/styles/auth/Validate.tsx'), /\baxios\b/);
     assert.match(read('components/styles/auth/Validate.tsx'), /completeValidation\(/);
