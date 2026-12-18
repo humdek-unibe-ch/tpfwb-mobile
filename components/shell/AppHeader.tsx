@@ -19,6 +19,7 @@ import Constants from 'expo-constants';
 
 import { useAuthStore } from '@/stores/authStore';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { AccountMenu } from './AccountMenu';
 
 interface IAppHeaderProps {
@@ -28,6 +29,7 @@ interface IAppHeaderProps {
 
 export function AppHeader({ onOpenDrawer, showDrawer = true }: IAppHeaderProps): React.ReactElement {
     const user = useAuthStore((s) => s.user);
+    const t = useSystemText();
     const colors = useAppColors();
     const appName = Constants.expoConfig?.name ?? 'TPF Workbench';
     const [menuOpen, setMenuOpen] = useState(false);
@@ -53,7 +55,7 @@ export function AppHeader({ onOpenDrawer, showDrawer = true }: IAppHeaderProps):
                     <Pressable
                         onPress={onOpenDrawer}
                         accessibilityRole="button"
-                        accessibilityLabel="Open menu"
+                        accessibilityLabel={t('mobile.menu.open')}
                         hitSlop={8}
                     >
                         <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{'\u2630'}</Text>

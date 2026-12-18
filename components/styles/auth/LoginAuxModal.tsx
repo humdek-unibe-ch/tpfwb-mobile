@@ -23,6 +23,7 @@ import { LoadingScreen } from '@/components/feedback/LoadingScreen';
 import { PageRenderer } from '@/components/renderer/PageRenderer';
 import { usePageContent } from '@/hooks/usePageContent';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 interface ILoginAuxModalProps {
     /** CMS keyword of the target page (e.g. `reset-password`, `register`). */
@@ -65,6 +66,7 @@ function AuxPageBody({ keyword }: { keyword: string }): React.ReactElement {
 
 export function LoginAuxModal({ keyword, title, onClose }: ILoginAuxModalProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const visible = keyword !== null;
 
     return (
@@ -86,7 +88,7 @@ export function LoginAuxModal({ keyword, title, onClose }: ILoginAuxModalProps):
                     <Pressable
                         onPress={onClose}
                         accessibilityRole="button"
-                        accessibilityLabel="Close"
+                        accessibilityLabel={t('mobile.common.close')}
                         hitSlop={10}
                         style={({ pressed }) => ({
                             width: 32,

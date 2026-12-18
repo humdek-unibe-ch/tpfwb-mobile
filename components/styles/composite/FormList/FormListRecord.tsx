@@ -7,6 +7,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import type { IFormListSelected, IFormListState, IFormStaleVersionData } from '@tpfwb/shared';
 
 import { BasicStyle } from '@/components/renderer/BasicStyle';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import type { TSectionLike } from '@/components/renderer/types';
 import { FormListFormContext, type IFormListFormContext } from '../../forms/FormListFormContext';
 
@@ -104,6 +105,7 @@ function Conflict({ conflict, pageId, sectionId, onKeep, onReload, palette, text
 
 /** One record, read-only: each configured column as a label and its value. */
 function RecordView({ state, selected, palette, text }: { state: IFormListState; selected: IFormListSelected; palette: IListPalette; text: TFormListText }): React.ReactElement {
+    const t = useSystemText();
     return (
         <View style={{ gap: 12 }} testID="form-list-record-view">
             {state.columns.map((column) => (
@@ -113,7 +115,7 @@ function RecordView({ state, selected, palette, text }: { state: IFormListState;
                 </View>
             ))}
             <View style={styles.cell}>
-                <Text style={[styles.detailLabel, { color: palette.textMuted }]}>Entry date</Text>
+                <Text style={[styles.detailLabel, { color: palette.textMuted }]}>{t('mobile.list.entry_date')}</Text>
                 <ListText palette={palette}>{formatEntryDate(selected.entry_date)}</ListText>
             </View>
         </View>

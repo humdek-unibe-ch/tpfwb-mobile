@@ -58,6 +58,7 @@ import { PreviewSyncBridge } from '@/components/preview/PreviewSyncBridge';
 import { ClientUpdateAvailableBanner } from '@/components/feedback/ClientUpdateAvailableBanner';
 import { ClientUpdateRequiredScreen } from '@/components/feedback/ClientUpdateRequiredScreen';
 import { ErrorScreen } from '@/components/feedback/ErrorScreen';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { LoadingScreen } from '@/components/feedback/LoadingScreen';
 import { PluginVersionMismatchBanner } from '@/components/plugin-runtime/PluginVersionMismatchBanner';
 import { useClientUpdateRequired } from '@/hooks/useClientUpdateRequired';
@@ -263,6 +264,7 @@ function ServerStatusGate({
     canSwitchServers,
     serverUrl,
 }: IServerStatusGateProps): React.ReactElement {
+    const t = useSystemText();
     const router = useRouter();
     const pathname = usePathname();
     const inDev = (useSegments() as readonly string[])[0] === '(dev)';
@@ -282,7 +284,7 @@ function ServerStatusGate({
     if (health.error) {
         return (
             <ErrorScreen
-                title="Cannot reach selected server"
+                title={t('mobile.server.unreachable')}
                 message={`${serverUrl ?? ''}\n\n${health.error.message}`}
                 onRetry={() => {
                     void health.refetch();

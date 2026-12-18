@@ -26,6 +26,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CmsPageScreen } from '@/components/renderer/CmsPageScreen';
 import { findPageByKeyword, getPageLabel } from '@/services/navigationUtils';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { usePages } from '@/hooks/usePages';
 import { usePageModalStore } from '@/stores/pageModalStore';
 
@@ -35,6 +36,7 @@ export function PageModalHost(): React.ReactElement | null {
     const params = usePageModalStore((s) => s.params);
     const close = usePageModalStore((s) => s.close);
     const colors = useAppColors();
+    const t = useSystemText();
     const { data: pages } = usePages();
 
     if (!keyword) return null;
@@ -77,7 +79,7 @@ export function PageModalHost(): React.ReactElement | null {
                         <Pressable
                             onPress={close}
                             accessibilityRole="button"
-                            accessibilityLabel="Close page"
+                            accessibilityLabel={t('mobile.page.close')}
                             hitSlop={8}
                             style={{
                                 width: 32,

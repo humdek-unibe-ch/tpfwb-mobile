@@ -13,6 +13,7 @@ import { useFormContextSafe } from './FormContext';
 import { FieldShell } from './_FieldShell';
 import { validateFile } from './_fileValidation';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * FileInput — functional media picker built on `expo-image-picker`. It enforces
@@ -28,6 +29,7 @@ import { useAppColors } from '@/hooks/useAppColors';
  */
 export function FileInput({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const name = readField<string>(section, 'name') ?? '';
     const label = useInterpolatedField(section, 'label', values);
     const description = useInterpolatedField(section, 'description', values);
@@ -113,7 +115,7 @@ export function FileInput({ section, values }: IStyleProps): React.ReactElement 
                                 form?.setValue(name, JSON.stringify({ remove: true }));
                             }}
                             accessibilityRole="button"
-                            accessibilityLabel="Remove file"
+                            accessibilityLabel={t('mobile.file.remove')}
                             hitSlop={8}
                         >
                             <Text style={{ color: colors.textFaint, fontSize: 18 }}>{'\u00d7'}</Text>

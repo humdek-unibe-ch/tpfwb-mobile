@@ -23,6 +23,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View, type NativeSyntheticEvent, type TextInputSelectionChangeEventData } from 'react-native';
 
 import type { IStyleProps } from '@/components/renderer/types';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { parseInlineRich } from '@/components/renderer/sanitizeContent';
@@ -50,6 +51,7 @@ const TOOLBAR: IToolbarButton[] = [
 
 export function RichTextEditor({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const name = readField<string>(section, 'name') ?? '';
     const label = useInterpolatedField(section, 'label', values);
     const description = useInterpolatedField(section, 'description', values);
@@ -158,7 +160,7 @@ export function RichTextEditor({ section, values }: IStyleProps): React.ReactEle
                     {previewNodes.length > 0 ? (
                         <InlineText nodes={previewNodes} linkColor={colors.primary} style={{ color: colors.text }} />
                     ) : (
-                        <Text style={{ color: colors.textFaint, fontStyle: 'italic' }}>Nothing to preview yet.</Text>
+                        <Text style={{ color: colors.textFaint, fontStyle: 'italic' }}>{t('mobile.editor.nothing_to_preview')}</Text>
                     )}
                 </View>
             ) : null}

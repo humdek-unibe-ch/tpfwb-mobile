@@ -3,6 +3,8 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { Text, View } from 'react-native';
+
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import type { IFormListHistoricalFile, TFormListChange } from '@tpfwb/shared';
 
 import type { IChangeVersions } from '@/services/formListFiles';
@@ -96,6 +98,7 @@ interface IFormListChangesProps {
  * not only a colour.
  */
 export function FormListChanges({ changes, palette, text, versions, onDownload, busyKey }: IFormListChangesProps): React.ReactElement {
+    const t = useSystemText();
     if (changes.length === 0) {
         return <ListText palette={palette} muted>{text.nothingChanged}</ListText>;
     }
@@ -116,7 +119,7 @@ export function FormListChanges({ changes, palette, text, versions, onDownload, 
                     {change.kind === 'file' ? (
                         <>
                             <FormListFiles
-                                label="Before"
+                                label={t('mobile.list.before')}
                                 files={change.before_files}
                                 version={versions?.before ?? null}
                                 fieldKey={change.field_key}
@@ -127,7 +130,7 @@ export function FormListChanges({ changes, palette, text, versions, onDownload, 
                                 busyKey={busyKey}
                             />
                             <FormListFiles
-                                label="After"
+                                label={t('mobile.list.after')}
                                 files={change.after_files}
                                 version={versions?.after ?? null}
                                 fieldKey={change.field_key}
@@ -140,10 +143,10 @@ export function FormListChanges({ changes, palette, text, versions, onDownload, 
                         </>
                     ) : (
                         <>
-                            <ListText palette={palette}>{`Before: ${change.before === null ? 'empty' : change.before}`}</ListText>
-                            <ListText palette={palette}>{`After: ${change.after === null ? 'empty' : change.after}`}</ListText>
+                            <ListText palette={palette}>{`${t('mobile.list.before')}: ${change.before === null ? 'empty' : change.before}`}</ListText>
+                            <ListText palette={palette}>{`${t('mobile.list.after')}: ${change.after === null ? 'empty' : change.after}`}</ListText>
                             {change.truncated ? (
-                                <ListText palette={palette} muted size={13}>The value is shown shortened.</ListText>
+                                <ListText palette={palette} muted size={13}>{t('mobile.list.value_shortened')}</ListText>
                             ) : null}
                         </>
                     )}

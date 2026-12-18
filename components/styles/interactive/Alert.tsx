@@ -11,6 +11,7 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { mobileStyleProps } from '@/components/ui/mobileStyleProps';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * Alert — renders the HeroUI Native `Alert` compound (status indicator + title +
@@ -25,6 +26,7 @@ export function Alert({ section, values }: IStyleProps): React.ReactElement | nu
     const resolved = mobileStyleProps(section);
     const closable = readBooleanField(section, 'closable', false);
     const colors = useAppColors();
+    const t = useSystemText();
     const [dismissed, setDismissed] = useState(false);
     const heading = title;
 
@@ -41,7 +43,7 @@ export function Alert({ section, values }: IStyleProps): React.ReactElement | nu
             {closable ? (
                 <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Dismiss"
+                    accessibilityLabel={t('mobile.common.dismiss')}
                     onPress={() => setDismissed(true)}
                     hitSlop={8}
                     style={{ paddingHorizontal: 4, paddingVertical: 2 }}
