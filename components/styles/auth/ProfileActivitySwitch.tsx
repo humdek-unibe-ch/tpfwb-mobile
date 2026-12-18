@@ -5,10 +5,11 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Profile switch "Share my activity". Shown only when `activity.choice` is
  * `opt_in` or `opt_out`. A press sends `{ share }` to the preference route.
+ * The switch stands in one row with its label.
  */
 
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { activitySwitchVisible } from '@/components/renderer/activityTap';
 import { saveActivityPreference } from '@/services/activityService';
@@ -48,17 +49,40 @@ export function ProfileActivitySwitch({
     };
 
     return (
-        <View style={{ marginTop: 16 }} accessible accessibilityLabel={label}>
-            <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{label}</Text>
-            <Text style={{ color: colors.textMuted, marginTop: 4 }}>{description}</Text>
-            <Switch
-                value={share}
-                disabled={saving}
-                onValueChange={(next) => {
-                    void onChange(next);
-                }}
-                accessibilityLabel={label}
-            />
+        <View style={styles.container}>
+            <View style={styles.row}>
+                <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+                <Switch
+                    value={share}
+                    disabled={saving}
+                    onValueChange={(next) => {
+                        void onChange(next);
+                    }}
+                    accessibilityLabel={label}
+                />
+            </View>
+            <Text style={[styles.description, { color: colors.textMuted }]}>{description}</Text>
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        marginTop: 16,
+        gap: 8,
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: 4,
+    },
+    label: {
+        fontSize: 15,
+        flexShrink: 1,
+        paddingRight: 12,
+    },
+    description: {
+        fontSize: 13,
+    },
+});

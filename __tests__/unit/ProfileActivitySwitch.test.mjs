@@ -50,3 +50,10 @@ test('Profile shows the activity switch and reads the style fields', () => {
     assert.match(sw, /activitySwitchVisible/);
     assert.match(sw, /saveActivityPreference/);
 });
+
+test('the switch stands beside its label', () => {
+    const sw = read('components/styles/auth/ProfileActivitySwitch.tsx');
+    assert.match(sw, /flexDirection: 'row'/);
+    assert.match(sw, /justifyContent: 'space-between'/);
+});
+
