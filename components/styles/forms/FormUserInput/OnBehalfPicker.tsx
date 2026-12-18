@@ -5,8 +5,8 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Participant picker for on-behalf writes (contract C6). Shown when the form
  * has `allow_on_behalf` and the signed-in person holds `form.on_behalf`. Search
- * and paging go through `GET /users/managed`; the chosen id is sent as
- * `on_behalf_of_user_id` on save.
+ * and paging go through `GET /users/managed`; the chosen public id is sent as
+ * `on_behalf_of` on save.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -22,6 +22,7 @@ import {
 import type { IManagedUserItem } from '@tpfwb/shared';
 
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { searchManagedUsers } from '@/services/managedUsersService';
 
 const PAGE_SIZE = 20;
@@ -29,8 +30,8 @@ const SEARCH_WAIT_MS = 350;
 
 export interface IOnBehalfPickerProps {
     /** The participant chosen for this write, or null when writing as oneself. */
-    value: number | null;
-    onChange: (userId: number | null) => void;
+    value: string | null;
+    onChange: (userId: string | null) => void;
     /** Labels; English defaults when the app has no translation yet. */
     labels: {
         title: string;
@@ -52,6 +53,7 @@ export interface IOnBehalfPickerProps {
  */
 export function OnBehalfPicker({ value, onChange, labels }: IOnBehalfPickerProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [debounced, setDebounced] = useState('');
@@ -187,7 +189,7 @@ export function OnBehalfPicker({ value, onChange, labels }: IOnBehalfPickerProps
                         </Pressable>
 
                         {busy ? (
-                            <ActivityIndicator color={colors.primary} accessibilityLabel="Loading" />
+                            <ActivityIndicator color={colors.primary} accessibilityLabel={t('mobile.common.loading')} />
                         ) : null}
                         {failed ? (
                             <Text style={{ color: colors.danger ?? '#c92a2a' }}>{labels.loadFailed}</Text>

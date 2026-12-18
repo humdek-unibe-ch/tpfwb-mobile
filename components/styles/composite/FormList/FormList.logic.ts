@@ -262,7 +262,7 @@ export function cellOf(values: Record<string, TFormListCellValue>, column: IForm
  * the first column that has text, cut to 60 characters, else `Entry <id>` (in the list's words).
  */
 export function rowLabel(
-    row: { record_id: number; values: Record<string, TFormListCellValue> },
+    row: { record_id: string; values: Record<string, TFormListCellValue> },
     columns: readonly IFormListColumn[],
     words: TListCellWords = englishCellWords(),
 ): string {
@@ -454,7 +454,7 @@ export function resolveListFormSection<T extends IListFormSection>(
 
 interface IPanelInput {
     mode: TFormListMode | null;
-    openRecord: number | null;
+    openRecord: string | null;
     /** The record being edited, frozen when it was opened. */
     frozen: IFormListSelected | null;
     selected: IFormListSelected | null;
@@ -498,7 +498,7 @@ export function resolvePanel(input: IPanelInput): TFormListPanel | null {
 export function nextFrozen(
     current: IFormListSelected | null,
     mode: TFormListMode | null,
-    openRecord: number | null,
+    openRecord: string | null,
     selected: IFormListSelected | null,
 ): IFormListSelected | null {
     if (mode === 'edit' && openRecord !== null) {
@@ -767,8 +767,8 @@ interface IRevisionLike {
     operation: TRevisionOperationKey | string;
     source: TRevisionSourceKey | string;
     actor_kind?: TRevisionActorKindKey | string | null;
-    actor: { id: number; name: string | null } | null;
-    impersonated_by: { id: number; name: string | null } | null;
+    actor: { name: string | null; is_self: boolean } | null;
+    impersonated_by: null;
     restored_from_version: number | null;
 }
 
@@ -794,7 +794,7 @@ function wordOf<TMap extends Record<string, keyof TDescribeRevisionText>>(
 }
 
 function actorName(
-    actor: { id: number; name: string | null } | null,
+    actor: { name: string | null; is_self: boolean } | null,
     text: TDescribeRevisionText,
 ): string {
     if (actor === null) {
@@ -803,7 +803,7 @@ function actorName(
     if (actor.name !== null && actor.name !== '') {
         return actor.name;
     }
-    return text.historyUserFallback.replace('{{id}}', String(actor.id));
+    return text.historyUnknownActor;
 }
 
 /**

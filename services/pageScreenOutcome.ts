@@ -48,7 +48,7 @@ export function pageScreenOutcome(state: {
 
 /**
  * Where the login screen returns to (D307): the page with the parameters of its address, so a record page
- * (`/news-record?record_id=7`) opens the same record again and not the page without one.
+ * (`/news-record?record_id=<uuid>`) opens the same record again and not the page without one.
  */
 export function pageReturnPath(keyword: string, params: Readonly<Record<string, string | string[] | undefined>>): string {
     const query = new URLSearchParams();

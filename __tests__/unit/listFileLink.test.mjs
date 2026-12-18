@@ -23,10 +23,10 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 
 test('parseListFileHref reads section, record, field, page_id and index', () => {
-    const href = '/lists/12/records/34/files/doc?page_id=5&index=1';
+    const href = '/lists/12/records/3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19/files/doc?page_id=5&index=1';
     assert.deepEqual(parseListFileHref(href), {
         sectionId: 12,
-        recordId: 34,
+        recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19',
         fieldKey: 'doc',
         pageId: 5,
         index: 1,
@@ -35,7 +35,7 @@ test('parseListFileHref reads section, record, field, page_id and index', () => 
 });
 
 test('parseListFileHref accepts encoded field keys and cms-api prefix', () => {
-    const href = '/cms-api/v1/lists/9/records/8/files/section_12%2F..?page_id=3&index=0';
+    const href = '/cms-api/v1/lists/9/records/4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20/files/section_12%2F..?page_id=3&index=0';
     const parsed = parseListFileHref(href);
     assert.ok(parsed);
     assert.equal(parsed.sectionId, 9);
@@ -52,12 +52,12 @@ test('parseListFileHref rejects ordinary http links', () => {
 test('currentFileRequest uses the shared CURRENT_FILE route', () => {
     const { url, params } = currentFileRequest({
         sectionId: 311,
-        recordId: 41,
+        recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19',
         fieldKey: 'portrait',
         pageId: 7,
         index: 0,
     });
-    assert.equal(url, ENDPOINTS.LISTS.CURRENT_FILE(311, 41, 'portrait'));
+    assert.equal(url, ENDPOINTS.LISTS.CURRENT_FILE(311, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'portrait'));
     assert.deepEqual(params, { page_id: '7', index: '0' });
 });
 

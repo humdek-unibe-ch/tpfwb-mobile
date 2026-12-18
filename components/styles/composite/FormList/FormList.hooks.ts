@@ -314,7 +314,7 @@ export function useAnnouncer(): { announcement: string; announce: (message: stri
 // -- writes ----------------------------------------------------------------------------------
 
 interface IDeleteRecordVariables {
-    recordId: number;
+    recordId: string;
     /** The version the person saw; the server refuses a stale delete with 409. */
     expectedVersion: number;
 }
@@ -347,7 +347,7 @@ export function useFormListDeleteMutation(pageId: number, sectionId: number) {
 }
 
 interface IQuickActionVariables {
-    recordId: number;
+    recordId: string;
     actionId: string;
     expectedVersion: number;
 }
@@ -385,7 +385,7 @@ export function isStaleError(error: unknown): boolean {
 interface IHistoryTarget {
     pageId: number;
     sectionId: number;
-    recordId: number | null;
+    recordId: string | null;
 }
 
 const HISTORY_PAGE_SIZE = 10;
@@ -395,7 +395,7 @@ function useHistoryScope(target: IHistoryTarget): IFormListHistoryScope {
     // A history read acts on the same page version as the list the person looks at.
     const preview = useWritePreview();
     return useMemo(
-        () => ({ apiBase, account, sectionId: target.sectionId, recordId: target.recordId ?? 0, preview }),
+        () => ({ apiBase, account, sectionId: target.sectionId, recordId: target.recordId ?? '', preview }),
         [apiBase, account, target.sectionId, target.recordId, preview],
     );
 }
@@ -406,7 +406,7 @@ export function useFormListHistory(target: IHistoryTarget, page: number) {
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListHistoryData, unknown>({
         queryKey: formListHistoryKey(scope, page),
-        queryFn: () => fetchFormListHistory(sectionId, recordId as number, {
+        queryFn: () => fetchFormListHistory(sectionId, recordId as string, {
             page_id: pageId,
             page,
             page_size: HISTORY_PAGE_SIZE,
@@ -426,7 +426,7 @@ export function useFormListVersion(target: IHistoryTarget, version: number | nul
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListVersionData, unknown>({
         queryKey: formListVersionKey(scope, version ?? 0),
-        queryFn: () => fetchFormListVersion(sectionId, recordId as number, version as number, pageId, scope.preview === true),
+        queryFn: () => fetchFormListVersion(sectionId, recordId as string, version as number, pageId, scope.preview === true),
         enabled: recordId !== null && version !== null && pageId > 0,
         staleTime: 0,
         gcTime: LIST_GC_MS,
@@ -440,7 +440,7 @@ export function useFormListCompare(target: IHistoryTarget, from: number | null, 
     const { pageId, sectionId, recordId } = target;
     return useQuery<IFormListCompareData, unknown>({
         queryKey: formListCompareKey(scope, from ?? 0, to ?? 0),
-        queryFn: () => fetchFormListCompare(sectionId, recordId as number, {
+        queryFn: () => fetchFormListCompare(sectionId, recordId as string, {
             page_id: pageId,
             from: from as number,
             to: to as number,
@@ -454,7 +454,7 @@ export function useFormListCompare(target: IHistoryTarget, from: number | null, 
 }
 
 interface IRestoreVariables extends Omit<IFormListRestoreRequest, 'page_id'> {
-    recordId: number;
+    recordId: string;
 }
 
 /**

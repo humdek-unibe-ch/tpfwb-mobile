@@ -15,6 +15,7 @@ import {
 } from '@tpfwb/shared';
 
 import { useWritePreview } from '@/hooks/useWritePreview';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { downloadHistoricalFile } from '@/services/formListFileDownload';
 import {
     fileVersionsOfComparison,
@@ -46,7 +47,7 @@ import {
 interface IFormListHistoryProps {
     pageId: number;
     sectionId: number;
-    recordId: number;
+    recordId: string;
     /** The viewer may change the record, so restoring a version is offered. */
     canRestore: boolean;
     /** A restore was applied: the caller refreshes what it shows and says so. */
@@ -72,6 +73,7 @@ function Loading({ palette, text }: { palette: IListPalette; text: TFormListText
  * restore never rewinds history; it is a new version.
  */
 export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRestored, palette, text }: IFormListHistoryProps): React.ReactElement {
+    const systemText = useSystemText();
     const target = { pageId, sectionId, recordId };
     const [page, setPage] = useState(1);
     const [picked, setPicked] = useState<number[]>([]);
@@ -260,7 +262,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                     {version.error ? <ListBanner tone="error" palette={palette}>{text.loadFailed}</ListBanner> : null}
                     {version.data ? (
                         <View style={styles.section}>
-                            <ListText palette={palette} bold>What this version changed</ListText>
+                            <ListText palette={palette} bold>{systemText('mobile.list.version_changes')}</ListText>
                             <FormListChanges
                                 changes={version.data.revision.changes}
                                 palette={palette}
@@ -269,7 +271,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                 onDownload={download}
                                 busyKey={downloading}
                             />
-                            <ListText palette={palette} bold>The entry after this version</ListText>
+                            <ListText palette={palette} bold>{systemText('mobile.list.entry_after_version')}</ListText>
                             {version.data.state.fields.map((field) => (
                                 <View key={`${field.field_key}-${field.language_id}`} style={styles.cell}>
                                     <Text style={[styles.detailLabel, { color: palette.textMuted }]}>{field.field_label ?? field.field_key}</Text>
@@ -278,7 +280,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                             <ListText palette={palette}>-</ListText>
                                         ) : (
                                             <FormListFiles
-                                                label="Files"
+                                                label={systemText('mobile.list.files')}
                                                 files={field.files}
                                                 version={detail}
                                                 fieldKey={field.field_key}
@@ -344,7 +346,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
 interface IRestoreDialogProps {
     pageId: number;
     sectionId: number;
-    recordId: number;
+    recordId: string;
     version: number;
     currentVersion: number;
     palette: IListPalette;

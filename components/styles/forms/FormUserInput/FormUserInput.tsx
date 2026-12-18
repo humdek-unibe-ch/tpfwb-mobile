@@ -107,7 +107,7 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
     const confirmSubmit = readBooleanField(section, 'confirm_submit', false);
     const confirmMessage = useInterpolatedField(section, 'confirm_message', values) || t('mobile.form_user_input.confirm_message');
     const [confirmOpen, setConfirmOpen] = useState(false);
-    const [onBehalfOfUserId, setOnBehalfOfUserId] = useState<number | null>(null);
+    const [onBehalfOfUserId, setOnBehalfOfUserId] = useState<string | null>(null);
     const colors = useAppColors();
     const permissions = useAuthStore((s) => s.user?.permissions);
     const allowOnBehalf = readBooleanField(section, 'allow_on_behalf', false);

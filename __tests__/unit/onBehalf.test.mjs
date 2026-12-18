@@ -37,38 +37,38 @@ test('managed users query caps page_size at 50 and keeps search/page/group_ids (
     assert.equal(ENDPOINTS.USERS.MANAGED, '/cms-api/v1/users/managed');
 });
 
-test('submit and update send on_behalf_of_user_id on JSON and multipart (P7-A1)', () => {
+test('submit and update send on_behalf_of on JSON and multipart (P7-A1)', () => {
     const json = buildSubmitRequest({
         section_id: 12,
         page_id: 4,
         form_data: { title: 'Hi' },
-        on_behalf_of_user_id: 77,
+        on_behalf_of: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52',
     });
     assert.equal(json.method, 'post');
     assert.equal(json.body.kind, 'json');
-    assert.equal(json.body.data.on_behalf_of_user_id, 77);
+    assert.equal(json.body.data.on_behalf_of, '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52');
 
     const multipart = buildUpdateRequest(
         {
             section_id: 12,
             page_id: 4,
             form_data: { title: 'Hi' },
-            update_based_on: { record_id: 5 },
+            update_based_on: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' },
             expected_version: 2,
-            on_behalf_of_user_id: 77,
+            on_behalf_of: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52',
         },
         { photo: { uri: 'file:///a.jpg', name: 'a.jpg', mimeType: 'image/jpeg' } },
     );
     assert.equal(multipart.body.kind, 'multipart');
-    const part = multipart.body.parts.find((item) => item.name === 'on_behalf_of_user_id');
-    assert.deepEqual(part, { name: 'on_behalf_of_user_id', value: '77' });
+    const part = multipart.body.parts.find((item) => item.name === 'on_behalf_of');
+    assert.deepEqual(part, { name: 'on_behalf_of', value: '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52' });
 });
 
 test('history describes on-behalf writes and keeps door words from i18n defaults (P7-A2)', () => {
     const base = {
         operation: 'update',
         source: 'form',
-        actor: { id: 7, name: 'Ada' },
+        actor: { name: 'Ada', is_self: false },
         impersonated_by: null,
         restored_from_version: null,
     };
@@ -107,7 +107,7 @@ test('FormUserInput shows the picker when allow_on_behalf and form.on_behalf hol
     assert.match(source, /allow_on_behalf/);
     assert.match(source, /form\.on_behalf/);
     assert.match(source, /OnBehalfPicker/);
-    assert.match(source, /on_behalf_of_user_id|onBehalfOfUserId/);
+    assert.match(source, /on_behalf_of|onBehalfOfUserId/);
 });
 
 test('plugin host bridge implements users.searchManaged (P7-A3)', () => {

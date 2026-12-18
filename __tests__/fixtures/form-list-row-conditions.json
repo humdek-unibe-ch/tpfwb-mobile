@@ -88,7 +88,7 @@
     },
     "rows": [
       {
-        "record_id": 101,
+        "record_id": "101",
         "entry_date": "2026-01-01 10:00:00",
         "version": 1,
         "values": {
@@ -184,7 +184,7 @@
         ]
       },
       {
-        "record_id": 103,
+        "record_id": "103",
         "entry_date": "2026-01-01 10:00:00",
         "version": 1,
         "values": {
@@ -400,7 +400,7 @@
         ]
       },
       {
-        "record_id": 105,
+        "record_id": "105",
         "entry_date": "2026-01-01 10:00:00",
         "version": 1,
         "values": {

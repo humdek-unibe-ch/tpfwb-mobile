@@ -20,7 +20,7 @@ import type { TSystemText } from '@/services/systemTexts';
 /** Which file of which version is wanted. */
 export interface IHistoricalFileTarget {
     sectionId: number;
-    recordId: number;
+    recordId: string;
     /** The version the file belongs to: the state of the record AFTER this version holds it. */
     version: number;
     fieldKey: string;

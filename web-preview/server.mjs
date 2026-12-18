@@ -104,7 +104,7 @@ export const ALLOWED_FORM_ROUTES = {
  * for `form_list_quick_action_v1` and `form_list_restore_v1`.
  */
 const LIST_WRITE_ROUTE =
-    /^\/cms-api\/v\d+\/lists\/\d+\/records\/\d+\/(actions\/[a-z][a-z0-9_]{0,31}|restore)$/;
+    /^\/cms-api\/v\d+\/lists\/\d+\/records\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/(actions\/[a-z][a-z0-9_]{0,31}|restore)$/;
 
 /**
  * @param {string} backendPath path beginning with `/cms-api/...` (may include `?query`)

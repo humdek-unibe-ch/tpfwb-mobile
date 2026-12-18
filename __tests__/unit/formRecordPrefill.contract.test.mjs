@@ -25,7 +25,7 @@ const formSource = readFileSync(
 const FIXTURE = {
     section_data: [
         {
-            record_id: 42,
+            record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19',
             id_users: 3,
             user_name: 'qa.user',
             id_languages: 1,
@@ -43,7 +43,7 @@ const FIXTURE = {
 test('shared parseFormRecordPrefill returns the canonical fixture result', () => {
     const prefill = parseFormRecordPrefill(FIXTURE);
     assert.deepEqual(prefill, {
-        recordId: 42,
+        recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19',
         values: { title: 'Hello', notes: 'plain' },
     });
     assert.deepEqual(flattenFormRecordPrefillValues(prefill.values), {
@@ -65,11 +65,11 @@ test('FormUserInput hands the plain values of a list to the parser as a row with
 
     // A row without a language holds the cells that have no language, translatable or not.
     const prefill = parseFormRecordPrefill({
-        section_data: [{ record_id: 9, id_languages: null, title: 'Hallo', notes: 'plain' }],
+        section_data: [{ record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', id_languages: null, title: 'Hallo', notes: 'plain' }],
         children: [
             { name: { content: 'title' }, translatable: { content: '1' } },
             { name: { content: 'notes' }, translatable: { content: '0' } },
         ],
     });
-    assert.deepEqual(prefill, { recordId: 9, values: { title: 'Hallo', notes: 'plain' } });
+    assert.deepEqual(prefill, { recordId: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', values: { title: 'Hallo', notes: 'plain' } });
 });

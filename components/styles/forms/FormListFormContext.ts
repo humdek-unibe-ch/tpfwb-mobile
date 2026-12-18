@@ -18,7 +18,7 @@ import type { IFormStaleVersionData } from '@tpfwb/shared';
 
 /** The result of a save the list was told about. */
 export interface IFormListFormSaved {
-    recordId: number | null;
+    recordId: string | null;
     /** The record's version after the save; null when the server did not say. */
     version: number | null;
     /** True for a new record, false for a change to an existing one. */
@@ -27,7 +27,7 @@ export interface IFormListFormSaved {
 
 export interface IFormListFormContext {
     /** The record being edited; null when a new record is created. */
-    recordId: number | null;
+    recordId: string | null;
     /** The rows the server sent to prefill the form (`selected.form_values`); null when there is nothing to prefill. */
     prefill: Record<string, unknown> | unknown[] | null;
     /** The record version the save is based on; null when a new record is created. */

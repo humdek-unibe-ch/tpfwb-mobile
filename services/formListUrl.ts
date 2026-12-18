@@ -19,7 +19,7 @@ export interface IFormListStateRequest {
     /** Preview mode of an authorized editor. */
     preview?: boolean;
     /**
-     * The declared route parameters of the page (`page.route_params`, e.g. `{ record_id: '3' }`). A record
+     * The declared route parameters of the page (`page.route_params`, e.g. `{ record_id: '<uuid>' }`). A record
      * template can read `{{route.record_id}}`; the server checks them against the routes of that page.
      */
     route?: Readonly<Record<string, string | undefined>> | null;
@@ -34,7 +34,7 @@ export function formListStateUrl(sectionId: number, request: IFormListStateReque
     if (request.preview) {
         parts.push('preview=1');
     }
-    // Already percent-encoded (`route%5Brecord_id%5D=3`), sorted by name, limited like the server limits it.
+    // Already percent-encoded (`route%5Brecord_id%5D=<uuid>`), sorted by name, limited like the server limits it.
     const route = formListRouteQuery(request.route);
     if (route !== '') {
         parts.push(route);

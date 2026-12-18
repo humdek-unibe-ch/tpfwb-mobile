@@ -34,7 +34,7 @@ const recordState = {
         export: false,
         language_preview: false,
     },
-    rows: [{ record_id: 7, sections: [] }],
+    rows: [{ record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', sections: [] }],
     pagination: { page: 1, page_size: 1, total: 1, total_pages: 1 },
     selected: null,
 };

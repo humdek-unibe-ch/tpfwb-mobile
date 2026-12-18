@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
 
 /** The version a save returned, with the record it belongs to. */
 export interface ISavedRecordVersion {
-    recordId: number;
+    recordId: string;
     version: number;
 }
 
@@ -22,7 +22,7 @@ export interface ISaveVersionInput {
     insideList: boolean;
     /** The version of the record the list opened (inside a list). */
     listVersion: number | null;
-    recordId: number;
+    recordId: string;
     /** The version of the record when the page was built (outside a list); `null` when the page offered none. */
     pageVersion: number | null;
     /** What the last successful save of this form returned. */

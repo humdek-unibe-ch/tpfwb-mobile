@@ -35,13 +35,14 @@ import { navigateToPage } from '@/services/pageNavigation';
 import { useWritePreview } from '@/hooks/useWritePreview';
 import type { IPickedFile, TPickedFiles } from '@/services/formRequests';
 import { submitForm, updateForm, type TFormResult } from '@/services/formsService';
+import { pagePrompt } from '@/services/pagePrompt';
 
 interface IUseFormControllerArgs {
     sectionId: number;
     pageId: number;
     formName: string;
     isLog: boolean;
-    existingRecordId?: number | null;
+    existingRecordId?: string | null;
     /**
      * The version of the record when the page was built (outside a list). A save names it; the server refuses a
      * save without one (400) and one based on an old version (409, the draft stays in the form).
@@ -58,10 +59,10 @@ interface IUseFormControllerArgs {
     /** The list that draws this form, when it is the inline form of one. */
     listForm?: IFormListFormContext | null;
     /**
-     * Participant this write is for (contract C6). Sent as `on_behalf_of_user_id`
-     * when set; omitted when writing as oneself.
+     * Participant this write is for (contract C6). Sent as `on_behalf_of`
+     * (the user's public id) when set; omitted when writing as oneself.
      */
-    onBehalfOfUserId?: number | null;
+    onBehalfOfUserId?: string | null;
 }
 
 const NO_FIELDS: readonly IFormFieldInfo[] = [];
@@ -272,12 +273,14 @@ export function useFormController(args: IUseFormControllerArgs): {
         setResultMessage(null);
         setErrors({});
 
+        const prompt = pagePrompt();
         const basePayload = {
             section_id: sectionId,
             page_id: pageId,
             form_data: buildFormData(submitted, fields, insideList),
             ...(preview ? { preview: true } : {}),
-            ...(onBehalfOfUserId !== null ? { on_behalf_of_user_id: onBehalfOfUserId } : {}),
+            ...(onBehalfOfUserId !== null ? { on_behalf_of: onBehalfOfUserId } : {}),
+            ...(prompt !== null ? { prompt } : {}),
         };
 
         let result: TFormResult;
@@ -327,7 +330,7 @@ export function useFormController(args: IUseFormControllerArgs): {
         // Inside a list the list owns what happens next: it closes the form,
         // reads its rows again and says the entry was saved.
         if (onListSaved) {
-            const saved = result.data as { record_id?: number; version?: number } | undefined;
+            const saved = result.data as { record_id?: string; version?: number } | undefined;
             onListSaved({
                 recordId: saved?.record_id ?? existingRecordId,
                 version: typeof saved?.version === 'number' ? saved.version : null,

@@ -7,12 +7,12 @@ SPDX-License-Identifier: MPL-2.0
  * turn it into the authenticated current-file request. The app never builds the
  * path; it only parses what the page already received.
  */
-import { ENDPOINTS } from '@tpfwb/shared';
+import { ENDPOINTS, PUBLIC_ID_PATTERN, isPublicId } from '@tpfwb/shared';
 
 /** Target for downloading the current file of a record (not a historical version). */
 export interface ICurrentFileTarget {
     sectionId: number;
-    recordId: number;
+    recordId: string;
     fieldKey: string;
     pageId: number;
     index: number;
@@ -24,8 +24,11 @@ export interface ICurrentFileTarget {
  * Match `/lists/{section}/records/{record}/files/{field}?page_id=…&index=…`
  * (optional `/cms-api/v1` prefix and absolute URL with the same path).
  */
-const LIST_FILE_HREF =
-    /(?:^|\/)(?:cms-api\/v1\/)?lists\/(\d+)\/records\/(\d+)\/files\/([^/?#]+)(?:\?([^#]*))?$/i;
+const RECORD_ID = PUBLIC_ID_PATTERN.source.replace(/^\^/, '').replace(/\$$/, '');
+const LIST_FILE_HREF = new RegExp(
+    `(?:^|\\/)(?:cms-api\\/v1\\/)?lists\\/(\\d+)\\/records\\/(${RECORD_ID})\\/files\\/([^/?#]+)(?:\\?([^#]*))?$`,
+    'i',
+);
 
 /** True when the href is a section-scoped list-file URL from the server. */
 export function isListFileHref(href: string): boolean {
@@ -56,7 +59,7 @@ export function parseListFileHref(href: string): ICurrentFileTarget | null {
         return null;
     }
     const sectionId = Number(match[1]);
-    const recordId = Number(match[2]);
+    const recordId = match[2];
     const fieldKey = decodeURIComponent(match[3]);
     const query = new URLSearchParams(match[4] ?? '');
     const pageId = Number(query.get('page_id') ?? '');
@@ -64,7 +67,7 @@ export function parseListFileHref(href: string): ICurrentFileTarget | null {
     if (!Number.isFinite(sectionId) || sectionId <= 0) {
         return null;
     }
-    if (!Number.isFinite(recordId) || recordId <= 0) {
+    if (!isPublicId(recordId)) {
         return null;
     }
     if (fieldKey === '') {
