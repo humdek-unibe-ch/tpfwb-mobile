@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Mobile developers, technical operators, build maintainers, and AI coding agents.
 Status: active.
 Applies to: TPF Workbench Expo/React Native mobile app (`tpfwb-mobile`).
-Last verified: 2026-12-10.
+Last verified: 2026-12-17 (push docs name Firebase Cloud Messaging).
 Source of truth: Mobile source code, `AGENTS.md`, shared package contracts, and backend API schemas.
 
 Navigation entrypoint for the mobile documentation, organized by audience and purpose per the Documentation Rules in `AGENTS.md`. The root [../README.md](../README.md) is the short overview and quick start.
@@ -46,7 +46,7 @@ Navigation entrypoint for the mobile documentation, organized by audience and pu
 | [operations/setup.md](operations/setup.md) | Install, prerequisites, and first run on web/iOS/Android. |
 | [operations/server-selection.md](operations/server-selection.md) | Multi-tenant strategy: dev picker vs baked URL, Expo Go and LAN setup. |
 | [operations/builds.md](operations/builds.md) | EAS Build profiles, signing, store submission, and OTA updates. |
-| [operations/push-notifications.md](operations/push-notifications.md) | APNs, FCM, and Expo push end-to-end. |
+| [operations/push-notifications.md](operations/push-notifications.md) | Firebase Cloud Messaging on iOS and Android, per-profile files, CMS keys. |
 | [operations/deep-linking.md](operations/deep-linking.md) | Custom scheme, universal links, app links, and tests. |
 
 ## Cookbook

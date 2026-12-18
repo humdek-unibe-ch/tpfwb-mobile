@@ -3,29 +3,78 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Reports the current device's push token to the backend. The
- * endpoint is `/auth/devices` (legacy TPF Workbench). If your backend
- * doesn't yet expose it, the call fails silently — push will simply
- * not be wired up server-side.
+ * Register and remove this device's Firebase token with the backend, and
+ * report a tapped push. Failures are logged, never swallowed without a line.
  */
 
-import * as Device from 'expo-device';
-import { Platform } from 'react-native';
+import { debugLogger } from '@/services/debugLogger';
+import {
+    DEVICE_ROUTES,
+    notificationOpenedBody,
+    registerDeviceBody,
+    removeDeviceBody,
+    type IDeviceIdentity,
+} from '@/services/devicesRequests';
 
-import { API_VERSION_PREFIX } from '@tpfwb/shared';
+export interface IDevicesHttp {
+    post(url: string, body: unknown): Promise<unknown>;
+}
 
-import { getApiClient } from '@/services/apiClient';
+async function defaultHttp(): Promise<IDevicesHttp> {
+    const { getApiClient } = await import('@/services/apiClient');
+    return {
+        post: (url, body) => getApiClient().post(url, body),
+    };
+}
 
-export async function reportPushToken(token: string): Promise<void> {
+async function defaultIdentity(): Promise<IDeviceIdentity> {
+    const Application = await import('expo-application');
+    const Device = await import('expo-device');
+    return {
+        appId: Application.applicationId ?? 'com.tpfwb.dev',
+        deviceName: Device.deviceName,
+        osVersion: Device.osVersion,
+    };
+}
+
+export async function registerDevice(
+    token: string,
+    platform: 'ios' | 'android',
+    http?: IDevicesHttp,
+    identity?: IDeviceIdentity,
+): Promise<void> {
     try {
-        await getApiClient().post(`${API_VERSION_PREFIX}/auth/devices`, {
-            token,
-            platform: Platform.OS,
-            device_name: Device.deviceName,
-            os_version: Device.osVersion,
-            model: Device.modelName,
-        });
-    } catch {
-        // Endpoint optional — see file header.
+        const client = http ?? (await defaultHttp());
+        const device = identity ?? (await defaultIdentity());
+        await client.post(DEVICE_ROUTES.register, registerDeviceBody(token, platform, device));
+    } catch (error) {
+        debugLogger.warn(
+            `device register failed: ${(error as Error).message}`,
+            'devicesService',
+        );
+    }
+}
+
+export async function removeDevice(token: string, http?: IDevicesHttp): Promise<void> {
+    try {
+        const client = http ?? (await defaultHttp());
+        await client.post(DEVICE_ROUTES.remove, removeDeviceBody(token));
+    } catch (error) {
+        debugLogger.warn(
+            `device remove failed: ${(error as Error).message}`,
+            'devicesService',
+        );
+    }
+}
+
+export async function reportNotificationOpened(job: string, http?: IDevicesHttp): Promise<void> {
+    try {
+        const client = http ?? (await defaultHttp());
+        await client.post(DEVICE_ROUTES.opened, notificationOpenedBody(job));
+    } catch (error) {
+        debugLogger.warn(
+            `notification opened report failed: ${(error as Error).message}`,
+            'devicesService',
+        );
     }
 }

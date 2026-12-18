@@ -35,10 +35,11 @@ test('fetchSyncBootstrap uses getApiClient on ENDPOINTS.AUTH.EVENTS', () => {
     assert.match(read('hooks/useAclEventStream.ts'), /fetchSyncBootstrap/);
 });
 
-test('reportPushToken lives in services/devicesService and posts /auth/devices', () => {
+test('registerDevice lives in services/devicesService and posts /auth/devices', () => {
     const source = read('services/devicesService.ts');
     assert.match(source, /getApiClient\s*\(/);
-    assert.match(source, /\$\{API_VERSION_PREFIX\}\/auth\/devices/);
+    assert.match(source, /DEVICE_ROUTES\.register/);
+    assert.match(read('services/devicesRequests.ts'), /ENDPOINTS\.AUTH\.DEVICES/);
     assert.match(read('providers/NativeBootstrap.tsx'), /from '@\/services\/devicesService'/);
 });
 

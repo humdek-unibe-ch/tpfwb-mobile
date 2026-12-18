@@ -56,6 +56,11 @@ async function routeFromUrl(url: string): Promise<void> {
     }
 }
 
+/** Open a path the same way a deep link would (a tapped push uses this). */
+export async function openDeepLink(url: string): Promise<void> {
+    await routeFromUrl(url);
+}
+
 export async function consumeInitialLink(): Promise<void> {
     const initial = await Linking.getInitialURL();
     if (initial) await routeFromUrl(initial);

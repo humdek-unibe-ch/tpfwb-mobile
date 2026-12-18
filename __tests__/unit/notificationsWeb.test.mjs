@@ -18,12 +18,8 @@ import {
     registerForPushNotifications,
 } from '../../native/notifications.web.ts';
 
-test('web push registration reports that notifications are unavailable', async () => {
-    assert.deepEqual(await registerForPushNotifications(), {
-        token: null,
-        permissionGranted: false,
-        reason: 'web',
-    });
+test('web push registration returns null', async () => {
+    assert.equal(await registerForPushNotifications(), null);
 });
 
 test('web notification listeners are safe no-ops', () => {
