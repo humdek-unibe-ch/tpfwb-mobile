@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-08 (F576 exception list empty); 2026-12-07 (`test:dev`); the rest 2026-11-14.
+Last verified: 2026-12-19 (profile sheet title); 2026-12-08 (F576 exception list empty); 2026-12-07 (`test:dev`); the rest 2026-11-14.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Day-to-day workflow for working on the mobile app.
@@ -83,7 +83,7 @@ Colour scheme is a three-way choice (`light` / `dark` / `auto`) mirroring the we
 - `providers/ThemeProvider.tsx` applies the choice to Uniwind via `Uniwind.setTheme(...)` (`auto` → Uniwind's adaptive `system`). Uniwind is the single source of truth: it flips HeroUI Native tokens and `dark:` classes. The root view is painted with the resolved background so the canvas behind every screen (and the web `<body>`) is dark in dark mode.
 - App chrome painted with **inline styles** (header, drawer, bottom tabs, sheets, debug panels) reads colours from `hooks/useAppColors.ts` — a semantic palette (`background`, `surface`, `text`, `primary`, …) selected reactively from `useUniwind()`, so toggling the theme repaints everything that consumes the hook. Values track HeroUI Native's own light/dark tokens so the chrome blends with CMS-rendered HeroUI content. Reach for `useAppColors()` instead of hard-coding hex values in new chrome.
 
-The header (`components/shell/AppHeader.tsx`) is deliberately slim: a hamburger + app name on the left, and a single account button (avatar, or a gear when signed out) on the right. The account button opens `components/shell/AccountMenu.tsx` — a bottom sheet that consolidates the appearance selector, the compact language picker (`LanguageSwitcher`), "View profile" (opens the CMS `profile` page in `ProfileModal` without navigating away), a dev-only "Switch server", and log in / log out.
+The header (`components/shell/AppHeader.tsx`) is deliberately slim: a hamburger + app name on the left, and a single account button (avatar, or a gear when signed out) on the right. The account button opens `components/shell/AccountMenu.tsx` — a bottom sheet that consolidates the appearance selector, the compact language picker (`LanguageSwitcher`), "View profile" (opens the CMS `profile` page in `ProfileModal` without navigating away; the sheet carries the title of the profile page, else the profile section's title), a dev-only "Switch server", and log in / log out.
 
 ## Working with the shared package
 
