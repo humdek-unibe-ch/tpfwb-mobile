@@ -8,6 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  * a minimal themed account view with the current user info.
  */
 
+import { useEffect } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -17,12 +18,17 @@ import { usePageContent } from '@/hooks/usePageContent';
 import { useAuthStore } from '@/stores/authStore';
 import { useAppColors } from '@/hooks/useAppColors';
 import { CommunicationPreferences } from '@/components/styles/auth/CommunicationPreferences';
+import { profileSheetTitle } from '@/components/shell/profileSheetTitle';
 
-export function ProfileContent(): React.ReactElement {
+export function ProfileContent({ onTitle }: { onTitle?: (title: string | null) => void }): React.ReactElement {
     const { t } = useTranslation();
     const user = useAuthStore((s) => s.user);
     const colors = useAppColors();
     const { data, isLoading, error } = usePageContent('profile', null, { countView: true });
+    const title = profileSheetTitle(data);
+    useEffect(() => {
+        onTitle?.(title);
+    }, [onTitle, title]);
 
     if (isLoading) return <LoadingScreen message={t('loading')} />;
 
