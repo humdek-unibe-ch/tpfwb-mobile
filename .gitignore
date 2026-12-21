@@ -37,3 +37,5 @@ AGENTS.local.md
 /test-results/
 /playwright-report/
 /shots/
+# Browser-tool dumps (page-<time>.png in the working folder). Named evidence lives in concepts/.
+/page-*.png
