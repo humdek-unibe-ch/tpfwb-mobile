@@ -22,6 +22,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildVersionAbout, filterAboutItems } from '../components/styles/auth/versionAbout.ts';
+import { systemTextOf } from '../services/systemTexts.ts';
+
+const t = systemTextOf(null);
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => readFileSync(join(ROOT, relative), 'utf8');
@@ -62,7 +65,7 @@ const allVersions = (model) => model.groups.flatMap((group) => group.items.map((
 // --- P4-A1: server lists, then the app list, versions only with `detail` ---------------------------------------
 
 test('with detail, server lists and the app list are drawn with exact versions', () => {
-    const model = buildVersionAbout(versionSection(serverAbout(true)), appList());
+    const model = buildVersionAbout(versionSection(serverAbout(true)), appList(), t);
 
     assert.equal(model.title, 'Über diese Plattform');
     assert.equal(model.product, 'TPF Workbench 0.1.43');
@@ -82,7 +85,7 @@ test('with detail, server lists and the app list are drawn with exact versions',
 });
 
 test('without detail, no exact version is drawn anywhere, also not from the app list', () => {
-    const model = buildVersionAbout(versionSection(serverAbout(false)), appList());
+    const model = buildVersionAbout(versionSection(serverAbout(false)), appList(), t);
 
     assert.deepEqual(
         model.groups.map((group) => group.key),
@@ -99,8 +102,8 @@ test('without detail, no exact version is drawn anywhere, also not from the app 
 });
 
 test('the TPF Workbench version is always drawn, with or without detail', () => {
-    assert.equal(buildVersionAbout(versionSection(serverAbout(false)), []).product, 'TPF Workbench 0.1.43');
-    assert.equal(buildVersionAbout(versionSection(serverAbout(true)), []).product, 'TPF Workbench 0.1.43');
+    assert.equal(buildVersionAbout(versionSection(serverAbout(false)), [], t).product, 'TPF Workbench 0.1.43');
+    assert.equal(buildVersionAbout(versionSection(serverAbout(true)), [], t).product, 'TPF Workbench 0.1.43');
 });
 
 test('versions the server should not have sent are still dropped without detail', () => {
@@ -108,7 +111,7 @@ test('versions the server should not have sent are still dropped without detail'
     about.frameworks = [item('PHP', '8.4.2'), item('Symfony', '7.4.1')];
     about.plugins = [item('survey-js', '0.3.3')];
 
-    const model = buildVersionAbout(versionSection(about), appList());
+    const model = buildVersionAbout(versionSection(about), appList(), t);
 
     assert.deepEqual(new Set(allVersions(model)), new Set([null]));
 });
@@ -116,14 +119,14 @@ test('versions the server should not have sent are still dropped without detail'
 test('only a real true unlocks versions; "true", 1 or a missing flag do not', () => {
     for (const detail of ['true', 1, 'yes', {}, null, undefined]) {
         const about = { ...serverAbout(true), detail };
-        const model = buildVersionAbout(versionSection(about), appList());
+        const model = buildVersionAbout(versionSection(about), appList(), t);
 
         assert.deepEqual(new Set(allVersions(model)), new Set([null]), `detail=${String(detail)}`);
     }
 });
 
 test('the app list is drawn last, after the server groups', () => {
-    const model = buildVersionAbout(versionSection(serverAbout(true)), appList());
+    const model = buildVersionAbout(versionSection(serverAbout(true)), appList(), t);
 
     assert.equal(model.groups.at(-1).key, 'app');
     assert.equal(model.groups.filter((group) => group.key === 'app').length, 1);
@@ -132,13 +135,13 @@ test('the app list is drawn last, after the server groups', () => {
 test('empty lists are left out, no empty group is drawn', () => {
     const about = { ...serverAbout(true), plugins: [] };
 
-    const withoutPlugins = buildVersionAbout(versionSection(about), appList());
+    const withoutPlugins = buildVersionAbout(versionSection(about), appList(), t);
     assert.deepEqual(
         withoutPlugins.groups.map((group) => group.key),
         ['frameworks', 'libraries', 'app'],
     );
 
-    const withoutApp = buildVersionAbout(versionSection(serverAbout(true)), []);
+    const withoutApp = buildVersionAbout(versionSection(serverAbout(true)), [], t);
     assert.deepEqual(
         withoutApp.groups.map((group) => group.key),
         ['frameworks', 'plugins', 'libraries'],
@@ -150,10 +153,10 @@ test('the inputs are not changed, so one app list serves guests and admins', () 
     const shared = appList();
     const snapshot = JSON.stringify(shared);
 
-    buildVersionAbout(versionSection(serverAbout(false)), shared);
+    buildVersionAbout(versionSection(serverAbout(false)), shared, t);
     assert.equal(JSON.stringify(shared), snapshot);
 
-    const admin = buildVersionAbout(versionSection(serverAbout(true)), shared);
+    const admin = buildVersionAbout(versionSection(serverAbout(true)), shared, t);
     assert.equal(admin.groups.at(-1).items[0].version, '55.0.27');
 });
 
@@ -165,28 +168,25 @@ test('headings come from the style fields, in the language the server sent', () 
         label_libraries: text('Libraries'),
         label_app: text('Mobile app'),
     });
-    const model = buildVersionAbout(english, appList());
+    const model = buildVersionAbout(english, appList(), t);
 
     assert.equal(model.title, 'About this platform');
     assert.equal(model.groups.find((group) => group.key === 'libraries').heading, 'Libraries');
     assert.equal(model.groups.find((group) => group.key === 'app').heading, 'Mobile app');
 });
 
-test('an empty or missing heading field draws no heading, the app invents no text', () => {
+test('an empty or missing heading field takes the system text', () => {
     const bare = { id: 61, style_name: 'version', about: serverAbout(true) };
-    const model = buildVersionAbout(bare, appList());
+    const german = systemTextOf({ 'mobile.version.libraries': 'Bibliotheken' });
+    const model = buildVersionAbout(bare, appList(), german);
 
-    assert.equal(model.title, '');
-    assert.equal(model.filterLabel, '');
-    assert.equal(model.noMatchLabel, '');
+    assert.equal(model.title, 'About this platform');
+    assert.equal(model.filterLabel, 'Filter');
+    assert.equal(model.noMatchLabel, 'Nothing matches the filter.');
     assert.deepEqual(
         model.groups.map((group) => group.heading),
-        ['', '', '', ''],
+        ['Frameworks', 'Plugins', 'Bibliotheken', 'Mobile app'],
     );
-    const serialized = JSON.stringify(model);
-    for (const typed of ['About this platform', 'Über diese Plattform', 'Libraries', 'Bibliotheken', 'Mobile app', 'Mobile App', 'Website', 'Filter', 'Filtern', 'Nothing matches the filter.']) {
-        assert.ok(!serialized.includes(typed), `"${typed}" must come from a field, not from the app`);
-    }
 });
 
 test('headings are read from the fields bag as well as from top-level fields', () => {
@@ -196,7 +196,7 @@ test('headings are read from the fields bag as well as from top-level fields', (
         about: serverAbout(true),
         fields: { title: text('Titel'), label_app: text('App') },
     };
-    const model = buildVersionAbout(viaFields, appList());
+    const model = buildVersionAbout(viaFields, appList(), t);
 
     assert.equal(model.title, 'Titel');
     assert.equal(model.groups.at(-1).heading, 'App');
@@ -206,6 +206,7 @@ test('heading markup is reduced to plain text, as every displayed field is', () 
     const model = buildVersionAbout(
         versionSection(serverAbout(true), { label_frameworks: text('<b>Frameworks</b> &amp; PHP') }),
         appList(),
+        t,
     );
 
     assert.equal(model.groups[0].heading, 'Frameworks & PHP');
@@ -221,7 +222,7 @@ test('filterAboutItems matches name and licence and leaves the list alone when t
 });
 
 test('the model carries the filter labels from the style fields', () => {
-    const model = buildVersionAbout(versionSection(serverAbout(false)), appList());
+    const model = buildVersionAbout(versionSection(serverAbout(false)), appList(), t);
     assert.equal(model.filterLabel, 'Filtern');
     assert.equal(model.noMatchLabel, 'Nichts entspricht dem Filter.');
 });
@@ -242,7 +243,7 @@ test('a section without a usable about block is a contract error (null model)', 
         { detail: true, product: { name: '', version: '0.1.43' } },
     ];
     for (const about of cases) {
-        assert.equal(buildVersionAbout(versionSection(about), appList()), null, JSON.stringify(about) ?? 'undefined');
+        assert.equal(buildVersionAbout(versionSection(about), appList(), t), null, JSON.stringify(about) ?? 'undefined');
     }
 });
 
@@ -254,7 +255,7 @@ test('malformed list entries are skipped and never drawn as "undefined" or "null
         plugins: 'not a list',
         libraries: undefined,
     };
-    const model = buildVersionAbout(versionSection(about), [{ version: '1' }, null, item('expo', '55.0.27')]);
+    const model = buildVersionAbout(versionSection(about), [{ version: '1' }, null, item('expo', '55.0.27')], t);
 
     assert.deepEqual(
         model.groups.map((group) => group.key),
@@ -305,7 +306,7 @@ test('the renderer draws the model built from the section and the generated app 
     const source = read('components/styles/auth/Version.tsx');
 
     assert.match(source, /from '@\/config\/appLibraries\.generated\.json'/);
-    assert.match(source, /buildVersionAbout\(section, appLibraries\)/);
+    assert.match(source, /buildVersionAbout\(section, appLibraries, t\)/);
     assert.match(source, /filterAboutItems/);
     assert.match(source, /useAppColors\(\)/);
 });

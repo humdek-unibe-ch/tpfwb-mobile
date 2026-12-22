@@ -6,6 +6,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { MobileInput } from '@/components/ui/adapters';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { useFieldBinding } from './_useFieldBinding';
 import { FieldShell } from './_FieldShell';
 
@@ -18,10 +19,11 @@ import { FieldShell } from './_FieldShell';
  * seam. Same CMS fields either way.
  */
 export function NumberInput({ section, values }: IStyleProps): React.ReactElement {
+    const t = useSystemText();
     const name = readField<string>(section, 'name') ?? '';
     const label = useInterpolatedField(section, 'label', values);
     const description = useInterpolatedField(section, 'description', values);
-    const placeholder = useInterpolatedField(section, 'placeholder', values);
+    const placeholder = useInterpolatedField(section, 'placeholder', values) || t('mobile.number_input.enter_number');
     const required = readBooleanField(section, 'is_required', false);
     const disabled = readBooleanField(section, 'disabled', false);
     const initial = readField<string>(section, 'value') ?? '';

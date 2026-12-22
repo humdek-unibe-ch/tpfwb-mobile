@@ -28,9 +28,9 @@ export function TwoFactorAuth({ section, values }: IStyleProps): React.ReactElem
     const t = useSystemText();
     const labelCode = useInterpolatedField(section, 'label_code', values) || t('mobile.error_screen.code');
     const labelSubmit = useInterpolatedField(section, 'label_submit', values) || t('mobile.error_screen.verify');
-    const labelTitle = useInterpolatedField(section, 'title', values);
-    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
-    const alertFail = useInterpolatedField(section, 'alert_fail', values);
+    const labelTitle = useInterpolatedField(section, 'title', values) || t('mobile.two_factor.title');
+    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values) || t('mobile.login.alert_rate_limited', { minutes: '{minutes}' });
+    const alertFail = useInterpolatedField(section, 'alert_fail', values) || t('mobile.two_factor.alert_fail');
 
     const params = useLocalSearchParams<{ challenge?: string }>();
     const [code, setCode] = useState('');
@@ -39,7 +39,7 @@ export function TwoFactorAuth({ section, values }: IStyleProps): React.ReactElem
 
     const onSubmit = async (): Promise<void> => {
         if (!params.challenge) {
-            setErr(alertFail || t('mobile.error_screen.title'));
+            setErr(alertFail);
             return;
         }
         setBusy(true);
@@ -48,7 +48,7 @@ export function TwoFactorAuth({ section, values }: IStyleProps): React.ReactElem
         setBusy(false);
         if (res.kind === 'ok') router.replace('/');
         else if (res.kind === 'rate-limited') setErr(formatRateLimitMessage(alertRateLimited, res.retryAfter));
-        else if (res.kind === 'error') setErr(res.message || alertFail || t('mobile.error_screen.title'));
+        else if (res.kind === 'error') setErr(res.message || alertFail);
     };
 
     return (

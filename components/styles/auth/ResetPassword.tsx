@@ -38,7 +38,7 @@ export function ResetPassword({ section, values }: IStyleProps): React.ReactElem
     const labelEmail = useInterpolatedField(section, 'label_user', values) || t('mobile.reset_password.label_email');
     const labelSubmit = useInterpolatedField(section, 'label_submit', values) || t('mobile.reset_password.label_submit');
     const labelTitle = useInterpolatedField(section, 'label_title', values);
-    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
+    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values) || t('mobile.reset_password.alert_rate_limited', { minutes: '{minutes}' });
     const labelPassword = t('mobile.validate.label_password');
     const labelPasswordConfirm = t('mobile.validate.label_password_confirm');
 

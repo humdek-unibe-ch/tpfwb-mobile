@@ -47,7 +47,7 @@ function AuxPageBody({ keyword }: { keyword: string }): React.ReactElement {
                     {t('mobile.common.page_unavailable')}
                 </Text>
                 <Text style={{ color: colors.textMuted }}>
-                    {error?.message ?? `${t('mobile.common.could_not_load')}${keyword}".`}
+                    {error?.message ?? t('mobile.common.could_not_load_page', { page: keyword })}
                 </Text>
             </View>
         );

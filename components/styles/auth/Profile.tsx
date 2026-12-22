@@ -29,8 +29,8 @@ export function Profile({ section, values }: IStyleProps): React.ReactElement {
     const communicationDescription = useInterpolatedField(section, 'profile_communication_preferences_description', values) || undefined;
     const notificationsLabel = useInterpolatedField(section, 'profile_receive_notifications_label', values) || undefined;
     const emailsLabel = useInterpolatedField(section, 'profile_receive_emails_label', values) || undefined;
-    const activityShareLabel = useInterpolatedField(section, 'activity_share_label', values);
-    const activityShareDescription = useInterpolatedField(section, 'activity_share_description', values);
+    const activityShareLabel = useInterpolatedField(section, 'activity_share_label', values) || t('mobile.profile.share_my_activity');
+    const activityShareDescription = useInterpolatedField(section, 'activity_share_description', values) || t('mobile.profile.share_my_activity_description');
     const user = useAuthStore((s) => s.user);
     const colors = useAppColors();
 

@@ -90,9 +90,11 @@ const POSITION_JUSTIFY: Record<string, 'flex-start' | 'center' | 'flex-end' | 's
 function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElement {
     const t = useSystemText();
     const formName = readField<string>(section, 'name') ?? `form-${section.id}`;
-    const saveLabel = useInterpolatedField(section, 'btn_save_label', values) || t('mobile.form_user_input.submit');
-    const updateLabel = useInterpolatedField(section, 'btn_update_label', values) || saveLabel;
-    const cancelLabel = useInterpolatedField(section, 'btn_cancel_label', values);
+    const authoredSaveLabel = useInterpolatedField(section, 'btn_save_label', values);
+    const saveLabel = authoredSaveLabel || t('mobile.form_user_input.save');
+    const updateLabel = useInterpolatedField(section, 'btn_update_label', values) || authoredSaveLabel || t('mobile.form_user_input.update');
+    // Every form offers Cancel; an empty label takes the system text.
+    const cancelLabel = useInterpolatedField(section, 'btn_cancel_label', values) || t('mobile.form_user_input.cancel');
     const successMessage = useInterpolatedField(section, 'alert_success', values);
     const errorMessage = useInterpolatedField(section, 'alert_error', values);
     const cancelUrl = useInterpolatedField(section, 'btn_cancel_url', values);
@@ -261,7 +263,7 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
         </Pressable>
     );
 
-    const cancelButton = cancelLabel ? (
+    const cancelButton = (
         <Pressable
             key="cancel"
             onPress={onCancel}
@@ -279,7 +281,7 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
         >
             <Text style={{ color: cancelColor || colors.text, fontWeight: '600', fontSize: pad.font }}>{cancelLabel}</Text>
         </Pressable>
-    ) : null;
+    );
 
     // `save-cancel` => save first; `cancel-save` => cancel first (matches the web order knob).
     const actionButtons = order === 'cancel-save' ? [cancelButton, submitButton] : [submitButton, cancelButton];
@@ -338,7 +340,7 @@ function FormBase({ section, values, isLog }: IFormBaseProps): React.ReactElemen
                         <Text style={{ color: colors.text, fontSize: 16 }}>{confirmMessage}</Text>
                         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 16 }}>
                             <Pressable onPress={() => setConfirmOpen(false)}>
-                                <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: pad.font }}>{cancelLabel || t('mobile.form_user_input.cancel')}</Text>
+                                <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: pad.font }}>{cancelLabel}</Text>
                             </Pressable>
                             <Pressable onPress={() => { setConfirmOpen(false); void onSubmit(); }}>
                                 <Text style={{ color: saveColor, fontWeight: '600', fontSize: pad.font }}>{saveLabel}</Text>

@@ -78,7 +78,7 @@ export function OpenOnWebFallback({ section, pluginId }: IOpenOnWebFallbackProps
                 {t('mobile.page.available_web_version')}
             </Text>
             <Text style={{ color: '#495057', marginBottom: 8 }}>
-                {t('mobile.page.section_provided')}{pluginId}{t('mobile.page.mobile_build_open_web')}
+                {t('mobile.page.section_from_plugin', { plugin: pluginId })}
             </Text>
             {href ? (
                 <Pressable

@@ -23,7 +23,7 @@ import { buildVersionAbout, filterAboutItems } from './versionAbout';
 export function Version({ section }: IStyleProps): React.ReactElement | null {
     const colors = useAppColors();
     const t = useSystemText();
-    const model = useMemo(() => buildVersionAbout(section, appLibraries), [section]);
+    const model = useMemo(() => buildVersionAbout(section, appLibraries, t), [section, t]);
     const [activeKey, setActiveKey] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
 

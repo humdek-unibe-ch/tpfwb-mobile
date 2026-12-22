@@ -14,12 +14,12 @@ SPDX-License-Identifier: MPL-2.0
  * never decides that: with `detail` false every version is dropped here, also
  * from the app's own list, whose items carry versions.
  *
- * Headings and the filter labels are translatable style fields, so no text is
- * typed in the app. An empty heading field means a group without a heading, not
- * a fallback. Filtering is a case-insensitive substring on name and licence.
+ * Headings and the filter labels are translatable style fields; an empty one
+ * takes the system text of the visitor's language, so no text is typed here. Filtering is a case-insensitive substring on name and licence.
  */
-import type { IAboutItem } from '@tpfwb/shared';
+import type { IAboutItem, TMobileSystemTextKey } from '@tpfwb/shared';
 import type { TSectionLike } from '@/components/renderer/types';
+import type { TSystemText } from '@/services/systemTexts';
 import { readStringField } from '@/components/renderer/useField';
 import { stripHtmlToText } from '@/components/renderer/sanitizeContent';
 
@@ -27,28 +27,28 @@ export type TVersionAboutGroupKey = 'frameworks' | 'plugins' | 'libraries' | 'ap
 
 export interface IVersionAboutGroup {
     key: TVersionAboutGroupKey;
-    /** Plain text from the group's heading field; empty when the field is empty. */
+    /** Plain text from the group's heading field, else the system text. */
     heading: string;
     items: IAboutItem[];
 }
 
 export interface IVersionAboutModel {
-    /** Plain text from the `title` field; empty when the field is empty. */
+    /** Plain text from the `title` field, else the system text. */
     title: string;
     /** `"<product name> <product version>"`, always shown. */
     product: string;
-    /** Placeholder / accessible label of the filter; empty when the field is empty. */
+    /** Placeholder / accessible label of the filter. */
     filterLabel: string;
-    /** Shown when the filter matches no row of the active group; empty when the field is empty. */
+    /** Shown when the filter matches no row of the active group. */
     noMatchLabel: string;
     /** Server groups first, in contract order, then the app's own group. Empty lists are left out. */
     groups: IVersionAboutGroup[];
 }
 
 const SERVER_GROUPS = [
-    { key: 'frameworks', field: 'label_frameworks' },
-    { key: 'plugins', field: 'label_plugins' },
-    { key: 'libraries', field: 'label_libraries' },
+    { key: 'frameworks', field: 'label_frameworks', text: 'mobile.version.frameworks' },
+    { key: 'plugins', field: 'label_plugins', text: 'mobile.version.plugins' },
+    { key: 'libraries', field: 'label_libraries', text: 'mobile.version.libraries' },
 ] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -99,9 +99,10 @@ export function filterAboutItems(items: readonly IAboutItem[], query: string): I
 /**
  * @param section The `version` section as the page renderer hands it over.
  * @param appLibraries The app's own list, generated from `package.json` (`config/appLibraries.generated.json`).
+ * @param t The system texts of the visitor's language: they stand in for a label field the editor left empty.
  * @returns `null` when `about` is missing or not the schema's shape (a contract error). `Version` draws that as a visible error.
  */
-export function buildVersionAbout(section: TSectionLike, appLibraries: readonly IAboutItem[]): IVersionAboutModel | null {
+export function buildVersionAbout(section: TSectionLike, appLibraries: readonly IAboutItem[], t: TSystemText): IVersionAboutModel | null {
     const about = (section as unknown as Record<string, unknown>).about;
     if (!isRecord(about) || !isRecord(about.product)) {
         return null;
@@ -113,26 +114,26 @@ export function buildVersionAbout(section: TSectionLike, appLibraries: readonly 
     }
 
     const showVersions = about.detail === true;
-    const heading = (field: string): string => stripHtmlToText(readStringField(section, field)).trim();
+    const heading = (field: string, key: TMobileSystemTextKey): string => stripHtmlToText(readStringField(section, field)).trim() || t(key);
 
     const groups: IVersionAboutGroup[] = [];
-    for (const { key, field } of SERVER_GROUPS) {
+    for (const { key, field, text } of SERVER_GROUPS) {
         const items = visibleItems(toItems(about[key]), showVersions);
         if (items.length > 0) {
-            groups.push({ key, heading: heading(field), items });
+            groups.push({ key, heading: heading(field, text), items });
         }
     }
 
     const appItems = visibleItems(toItems(appLibraries), showVersions);
     if (appItems.length > 0) {
-        groups.push({ key: 'app', heading: heading('label_app'), items: appItems });
+        groups.push({ key: 'app', heading: heading('label_app', 'mobile.version.app'), items: appItems });
     }
 
     return {
-        title: heading('title'),
+        title: heading('title', 'mobile.version.title'),
         product: `${productName} ${productVersion}`,
-        filterLabel: heading('label_filter'),
-        noMatchLabel: heading('label_no_match'),
+        filterLabel: heading('label_filter', 'mobile.version.filter'),
+        noMatchLabel: heading('label_no_match', 'mobile.version.no_match'),
         groups,
     };
 }

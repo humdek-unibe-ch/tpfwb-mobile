@@ -41,7 +41,7 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
     const subtitle = useInterpolatedField(section, 'subtitle', values);
     const labelPwReset = useInterpolatedField(section, 'label_pw_reset', values) || t('mobile.error_screen.forgot_password');
     const labelRegister = useInterpolatedField(section, 'label_register', values) || t('mobile.error_screen.create_account');
-    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
+    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values) || t('mobile.login.alert_rate_limited', { minutes: '{minutes}' });
     const alertFail = useInterpolatedField(section, 'alert_fail', values);
 
     // Configurable accent (`color`) — the SAME cross-platform field the web
