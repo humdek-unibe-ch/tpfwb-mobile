@@ -7,13 +7,16 @@ SPDX-License-Identifier: MPL-2.0
  * radio come filled from the server (task `2026-12-04-text-store`, P6-A1, P6-A2, P6-A3, P6-A3b, P6-A4).
  *
  * Before the journeys `qa.admin` saves German (`de-CH`, the QA stack's language 1) overrides of a few `mobile.*`
- * texts and of the sign-in refusal through `PUT /admin/texts/system`; afterwards it resets them. The person picks the
- * language in the account menu: only then does the app name a `language_id` (without one the server answers in its
- * default language, which is German on the QA stack).
+ * texts and of the sign-in refusal through `PUT /admin/texts/system`; afterwards it resets them. The app matches
+ * the browser locale to a language of `GET /languages` and then names that `language_id` (F617). Existing
+ * journeys still pick the language in the account menu so a later choice can override the device match.
  *
  * Run: `npm run test:dev -- e2e/web/system-texts.spec.ts` with the QA stack up (`docs/developer/web-e2e.md`).
  */
-import type { Browser, Page } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import type { APIRequestContext, Browser, Page } from '@playwright/test';
 
 import { backendUrl, mobileBaseUrl, requireSignInPreconditions, serverStorageState } from './utils/stack';
 import { expect, pageShots, test } from './utils/shots';
@@ -114,12 +117,21 @@ async function signInIn(page: Page, locale: 'de-CH' | 'en-GB', path?: string): P
     await expectSignedIn(page, creds);
     if (path) await page.goto(path);
     const languageId = locale === 'de-CH' ? GERMAN : 2;
-    const texts = page.waitForResponse((r) => r.url().includes(`/texts/mobile?language_id=${languageId}`), { timeout: 30_000 });
-    await page.getByRole('button', { name: 'Account menu' }).click();
+    await page.getByRole('button', { name: /Account menu|Kontomenü/ }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: LANGUAGE_NAMES[locale], exact: true }).click();
-    await texts;
-    if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Close' }).first().click({ position: { x: 5, y: 5 } });
+    const languageButton = dialog.getByRole('button', { name: LANGUAGE_NAMES[locale], exact: true });
+    await expect(languageButton).toBeVisible();
+    // F617 matches the browser locale before the account menu opens. Picking the language
+    // that is already selected does not change `languageId`, so `GET /texts/mobile` is not sent again.
+    const alreadySelected = ((await languageButton.innerText()) ?? '').includes('\u2713');
+    if (!alreadySelected) {
+        const texts = page.waitForResponse((r) => r.url().includes(`/texts/mobile?language_id=${languageId}`), {
+            timeout: 30_000,
+        });
+        await languageButton.click();
+        await texts;
+    }
+    if (await dialog.isVisible()) await dialog.getByRole('button', { name: /^(Close|Schliessen)$/ }).first().click({ position: { x: 5, y: 5 } });
     await expect(dialog).toBeHidden();
 }
 
@@ -160,7 +172,7 @@ test.describe('mobile web: system texts and filled labels', () => {
         const shots = pageShots(page, { allow: ['signed-out-visitor', 'refused-sign-in'] });
         // A signed-out visitor has no account menu: the language is chosen in a session and outlives the log-out.
         await signInIn(page, 'de-CH');
-        await page.getByRole('button', { name: 'Account menu' }).click();
+        await page.getByRole('button', { name: /Account menu|Kontomenü/ }).click();
         await page.getByRole('dialog').getByRole('button', { name: /log out|abmelden/i }).click();
         // Log-out routes to the sign-in screen inside the app; a reload would forget the chosen language.
         await expect(page.locator('input[type="password"]').first()).toBeVisible({ timeout: 30_000 });
@@ -179,12 +191,12 @@ test.describe('mobile web: system texts and filled labels', () => {
 
     test('an outdated app gets the update texts in German under their old names (P6-A2)', async () => {
         const resp = await fetch(api(`/pages?language_id=${GERMAN}`), {
-            headers: { Accept: 'application/json', 'X-Client-Type': 'mobile', 'X-Client-Version': '0.2.0' },
+            headers: { Accept: 'application/json', 'X-Client-Type': 'mobile', 'X-Client-Version': '0.0.9' },
         });
         const body = (await resp.json()) as IEnvelope<{ minimum_version: string; texts: Record<string, string> }>;
         expect(resp.status).toBe(426);
         expect(body.error).toBe('client_update_required');
-        expect(body.data.minimum_version).toBe('0.3.0');
+        expect(body.data.minimum_version).toBe('0.1.0');
         expect(body.data.texts.update_required_title).toBe('Update nötig');
         expect(Object.keys(body.data.texts).sort()).toEqual([
             'update_available_dismiss_button',
@@ -200,8 +212,8 @@ test.describe('mobile web: system texts and filled labels', () => {
     });
 
     for (const [locale, words] of [
-        ['en-GB', { filters: 'Filters', refresh: 'Refresh', state: 'en' }],
-        ['de-CH', { filters: OVERRIDES['mobile.form_list.filters'], refresh: OVERRIDES['mobile.form_list.refresh'], state: 'de' }],
+        ['en-GB', { filters: 'Filters', refresh: 'Refresh', add: 'Add entry', state: 'en' }],
+        ['de-CH', { filters: OVERRIDES['mobile.form_list.filters'], refresh: OVERRIDES['mobile.form_list.refresh'], add: 'Eintrag hinzufügen', state: 'de' }],
     ] as const) {
         test(`the form list draws its built-in words and filled labels in ${locale} (P6-A1, P6-A3)`, async ({ browser }) => {
             const page = await appIn(browser, locale);
@@ -213,7 +225,7 @@ test.describe('mobile web: system texts and filled labels', () => {
             await shots.take('mobile-form-list', 'phone', words.state);
 
             // The form of the list: the select shows the filled label of its value and lists the other filled labels.
-            await page.getByRole('button', { name: 'Add entry' }).first().click();
+            await page.getByRole('button', { name: words.add }).first().click();
             const select = page.getByRole('combobox', { name: 'Status' }).first();
             await expect(select).toContainText('Open', { timeout: 15_000 });
             await select.click();
@@ -230,7 +242,8 @@ test.describe('mobile web: system texts and filled labels', () => {
             // `/qa-wide` opens as a sheet over the account menu: the language is picked first.
             await signInIn(page, locale);
             await navigateInApp(page, '/qa-wide');
-            await page.getByRole('button', { name: 'Add entry' }).first().click({ timeout: 30_000 });
+            const add = locale === 'de-CH' ? 'Eintrag hinzufügen' : 'Add entry';
+            await page.getByRole('button', { name: add }).first().click({ timeout: 30_000 });
             const option = page.getByText('Option B', { exact: true }).first();
             await expect(option).toBeAttached({ timeout: 30_000 });
             await option.scrollIntoViewIfNeeded();
@@ -240,4 +253,127 @@ test.describe('mobile web: system texts and filled labels', () => {
             await page.context().close();
         });
     }
+
+    test('a de-CH guest who never opens the account menu sees German login, list and option labels (F617)', async ({
+        browser,
+        request,
+    }) => {
+        test.setTimeout(180_000);
+        const state = serverStorageState();
+        if (!state) throw new Error('No QA backend: run through `npm run test:dev`.');
+        const suffix = `p6${Date.now().toString(36)}`;
+        const keywordPrefix = `qa_e2e_p6_${suffix}_`;
+        const routePrefix = `/qa-e2e-p6-${suffix}`;
+        const token = await adminToken();
+        const created = await importNews(request, token, keywordPrefix, routePrefix);
+        const listKeyword = created.find((entry) => entry.keyword === `${keywordPrefix}news`)?.keyword;
+        if (!listKeyword) throw new Error(`imported news list missing: ${created.map((e) => e.keyword).join(', ')}`);
+
+        const context = await browser.newContext({
+            storageState: state,
+            baseURL: mobileBaseUrl(),
+            locale: 'de-CH',
+        });
+        const page = await context.newPage();
+        const shots = pageShots(page, { allow: ['signed-out-visitor'] });
+        try {
+            const texts = page.waitForResponse((r) => r.url().includes(`/texts/mobile?language_id=${GERMAN}`), {
+                timeout: 30_000,
+            });
+            await page.goto('/login');
+            await texts;
+            await expect(page.getByRole('button', { name: 'Anmelden' })).toBeVisible({ timeout: 30_000 });
+            await expect(page.getByText('Willkommen zurück')).toBeVisible();
+            await expect(page.getByRole('button', { name: /sign in|log ?in/i })).toHaveCount(0);
+            await expect(page.getByText('Add entry')).toHaveCount(0);
+            await shots.take('mobile-guest-de', 'phone', 'login');
+
+            await page.goto(`/${listKeyword}`);
+            await expect(page.getByText(/Hinweis|Veröffentlicht|Freigabe|Funktion/).first()).toBeVisible({ timeout: 45_000 });
+            await expect(page.getByText('Add entry')).toHaveCount(0);
+            await shots.take('mobile-guest-de', 'phone', 'list');
+
+            const { creds } = requireSignInPreconditions();
+            await page.goto('/login');
+            await submitCredentials(page, creds.email, creds.password);
+            await expect(page, 'a successful sign-in leaves the sign-in screen').not.toHaveURL(/\/login(\?|$)/, {
+                timeout: 30_000,
+            });
+            await page.goto('/qa-entries');
+            await expect(page.getByRole('button', { name: 'Eintrag hinzufügen' }).first()).toBeVisible({ timeout: 30_000 });
+            await expect(page.getByText('Add entry')).toHaveCount(0);
+            await shots.take('mobile-guest-de', 'phone', 'entries');
+        } finally {
+            await context.close();
+            await deleteImported(request, token, created, suffix);
+        }
+    });
 });
+
+const BUNDLES_DIR = path.resolve(process.cwd(), '../tpfwb-frontend/examples/cms-in-cms');
+
+interface IImported {
+    page_id: number;
+    keyword: string;
+}
+
+async function importNews(
+    request: APIRequestContext,
+    token: string,
+    keywordPrefix: string,
+    routePrefix: string,
+): Promise<IImported[]> {
+    const headers = { Authorization: `Bearer ${token}` };
+    const bundle = JSON.parse(fs.readFileSync(path.join(BUNDLES_DIR, 'news.bundle.json'), 'utf8')) as Record<string, unknown>;
+    const options = { keywordPrefix, routePrefix, importData: true };
+    const validate = await request.post(api('/admin/pages/import/validate'), { headers, data: { bundle, options } });
+    if (validate.status() >= 400) throw new Error(`validate news: ${validate.status()} ${await validate.text()}`);
+    const imported = await request.post(api('/admin/pages/import'), { headers, data: { bundle, options } });
+    if (imported.status() >= 400) throw new Error(`import news: ${imported.status()} ${await imported.text()}`);
+    const created = ((await imported.json()) as { data?: { created?: IImported[] } }).data?.created ?? [];
+    for (const entry of created) {
+        if (/cms/i.test(entry.keyword)) continue;
+        const page = await request.get(api(`/admin/pages/${entry.page_id}`), { headers });
+        const draft = ((await page.json()) as { data?: { draft_version?: number } }).data?.draft_version;
+        const putHeaders = {
+            ...headers,
+            'Content-Type': 'application/json',
+            ...(typeof draft === 'number' ? { 'X-Page-Version': String(draft) } : {}),
+        };
+        const opened = await request.put(api(`/admin/pages/${entry.page_id}`), {
+            headers: putHeaders,
+            data: { pageData: { openAccess: true }, fields: [] },
+        });
+        if (opened.status() >= 400) throw new Error(`open_access ${entry.keyword}: ${opened.status()}`);
+        const again = await request.get(api(`/admin/pages/${entry.page_id}`), { headers });
+        const draft2 = ((await again.json()) as { data?: { draft_version?: number } }).data?.draft_version;
+        const pubHeaders = {
+            ...headers,
+            'Content-Type': 'application/json',
+            ...(typeof draft2 === 'number' ? { 'X-Page-Version': String(draft2) } : {}),
+        };
+        const published = await request.post(api(`/admin/pages/${entry.page_id}/versions/publish`), {
+            headers: pubHeaders,
+            data: {},
+        });
+        if (published.status() >= 400) throw new Error(`publish ${entry.keyword}: ${published.status()}`);
+    }
+    return created;
+}
+
+async function deleteImported(
+    request: APIRequestContext,
+    token: string,
+    created: IImported[],
+    suffix: string,
+): Promise<void> {
+    const headers = { Authorization: `Bearer ${token}` };
+    const apps = await request.get(api('/admin/cms-apps'), { headers });
+    const list = ((await apps.json()) as { data?: { id: number; slug: string }[] }).data ?? [];
+    const slug = `qa-e2e-p6-${suffix}-news`;
+    const app = list.find((entry) => entry.slug === slug || entry.slug.includes(suffix));
+    if (app) await request.delete(api(`/admin/cms-apps/${app.id}`), { headers });
+    for (const entry of created) {
+        await request.delete(api(`/admin/pages/${entry.page_id}`), { headers });
+    }
+}

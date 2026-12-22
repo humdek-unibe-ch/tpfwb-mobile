@@ -54,13 +54,13 @@ export async function signInAs(page: Page, creds: IQaCreds): Promise<void> {
 export async function expectSignedIn(page: Page, creds: IQaCreds): Promise<void> {
     await expect(page, 'a successful sign-in leaves the sign-in screen').not.toHaveURL(/\/login(\?|$)/, { timeout: 30_000 });
     await expect(page.locator('input[type="password"]'), 'the sign-in form is gone').toHaveCount(0);
-    const accountMenu = page.getByRole('button', { name: 'Account menu' });
+    const accountMenu = page.getByRole('button', { name: /Account menu|Kontomenü/ });
     await expect(accountMenu, 'the signed-in start page has an account menu').toBeVisible({ timeout: 30_000 });
     await accountMenu.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog, 'the account menu names the signed-in person').toContainText(creds.email);
     await expect(dialog.getByRole('button', { name: /log out|abmelden/i }), 'the account menu offers to log out').toBeVisible();
-    // "Close" is the backdrop behind the sheet: click its top-left corner, away from the sheet.
-    await dialog.getByRole('button', { name: 'Close' }).click({ position: { x: 5, y: 5 } });
+    // "Close" / "Schliessen" is the backdrop behind the sheet: click its top-left corner, away from the sheet.
+    await dialog.getByRole('button', { name: /^(Close|Schliessen)$/ }).click({ position: { x: 5, y: 5 } });
     await expect(dialog).toBeHidden();
 }
