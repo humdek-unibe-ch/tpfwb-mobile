@@ -31,7 +31,7 @@ test.describe('mobile web: public ids', () => {
         const sheet = page.getByTestId('form-list-sheet');
         await expect(sheet).toBeVisible({ timeout: 15_000 });
         await sheet.getByRole('textbox', { name: 'Title' }).fill(title);
-        await sheet.getByRole('button', { name: /^(Submit|Save|Senden)$/ }).click();
+        await sheet.getByRole('button', { name: /^(Submit|Save|Senden|Speichern)$/ }).click();
         await expect(sheet).toBeHidden({ timeout: 15_000 });
         const view = page.locator('[data-testid^="form-list-view-"]').first();
         await expect(view).toBeVisible({ timeout: 15_000 });

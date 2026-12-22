@@ -232,7 +232,7 @@ test.describe('mobile web: CMS apps', () => {
                     if (!sawNotFound && template.notFound) {
                         const detailKeyword = pageKeyword(created, template.detailKeyword);
                         await page.goto(`/${detailKeyword}?record_id=999999`);
-                        await expect(page.getByText(new RegExp('not available|nicht verfügbar|Page not found', 'i')).first()).toBeVisible({
+                        await expect(page.getByText(new RegExp('not available|nicht verfügbar|Page not found|Seite nicht gefunden', 'i')).first()).toBeVisible({
                             timeout: 30_000,
                         });
                         await shots.take('mobile-cms-not-found', 'phone', 'missing');

@@ -31,7 +31,7 @@ test.describe('mobile web: sign in', () => {
         const { creds } = requireSignInPreconditions();
         const shots = pageShots(page, { allow: ['signed-out-visitor', 'refused-sign-in'] });
         await openSignIn(page);
-        const answer = page.waitForResponse((response) => /\/cms-api\/v1\/auth\/login$/.test(response.url()));
+        const answer = page.waitForResponse((response) => /\/cms-api\/v1\/auth\/login(\?|$)/.test(response.url()));
         await submitCredentials(page, creds.email, 'not-the-password');
         expect((await answer).status(), 'the backend refuses the wrong password').toBe(401);
         // The refusal is also drawn: an alert with a message, not only a status in the network log.
