@@ -6,6 +6,9 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Pins `@tpfwb/shared` 0.1.9; every text field an editor left empty takes a system text; the note about a plugin section that is not in the build is one whole sentence again
+- The history of a list entry draws option labels and is cached per language (D341)
+- A guest's language follows the device (F617); a signed-in person reads the language saved on their account, as on the website; the app shows only system texts
 - The profile sheet carries the title of the profile page, else the profile section's title, in the person's language (F725).
 - Activity and the push prompt follow the page on screen: a sheet before the page under it, the focused route before others; events queued during a send are kept
 - Pins `@tpfwb/shared` 0.1.2: generated permissions and true auth/plugin types; session user is `TSessionUser` so login's five fields fit without a cast.
