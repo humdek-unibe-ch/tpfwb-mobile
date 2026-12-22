@@ -492,7 +492,17 @@ test('a record is named by its first column with text, else by its number', () =
     assert.equal(rowLabel({ record_id: '8', values: {} }, COLUMNS, { yes: 'Ja', no: 'Nein', entry: 'Eintrag' }), 'Eintrag 8');
     const long = { record_id: '9', values: { title: 'x'.repeat(80) } };
     assert.equal(rowLabel(long, COLUMNS).length, 60);
-    assert.equal(cellOf({ title: 'T' }, COLUMNS[0]), 'T');
+    assert.equal(cellOf({ values: { title: 'T' } }, COLUMNS[0]), 'T');
+});
+
+test('cellOf draws the label when present', () => {
+    const column = { field: 'c', label: 'Category', format: 'text', sortable: false, searchable: false };
+    assert.equal(cellOf({ values: { c: 'notice' }, labels: { c: 'Hinweis' } }, column), 'Hinweis');
+});
+
+test('falls back to the value', () => {
+    const column = { field: 'c', label: 'Category', format: 'text', sortable: false, searchable: false };
+    assert.equal(cellOf({ values: { c: 'notice' }, labels: {} }, column), 'notice');
 });
 
 test('the results line and the range say what is shown', () => {

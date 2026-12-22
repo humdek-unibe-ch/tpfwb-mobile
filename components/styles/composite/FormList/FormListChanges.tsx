@@ -13,10 +13,10 @@ import { styles, type IListPalette } from './FormList.styles';
 import { showsLanguageBadge, type TFormListText } from './FormList.logic';
 import type { IFormListFileDownload } from './FormList.types';
 
-const CHANGE_WORDS: Record<TFormListChange['change'], string> = {
-    added: 'Added',
-    changed: 'Changed',
-    removed: 'Removed',
+const CHANGE_WORD_KEYS: Record<TFormListChange['change'], 'mobile.list.added' | 'mobile.list.changed' | 'mobile.list.removed'> = {
+    added: 'mobile.list.added',
+    changed: 'mobile.list.changed',
+    removed: 'mobile.list.removed',
 };
 
 interface IFilesProps {
@@ -43,8 +43,9 @@ export function fileDownloadKey(request: IFormListFileDownload): string {
  * A file that was erased since says so. The server checks the access to the history when the file is read.
  */
 export function FormListFiles({ label, files, version, fieldKey, languageId, palette, text, onDownload, busyKey = null }: IFilesProps): React.ReactElement {
+    const t = useSystemText();
     if (files.length === 0) {
-        return <ListText palette={palette}>{`${label}: no file`}</ListText>;
+        return <ListText palette={palette}>{`${label}: ${t('mobile.list.no_file')}`}</ListText>;
     }
 
     return (
@@ -110,10 +111,10 @@ export function FormListChanges({ changes, palette, text, versions, onDownload, 
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                         <ListText palette={palette} bold>{change.field_label ?? change.field_key}</ListText>
                         <View style={[styles.badge, { borderColor: palette.border, backgroundColor: palette.surfaceMuted }]}>
-                            <Text style={[styles.badgeText, { color: palette.text }]}>{CHANGE_WORDS[change.change]}</Text>
+                            <Text style={[styles.badgeText, { color: palette.text }]}>{t(CHANGE_WORD_KEYS[change.change])}</Text>
                         </View>
                         {showsLanguageBadge(change.language_id) ? (
-                            <Text style={{ color: palette.textMuted, fontSize: 12 }}>{`language ${change.language_id}`}</Text>
+                            <Text style={{ color: palette.textMuted, fontSize: 12 }}>{`${t('mobile.list.language')} ${change.language_id}`}</Text>
                         ) : null}
                     </View>
                     {change.kind === 'file' ? (
@@ -143,8 +144,8 @@ export function FormListChanges({ changes, palette, text, versions, onDownload, 
                         </>
                     ) : (
                         <>
-                            <ListText palette={palette}>{`${t('mobile.list.before')}: ${change.before === null ? 'empty' : change.before}`}</ListText>
-                            <ListText palette={palette}>{`${t('mobile.list.after')}: ${change.after === null ? 'empty' : change.after}`}</ListText>
+                            <ListText palette={palette}>{`${t('mobile.list.before')}: ${change.before === null ? t('mobile.list.empty') : change.before}`}</ListText>
+                            <ListText palette={palette}>{`${t('mobile.list.after')}: ${change.after === null ? t('mobile.list.empty') : change.after}`}</ListText>
                             {change.truncated ? (
                                 <ListText palette={palette} muted size={13}>{t('mobile.list.value_shortened')}</ListText>
                             ) : null}

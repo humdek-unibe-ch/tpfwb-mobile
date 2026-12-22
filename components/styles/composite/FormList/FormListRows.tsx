@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import type { IFormListColumn, IFormListRow, IFormListState } from '@tpfwb/shared';
 
 import { BasicStyle } from '@/components/renderer/BasicStyle';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { FormListCell } from './FormListCell';
 import { ListButton } from './FormListPrimitives';
 import { styles, type IListPalette } from './FormList.styles';
@@ -84,7 +85,7 @@ export function FormListCards({ state, palette, text, busy, onOpenRow, renderAct
                         {state.columns.map((column) => (
                             <View key={column.field} style={styles.cell}>
                                 <Text style={[styles.cellLabel, { color: palette.textMuted }]}>{column.label}</Text>
-                                <FormListCell value={cellOf(row.values, column)} column={column} palette={palette} text={text} />
+                                <FormListCell value={cellOf(row, column)} column={column} palette={palette} text={text} />
                             </View>
                         ))}
                     </RowFrame>
@@ -145,7 +146,7 @@ export function FormListTemplateRows({ state, text, busy, onOpenRow, values }: I
 /** The first column that has text names a dense row; the rest follow as `label value` pairs. */
 function titleColumn(row: IFormListRow, columns: readonly IFormListColumn[]): IFormListColumn | null {
     return columns.find((column) => {
-        const value = cellOf(row.values, column);
+        const value = cellOf(row, column);
         return !isFileCell(value) && formatListCell(value, column.format).trim() !== '';
     }) ?? null;
 }
@@ -174,14 +175,14 @@ export function FormListDenseRows({ state, palette, text, busy, onOpenRow, rende
                     >
                         {title !== null ? (
                             <Text style={[styles.cardTitle, { color: palette.text }]}>
-                                {formatListCell(cellOf(row.values, title), title.format, text)}
+                                {formatListCell(cellOf(row, title), title.format, text)}
                             </Text>
                         ) : null}
                         <View style={styles.densePairs}>
                             {state.columns.filter((column) => column !== title).map((column) => (
                                 <View key={column.field} style={styles.densePair}>
                                     <Text style={[styles.cellLabel, { color: palette.textMuted }]}>{column.label}</Text>
-                                    <FormListCell value={cellOf(row.values, column)} column={column} palette={palette} text={text} />
+                                    <FormListCell value={cellOf(row, column)} column={column} palette={palette} text={text} />
                                 </View>
                             ))}
                         </View>
@@ -201,6 +202,7 @@ interface ISortBarProps {
 
 /** What a table has in its headers: one button per sortable column, with the direction that is in effect. */
 export function FormListSortBar({ state, palette, text, onSort }: ISortBarProps): React.ReactElement | null {
+    const t = useSystemText();
     const sortable = state.columns.filter((column) => column.sortable);
     if (sortable.length === 0) {
         return null;
@@ -214,7 +216,7 @@ export function FormListSortBar({ state, palette, text, onSort }: ISortBarProps)
                 const active = first !== undefined && first.field === column.field;
                 const arrow = active ? (first.direction === 'asc' ? ' \u2191' : ' \u2193') : '';
                 const spoken = active
-                    ? `${text.sortBy} ${column.label}, ${first.direction === 'asc' ? 'ascending' : 'descending'}`
+                    ? `${text.sortBy} ${column.label}, ${first.direction === 'asc' ? t('mobile.form_list_rows.ascending') : t('mobile.form_list_rows.descending')}`
                     : `${text.sortBy} ${column.label}`;
                 return (
                     <ListButton

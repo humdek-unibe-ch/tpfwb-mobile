@@ -139,7 +139,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
 
     const describePair = (revision: IFormListRevision): string => {
         const fields = revision.changed_fields > 0
-            ? `, ${revision.changed_fields} field${revision.changed_fields === 1 ? '' : 's'} changed`
+            ? `, ${revision.changed_fields} ${systemText('mobile.list.field')}${revision.changed_fields === 1 ? '' : systemText('mobile.list.s')} ${systemText('mobile.list.changed_2')}`
             : '';
         return `${formatEntryDate(revision.created_at)} UTC${fields}`;
     };
@@ -165,7 +165,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                 onPress={() => setPicked((current) => togglePickedVersion(current, revision.version))}
                                 accessibilityRole="checkbox"
                                 accessibilityState={{ checked: isPicked }}
-                                accessibilityLabel={`${text.historyChecks}: version ${revision.version}`}
+                                accessibilityLabel={`${text.historyChecks}: ${systemText('mobile.list.version')} ${revision.version}`}
                                 style={styles.pickBox}
                                 testID={`form-list-pick-${revision.version}`}
                             >
@@ -175,7 +175,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                             </Pressable>
                             <View style={{ flex: 1, gap: 2 }}>
                                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                                    <ListText palette={palette} bold>{`Version ${revision.version}`}</ListText>
+                                    <ListText palette={palette} bold>{`${systemText('mobile.list.version_2')} ${revision.version}`}</ListText>
                                     {isCurrent ? (
                                         <View style={[styles.badge, { borderColor: palette.border, backgroundColor: palette.surfaceMuted }]}>
                                             <Text style={[styles.badgeText, { color: palette.text }]}>{text.historyCurrent}</Text>
@@ -183,7 +183,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                     ) : null}
                                     {revision.is_checkpoint ? (
                                         <View style={[styles.badge, { borderColor: palette.border }]}>
-                                            <Text style={[styles.badgeText, { color: palette.text }]}>checkpoint</Text>
+                                            <Text style={[styles.badgeText, { color: palette.text }]}>{systemText('mobile.list.checkpoint')}</Text>
                                         </View>
                                     ) : null}
                                 </View>
@@ -194,7 +194,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                         <View style={styles.actions}>
                             <ListButton
                                 label={text.details}
-                                accessibilityLabel={`${text.details} of version ${revision.version}`}
+                                accessibilityLabel={`${text.details} ${systemText('mobile.list.version_3')} ${revision.version}`}
                                 onPress={() => { setCompare(null); setDetail(revision.version); }}
                                 palette={palette}
                                 testID={`form-list-version-details-${revision.version}`}
@@ -202,7 +202,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                             {!isCurrent ? (
                                 <ListButton
                                     label={text.historyCompareCurrent}
-                                    accessibilityLabel={`${text.historyCompareCurrent}: version ${revision.version}`}
+                                    accessibilityLabel={`${text.historyCompareCurrent}: ${systemText('mobile.list.version')} ${revision.version}`}
                                     onPress={() => { setDetail(null); setCompare({ from: revision.version, to: data.current_version }); }}
                                     palette={palette}
                                     testID={`form-list-version-compare-${revision.version}`}
@@ -211,7 +211,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                             {canRestore && !isCurrent && revision.operation !== 'delete' ? (
                                 <ListButton
                                     label={text.historyRestore}
-                                    accessibilityLabel={`${text.historyRestore}: version ${revision.version}`}
+                                    accessibilityLabel={`${text.historyRestore}: ${systemText('mobile.list.version')} ${revision.version}`}
                                     onPress={() => setRestoreOf(revision.version)}
                                     palette={palette}
                                     testID={`form-list-version-restore-${revision.version}`}
@@ -257,7 +257,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
 
             {detail !== null ? (
                 <View style={[styles.revision, { borderColor: palette.border, backgroundColor: palette.surface }]} accessibilityLiveRegion="polite" testID="form-list-history-version">
-                    <ListText palette={palette} bold>{`Version ${detail}`}</ListText>
+                    <ListText palette={palette} bold>{`${systemText('mobile.list.version_2')} ${detail}`}</ListText>
                     {version.isLoading ? <Loading palette={palette} text={text} /> : null}
                     {version.error ? <ListBanner tone="error" palette={palette}>{text.loadFailed}</ListBanner> : null}
                     {version.data ? (
@@ -303,7 +303,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
 
             {compare !== null ? (
                 <View style={[styles.revision, { borderColor: palette.border, backgroundColor: palette.surface }]} accessibilityLiveRegion="polite" testID="form-list-history-compare">
-                    <ListText palette={palette} bold>{`Version ${compare.from} compared with version ${compare.to}`}</ListText>
+                    <ListText palette={palette} bold>{systemText('mobile.list.version_compared_version', { from: compare.from, to: compare.to })}</ListText>
                     {comparison.isLoading ? <Loading palette={palette} text={text} /> : null}
                     {comparison.error ? <ListBanner tone="error" palette={palette}>{text.loadFailed}</ListBanner> : null}
                     {comparison.data ? (
@@ -358,6 +358,7 @@ interface IRestoreDialogProps {
 
 /** The dry run of a restore (what it would change, what blocks it) and the confirmed restore. */
 function RestoreDialog({ pageId, sectionId, recordId, version, currentVersion, palette, text, onClose, onRestored, onStale }: IRestoreDialogProps): React.ReactElement {
+    const systemText = useSystemText();
     const preview = useFormListRestoreMutation(pageId, sectionId);
     const apply = useFormListRestoreMutation(pageId, sectionId);
     const [blockedByServer, setBlockedByServer] = useState<IFormListRestoreBlocker[] | null>(null);
@@ -426,7 +427,7 @@ function RestoreDialog({ pageId, sectionId, recordId, version, currentVersion, p
                             <View style={{ gap: 4 }}>
                                 {plan.blockers.map((blocker) => (
                                     <ListText key={blockerKey(blocker.field_key, blocker.language_id)} palette={palette}>
-                                        {`${blocker.field_label ?? blocker.field_key}: ${BLOCKER_WORDS[blocker.reason]}`}
+                                        {`${blocker.field_label ?? blocker.field_key}: ${systemText(BLOCKER_WORDS[blocker.reason])}`}
                                     </ListText>
                                 ))}
                             </View>
@@ -448,10 +449,10 @@ function RestoreDialog({ pageId, sectionId, recordId, version, currentVersion, p
                             <ListText palette={palette} bold>{change.field_label ?? change.field_key}</ListText>
                             <ListText palette={palette}>
                                 {change.action === 'remove'
-                                    ? 'Will be removed'
-                                    : `Will be set to: ${change.kind === 'file'
-                                        ? (change.after_files ?? []).map((file) => file.name).join(', ') || 'no file'
-                                        : (change.after ?? 'empty')}`}
+                                    ? systemText('mobile.list.will_removed')
+                                    : `${systemText('mobile.list.will_set')} ${change.kind === 'file'
+                                        ? (change.after_files ?? []).map((file) => file.name).join(', ') || systemText('mobile.list.no_file')
+                                        : (change.after ?? systemText('mobile.list.empty'))}`}
                             </ListText>
                         </View>
                     ))}

@@ -252,9 +252,12 @@ export function formatEntryDate(entryDate: string): string {
     return formatListCell(entryDate, 'datetime');
 }
 
-/** The cell of a row for a column (the server keys `values` by the column's `field`). */
-export function cellOf(values: Record<string, TFormListCellValue>, column: IFormListColumn): TFormListCellValue | undefined {
-    return values[column.field];
+/** The cell of a row for a column: the option label when the server sent one, else the stored value. */
+export function cellOf(
+    row: { values: Record<string, TFormListCellValue>; labels?: Record<string, string> },
+    column: IFormListColumn,
+): TFormListCellValue | undefined {
+    return row.labels?.[column.field] ?? row.values[column.field];
 }
 
 /**
@@ -262,12 +265,12 @@ export function cellOf(values: Record<string, TFormListCellValue>, column: IForm
  * the first column that has text, cut to 60 characters, else `Entry <id>` (in the list's words).
  */
 export function rowLabel(
-    row: { record_id: string; values: Record<string, TFormListCellValue> },
+    row: { record_id: string; values: Record<string, TFormListCellValue>; labels?: Record<string, string> },
     columns: readonly IFormListColumn[],
     words: TListCellWords = englishCellWords(),
 ): string {
     for (const column of columns) {
-        const text = formatListCell(cellOf(row.values, column), column.format, words).trim();
+        const text = formatListCell(cellOf(row, column), column.format, words).trim();
         if (text !== '') {
             return text.length > 60 ? `${text.slice(0, 57)}...` : text;
         }
@@ -275,21 +278,36 @@ export function rowLabel(
     return `${words.entry} ${row.record_id}`;
 }
 
-/** The results line: "12 entries, page 1 of 2." */
-export function resultsText(pagination: { total: number; page: number; total_pages: number }): string {
-    if (pagination.total === 0) {
-        return 'No entries.';
-    }
-    return `${pagination.total} ${pagination.total === 1 ? 'entry' : 'entries'}, page ${pagination.page} of ${pagination.total_pages}.`;
+function listText(t: TSystemText | undefined, key: TMobileSystemTextKey): string {
+    return (t ?? ((k) => resolveSystemText(null, k)))(key);
 }
 
-/** The visible range: "26-50 of 120". */
-export function rangeText(pagination: { total: number; page: number; page_size: number }, shown: number): string {
+/** The results line of a list (count and total pages). */
+export function resultsText(
+    pagination: { total: number; page: number; total_pages: number },
+    t?: TSystemText,
+): string {
+    if (pagination.total === 0) {
+        return listText(t, 'mobile.form_list.no_entries');
+    }
+    const countWord = pagination.total === 1
+        ? listText(t, 'mobile.form_list.entry_2')
+        : listText(t, 'mobile.form_list.entries');
+    return `${pagination.total} ${countWord}${listText(t, 'mobile.form_list.page')} ${pagination.page} ${listText(t, 'mobile.form_list.of')} ${pagination.total_pages}.`;
+}
+
+/** The visible range of a list page. */
+export function rangeText(
+    pagination: { total: number; page: number; page_size: number },
+    shown: number,
+    t?: TSystemText,
+): string {
+    const ofWord = listText(t, 'mobile.form_list.of');
     if (pagination.total === 0 || shown === 0) {
-        return `0 of ${pagination.total}`;
+        return `0 ${ofWord} ${pagination.total}`;
     }
     const from = (pagination.page - 1) * pagination.page_size + 1;
-    return `${from}-${from + shown - 1} of ${pagination.total}`;
+    return `${from}-${from + shown - 1} ${ofWord} ${pagination.total}`;
 }
 
 // -- rows ---------------------------------------------------------------------------
@@ -683,11 +701,11 @@ export function activeFilterCount(state: IFormListUrlState): number {
 
 // -- history and restore --------------------------------------------------------------
 
-export const BLOCKER_WORDS: Readonly<Record<IFormListRestoreBlocker['reason'], string>> = {
-    field_missing: 'the field no longer exists',
-    language_missing: 'the language no longer exists',
-    file_unavailable: 'the file is no longer available',
-    invalid_value: 'the value is no longer valid',
+export const BLOCKER_WORDS: Readonly<Record<IFormListRestoreBlocker['reason'], TMobileSystemTextKey>> = {
+    field_missing: 'mobile.form_list.field_no_longer_exists',
+    language_missing: 'mobile.form_list.language_no_longer_exists',
+    file_unavailable: 'mobile.form_list.file_no_longer_available',
+    invalid_value: 'mobile.form_list.value_no_longer_valid',
 };
 
 /** The key a change or blocker is identified by (a field in one language). */
