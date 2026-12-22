@@ -41,6 +41,9 @@ import { useAclEventStream } from '@/hooks/useAclEventStream';
 import { useAclStampWatcher } from '@/hooks/useAclStampWatcher';
 import { invalidateAccessQueries } from '@/services/syncApply';
 import { fetchCurrentUser, userDataQueryKey } from '@/services/userService';
+import { getWebPreviewRuntime } from '@/config/webPreview';
+import { accountLanguageToAdopt } from '@/services/accountLanguage';
+import { useLanguageStore } from '@/stores/languageStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useServerStore } from '@/stores/serverStore';
 
@@ -75,6 +78,25 @@ function useAuthenticatedUserQuery(): void {
             useAuthStore.getState().setUser(query.data);
         }
     }, [query.data]);
+
+    // The language saved on the account wins over the device's. The live preview pins its own language.
+    const accessTokenPresent = Boolean(accessToken);
+    // The start-up sets the device's language first; taking the account's before that would be overwritten.
+    const localeReady = useLanguageStore((s) => s.locale !== null);
+    const appliedLanguageRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (!accessTokenPresent) {
+            appliedLanguageRef.current = null;
+            return;
+        }
+        if (!localeReady || getWebPreviewRuntime().enabled) return;
+        const language = accountLanguageToAdopt(query.data, appliedLanguageRef.current);
+        if (!language) return;
+        appliedLanguageRef.current = language.key;
+        if (useLanguageStore.getState().languageId !== language.id) {
+            useLanguageStore.getState().setLocale(language.locale, language.id);
+        }
+    }, [query.data, accessTokenPresent, localeReady]);
 }
 
 function useAclVersionWatcher(): void {
