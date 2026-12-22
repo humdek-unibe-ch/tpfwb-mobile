@@ -296,6 +296,17 @@ export function resultsText(
     return `${pagination.total} ${countWord}${listText(t, 'mobile.form_list.page')} ${pagination.page} ${listText(t, 'mobile.form_list.of')} ${pagination.total_pages}.`;
 }
 
+/** How many fields a revision changed: nothing for 0, one text for 1, another for many. */
+export function changedFieldsText(count: number, t: TSystemText): string {
+    if (count === 0) {
+        return '';
+    }
+    if (count === 1) {
+        return t('mobile.list.fields_changed_one');
+    }
+    return t('mobile.list.fields_changed_many', { count });
+}
+
 /** The visible range of a list page. */
 export function rangeText(
     pagination: { total: number; page: number; page_size: number },

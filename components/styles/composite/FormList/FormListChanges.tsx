@@ -144,8 +144,8 @@ export function FormListChanges({ changes, palette, text, versions, onDownload, 
                         </>
                     ) : (
                         <>
-                            <ListText palette={palette}>{`${t('mobile.list.before')}: ${change.before === null ? t('mobile.list.empty') : change.before}`}</ListText>
-                            <ListText palette={palette}>{`${t('mobile.list.after')}: ${change.after === null ? t('mobile.list.empty') : change.after}`}</ListText>
+                            <ListText palette={palette}>{`${t('mobile.list.before')}: ${change.kind === 'value' ? (change.before_label ?? change.before ?? t('mobile.list.empty')) : t('mobile.list.empty')}`}</ListText>
+                            <ListText palette={palette}>{`${t('mobile.list.after')}: ${change.kind === 'value' ? (change.after_label ?? change.after ?? t('mobile.list.empty')) : t('mobile.list.empty')}`}</ListText>
                             {change.truncated ? (
                                 <ListText palette={palette} muted size={13}>{t('mobile.list.value_shortened')}</ListText>
                             ) : null}

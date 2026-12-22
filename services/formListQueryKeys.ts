@@ -74,6 +74,8 @@ export interface IFormListHistoryScope {
     apiBase: string;
     /** The signed-in account's id; null for a guest. */
     account: string | number | null;
+    /** The visitor's language (0: not chosen yet): the answers name fields and options in it. */
+    languageId: number;
     sectionId: number;
     recordId: string;
     /** The draft of the page is shown: a history read acts on the same page version as the list. */
@@ -85,6 +87,7 @@ function historyHead(scope: IFormListHistoryScope): TFormListQueryKey {
         FORM_LIST_HISTORY_ROOT,
         scope.apiBase,
         scope.account === null ? 'guest' : String(scope.account),
+        scope.languageId,
         scope.sectionId,
         scope.recordId,
     ];

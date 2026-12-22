@@ -394,9 +394,10 @@ function useHistoryScope(target: IHistoryTarget): IFormListHistoryScope {
     const { apiBase, account } = useFormListIdentity();
     // A history read acts on the same page version as the list the person looks at.
     const preview = useWritePreview();
+    const languageId = useLanguageStore((s) => s.languageId) ?? 0;
     return useMemo(
-        () => ({ apiBase, account, sectionId: target.sectionId, recordId: target.recordId ?? '', preview }),
-        [apiBase, account, target.sectionId, target.recordId, preview],
+        () => ({ apiBase, account, languageId, sectionId: target.sectionId, recordId: target.recordId ?? '', preview }),
+        [apiBase, account, languageId, target.sectionId, target.recordId, preview],
     );
 }
 

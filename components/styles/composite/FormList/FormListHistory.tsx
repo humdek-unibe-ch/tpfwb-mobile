@@ -36,6 +36,7 @@ import { styles, type IListPalette } from './FormList.styles';
 import {
     BLOCKER_WORDS,
     blockerKey,
+    changedFieldsText,
     describeRevision,
     formatEntryDate,
     historyTotalPages,
@@ -138,10 +139,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
     const totalPages = historyTotalPages(data.total, data.page_size);
 
     const describePair = (revision: IFormListRevision): string => {
-        const fields = revision.changed_fields > 0
-            ? `, ${revision.changed_fields} ${systemText('mobile.list.field')}${revision.changed_fields === 1 ? '' : systemText('mobile.list.s')} ${systemText('mobile.list.changed_2')}`
-            : '';
-        return `${formatEntryDate(revision.created_at)} UTC${fields}`;
+        return `${formatEntryDate(revision.created_at)} UTC${changedFieldsText(revision.changed_fields, systemText)}`;
     };
 
     return (
@@ -292,7 +290,7 @@ export function FormListHistory({ pageId, sectionId, recordId, canRestore, onRes
                                             />
                                         )
                                     ) : (
-                                        <ListText palette={palette}>{field.value ?? '-'}</ListText>
+                                        <ListText palette={palette}>{field.value_label ?? field.value ?? '-'}</ListText>
                                     )}
                                 </View>
                             ))}
@@ -452,7 +450,7 @@ function RestoreDialog({ pageId, sectionId, recordId, version, currentVersion, p
                                     ? systemText('mobile.list.will_removed')
                                     : `${systemText('mobile.list.will_set')} ${change.kind === 'file'
                                         ? (change.after_files ?? []).map((file) => file.name).join(', ') || systemText('mobile.list.no_file')
-                                        : (change.after ?? systemText('mobile.list.empty'))}`}
+                                        : (change.after_label ?? change.after ?? systemText('mobile.list.empty'))}`}
                             </ListText>
                         </View>
                     ))}

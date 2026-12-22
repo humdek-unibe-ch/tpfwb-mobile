@@ -74,6 +74,7 @@ import {
     canRetryFailure,
     canShowAllFailure,
     cellOf,
+    changedFieldsText,
     describeRevision,
     failureMessage,
     failureOfError,
@@ -505,6 +506,13 @@ test('falls back to the value', () => {
     assert.equal(cellOf({ values: { c: 'notice' }, labels: {} }, column), 'notice');
 });
 
+test('says how many fields changed', () => {
+    const t = systemTextOf(null);
+    assert.equal(changedFieldsText(0, t), '');
+    assert.equal(changedFieldsText(1, t), ', 1 field changed');
+    assert.equal(changedFieldsText(3, t), ', 3 fields changed');
+});
+
 test('the results line and the range say what is shown', () => {
     assert.equal(resultsText({ total: 0, page: 1, total_pages: 1 }), 'No entries.');
     assert.equal(resultsText({ total: 1, page: 1, total_pages: 1 }), '1 entry, page 1 of 1.');
@@ -875,14 +883,17 @@ test('rows stay on screen while the next page loads, never across accounts, serv
     );
 });
 
-test('histories are cached per server, account, list and record under their own root', () => {
-    const history = { apiBase: 'https://a.example', account: 3, sectionId: 9, recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' };
+test('histories are cached per server, account, language, list and record under their own root', () => {
+    const history = { apiBase: 'https://a.example', account: 3, languageId: 1, sectionId: 9, recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' };
 
-    assert.deepEqual(formListHistoryKey(history, 2), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'history', 2, 'published']);
-    assert.deepEqual(formListVersionKey(history, 4), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'version', 4, 'published']);
-    assert.deepEqual(formListCompareKey(history, 1, 4), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'compare', 1, 4, 'published']);
+    assert.deepEqual(formListHistoryKey(history, 2), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 1, 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'history', 2, 'published']);
+    assert.deepEqual(formListVersionKey(history, 4), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 1, 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'version', 4, 'published']);
+    assert.deepEqual(formListCompareKey(history, 1, 4), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 1, 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'compare', 1, 4, 'published']);
     assert.notDeepEqual(formListHistoryKey(history, 1), formListHistoryKey({ ...history, account: 4 }, 1));
     assert.notDeepEqual(formListHistoryKey(history, 1), formListHistoryKey({ ...history, account: null }, 1));
+    // The answers name fields and options in the visitor's language.
+    assert.notDeepEqual(formListVersionKey(history, 1), formListVersionKey({ ...history, languageId: 2 }, 1));
+    assert.notDeepEqual(formListCompareKey(history, 1, 2), formListCompareKey({ ...history, languageId: 2 }, 1, 2));
 
     // A history read on the draft of the page is another entry than one on the published page.
     const draft = { ...history, preview: true };
