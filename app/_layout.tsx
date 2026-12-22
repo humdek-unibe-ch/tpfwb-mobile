@@ -206,6 +206,7 @@ function RootStackInner(): React.ReactElement {
     const serverUrl = useServerStore((s) => s.serverUrl);
     const canSwitchServers = useServerStore((s) => s.canSwitchServers);
     const updateRequired = useClientUpdateRequired();
+    const t = useSystemText();
 
     // The Stack mounts as soon as the server is hydrated. If a server
     // is selected we *also* wait for the auth bootstrap so the first
@@ -234,7 +235,7 @@ function RootStackInner(): React.ReactElement {
         );
     }
 
-    if (!ready) return <LoadingScreen message="Starting up…" />;
+    if (!ready) return <LoadingScreen message={t('mobile.server.starting_up')} />;
     return (
         <>
             <ThemedStatusBar />
@@ -289,7 +290,7 @@ function ServerStatusGate({
                 onRetry={() => {
                     void health.refetch();
                 }}
-                actionLabel={canSwitchServers ? 'Change server' : undefined}
+                actionLabel={canSwitchServers ? t('mobile.server.change_server') : undefined}
                 onAction={
                     canSwitchServers
                         ? () =>

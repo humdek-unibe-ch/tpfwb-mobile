@@ -8,7 +8,7 @@ import { useEffect, useId, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { AxiosError } from 'axios';
-import { useTranslation } from 'react-i18next';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -75,7 +75,7 @@ export function CmsPageScreen({
             clearPagePrompt(screenKey);
         };
     }, [focused, layer, rawPrompt, screenKey]);
-    const { t } = useTranslation();
+    const t = useSystemText();
     const colors = useAppColors();
     const { data: pages } = usePages();
     const { data: navigation } = useNavigation();
@@ -95,7 +95,7 @@ export function CmsPageScreen({
     const accessToken = useAuthStore((s) => s.accessToken);
     const status = httpErrorStatus(error);
     // A page that is already on screen is never taken away by a later refusal: it keeps a notice (see below).
-    // Guests on 404 stay on the error screen with Login (D307); only a bare 401 still auto-redirects.
+    // Guests on 404 stay on the error screen with the sign-in action (D307); only a bare 401 still auto-redirects.
     const shouldRedirectToLogin = !accessToken && !data && status === 401;
     const returnPath = pageReturnPath(keyword, routeParams);
     const pathname = usePathname();
@@ -224,7 +224,7 @@ export function CmsPageScreen({
     }, [branchSegments, resolvedPageId]);
 
     if (shouldRedirectToLogin) {
-        return <LoadingScreen message={t('loading')} />;
+        return <LoadingScreen message={t('mobile.i18n_provider.loading')} />;
     }
 
     const branchNav = navigation && resolvedPageId > 0 ? (
@@ -232,21 +232,18 @@ export function CmsPageScreen({
     ) : null;
 
     const outcome = pageScreenOutcome({ isLoading, hasData: Boolean(data), status, hasError: Boolean(error) });
-    if (outcome === 'loading') return <LoadingScreen message={t('loading')} />;
+    if (outcome === 'loading') return <LoadingScreen message={t('mobile.i18n_provider.loading')} />;
     if (outcome === 'error' || !data) {
         if (status === 404) {
             const action = pageErrorAction(status, Boolean(accessToken));
             return (
                 <ErrorScreen
-                    title={t('page.notFound.title', 'Page not found')}
-                    message={t(
-                        'page.notFound.message',
-                        'The page you are looking for does not exist or has been moved.',
-                    )}
+                    title={t('mobile.system_surfaces.not_found_title')}
+                    message={t('mobile.cms_page_screen.page_looking_does_not')}
                     actionLabel={
                         action === 'login'
-                            ? t('auth.login', 'Login')
-                            : t('page.backHome', 'Back to home')
+                            ? t('mobile.cms_page_screen.login')
+                            : t('mobile.cms_page_screen.back_home')
                     }
                     onAction={() => {
                         if (action === 'login') {
@@ -264,12 +261,9 @@ export function CmsPageScreen({
         if (status === 403) {
             return (
                 <ErrorScreen
-                    title={t('page.noAccess.title', 'Access denied')}
-                    message={t(
-                        'page.noAccess.message',
-                        "You don't have permission to view this page.",
-                    )}
-                    actionLabel={t('page.backHome', 'Back to home')}
+                    title={t('mobile.system_surfaces.no_access_title')}
+                    message={t('mobile.cms_page_screen.don_t_have_permission')}
+                    actionLabel={t('mobile.cms_page_screen.back_home')}
                     onAction={() => router.replace('/(app)/')}
                 />
             );
@@ -277,9 +271,9 @@ export function CmsPageScreen({
         if (status === 401) {
             return (
                 <ErrorScreen
-                    title={t('page.signInRequired.title', 'Sign in required')}
-                    message={t('page.signInRequired.message', 'Please sign in to view this page.')}
-                    actionLabel={t('auth.login', 'Login')}
+                    title={t('mobile.cms_page_screen.sign_required')}
+                    message={t('mobile.cms_page_screen.please_sign_view_page')}
+                    actionLabel={t('mobile.cms_page_screen.login')}
                     onAction={() =>
                         router.replace({
                             pathname: '/(public)/login',
@@ -291,7 +285,7 @@ export function CmsPageScreen({
         }
         return (
             <ErrorScreen
-                title={t('error')}
+                title={t('mobile.error.generic')}
                 message={apiErrorText(error, '') || undefined}
                 onRetry={() => {
                     void refetch();
@@ -306,11 +300,8 @@ export function CmsPageScreen({
             {outcome === 'page-lost-access' ? (
                 <PageNotice
                     testID="page-lost-access-notice"
-                    title={t('page.lostAccess.title', 'You can no longer view this page')}
-                    message={t(
-                        'page.lostAccess.message',
-                        'Your access changed. The page stays here until you leave it.',
-                    )}
+                    title={t('mobile.cms_page_screen.can_no_longer_view')}
+                    message={t('mobile.cms_page_screen.access_changed_page_stays')}
                 />
             ) : null}
             <GestureDetector gesture={swipeGesture}>

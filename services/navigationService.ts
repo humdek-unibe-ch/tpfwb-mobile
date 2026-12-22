@@ -6,6 +6,7 @@ import { ENDPOINTS, HEADER_CLIENT_TYPE, type INavigationPayload } from '@tpfwb/s
 
 import { getApiClient } from '@/services/apiClient';
 import { buildMobileClientHeaders } from '@/services/clientHeaders';
+import { currentSystemText } from '@/services/systemTexts';
 
 interface INavigationEnvelope {
     data: INavigationPayload;
@@ -21,7 +22,7 @@ export async function fetchNavigation(languageId?: number): Promise<INavigationP
         params: Object.keys(params).length ? params : undefined,
     });
     if (!resp.data.data) {
-        throw new Error('Navigation payload missing');
+        throw new Error(currentSystemText('mobile.navigation_service.navigation_payload_missing'));
     }
     return resp.data.data;
 }

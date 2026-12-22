@@ -13,7 +13,6 @@ SPDX-License-Identifier: MPL-2.0
 
 import { Drawer } from 'expo-router/drawer';
 import { DrawerActions } from '@react-navigation/native';
-import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 
@@ -23,9 +22,10 @@ import { CmsDrawerContent } from '@/components/shell/CmsDrawerContent';
 import { getBottomTabMenuItems, getDrawerMenuItems } from '@/services/navigationUtils';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useNavigation } from '@/hooks/useNavigation';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 export default function AppLayout(): React.ReactElement {
-    const { t } = useTranslation();
+    const t = useSystemText();
     const colors = useAppColors();
     const { data: navigation } = useNavigation();
     const showBottomTabs = getBottomTabMenuItems(navigation).length > 0;
@@ -53,14 +53,14 @@ export default function AppLayout(): React.ReactElement {
                         name="index"
                         options={{
                             drawerItemStyle: { display: 'none' },
-                            title: t('drawer.home', 'Home'),
+                            title: t('mobile.layout.home'),
                         }}
                     />
                     <Drawer.Screen
                         name="profile"
                         options={{
-                            drawerLabel: t('drawer.profile', 'Profile'),
-                            title: t('drawer.profile', 'Profile'),
+                            drawerLabel: t('mobile.layout.profile'),
+                            title: t('mobile.layout.profile'),
                         }}
                     />
                     <Drawer.Screen

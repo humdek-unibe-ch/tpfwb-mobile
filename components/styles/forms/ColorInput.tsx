@@ -7,6 +7,7 @@ import { colorToHex } from '@tpfwb/shared';
 import type { IStyleProps } from '@/components/renderer/types';
 import { MobileInput } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { useFieldBinding } from './_useFieldBinding';
@@ -36,6 +37,7 @@ export function ColorInput({ section, values }: IStyleProps): React.ReactElement
     const initial = readField<string>(section, 'value') ?? '';
     const { value, error, setValue } = useFieldBinding(name, initial);
     const colors = useAppColors();
+    const t = useSystemText();
 
     const resolved = colorToHex(value) ?? '';
     const swatchColor = resolved || colors.surfaceMuted;
@@ -49,7 +51,7 @@ export function ColorInput({ section, values }: IStyleProps): React.ReactElement
                         type="color"
                         value={pickerValue}
                         disabled={disabled}
-                        aria-label={`${label ?? 'Colour'} picker`}
+                        aria-label={`${label ?? t('mobile.color_input.colour')} ${t('mobile.color_input.picker')}`}
                         onChange={(e) => setValue(e.target.value)}
                         style={{
                             width: 44,

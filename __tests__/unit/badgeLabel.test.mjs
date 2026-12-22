@@ -28,7 +28,7 @@ const readLabel = (sec, values = {}) => {
 };
 
 test('Badge renders its label through the shared placeholder helper', () => {
-    assert.match(badgeSource, /withPlaceholder\(useInterpolatedField\(section, 'label', values\), 'Badge'\)/);
+    assert.match(badgeSource, /withPlaceholder\(useInterpolatedField\(section, 'label', values\), t\('mobile\.badge\.badge'\)\)/);
 });
 
 test('resolved label renders as-is', () => {

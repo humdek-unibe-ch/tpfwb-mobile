@@ -106,7 +106,7 @@ export function OnBehalfPicker({ value, onChange, labels }: IOnBehalfPickerProps
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const summary = value === null
         ? labels.self
-        : (chosenLabel ?? `user ${value}`);
+        : (chosenLabel ?? `${t('mobile.form_list.history_actor_user')} ${value}`);
 
     return (
         <View style={{ marginBottom: 12, gap: 6 }} testID="on-behalf-picker">

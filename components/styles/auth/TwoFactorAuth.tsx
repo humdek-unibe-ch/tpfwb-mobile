@@ -26,8 +26,8 @@ import { useSystemText } from '@/providers/SystemTextsProvider';
 export function TwoFactorAuth({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
     const t = useSystemText();
-    const labelCode = useInterpolatedField(section, 'label_code', values) || 'Code';
-    const labelSubmit = useInterpolatedField(section, 'label_submit', values) || 'Verify';
+    const labelCode = useInterpolatedField(section, 'label_code', values) || t('mobile.error_screen.code');
+    const labelSubmit = useInterpolatedField(section, 'label_submit', values) || t('mobile.error_screen.verify');
     const labelTitle = useInterpolatedField(section, 'title', values);
     const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
     const alertFail = useInterpolatedField(section, 'alert_fail', values);

@@ -33,7 +33,7 @@ const readTitle = (sec, values = {}) => {
 };
 
 test('Title renders its content through the shared placeholder helper', () => {
-    assert.match(titleSource, /withPlaceholder\(contentField \|\| textField, 'Title'\)/);
+    assert.match(titleSource, /withPlaceholder\(contentField \|\| textField, t\('mobile\.title\.title'\)\)/);
 });
 
 test('resolved content renders as-is', () => {

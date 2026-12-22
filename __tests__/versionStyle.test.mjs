@@ -312,7 +312,7 @@ test('the renderer draws the model built from the section and the generated app 
 
 test('the renderer shows a visible error when about data is missing', () => {
     const source = read('components/styles/auth/Version.tsx');
-    assert.match(source, /About data is missing from this version section\./);
+    assert.match(source, /mobile\.version\.about_data_missing_version/);
     assert.doesNotMatch(source, /if \(!model\) \{\s*return null;/);
 });
 

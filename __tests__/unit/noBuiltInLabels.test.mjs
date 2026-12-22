@@ -32,7 +32,7 @@ const FILES = {
 };
 
 /** Keys whose English is also a wire code the source compares against (`actor_kind` `'user'`), not a label. */
-const CODE_WORDS = new Set(['mobile.form_list.history_actor_user']);
+const CODE_WORDS = new Set(['mobile.form_list.history_actor_user', 'mobile.form_list.entry_2']);
 
 /** The source without block and line comments: a comment may quote a label it describes. */
 function withoutComments(src) {

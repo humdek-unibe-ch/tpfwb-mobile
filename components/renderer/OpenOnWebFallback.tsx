@@ -75,11 +75,10 @@ export function OpenOnWebFallback({ section, pluginId }: IOpenOnWebFallbackProps
             }}
         >
             <Text style={{ color: '#495057', fontWeight: '600', marginBottom: 4 }}>
-                Available on the web version
+                {t('mobile.page.available_web_version')}
             </Text>
             <Text style={{ color: '#495057', marginBottom: 8 }}>
-                This section is provided by the &quot;{pluginId}&quot; plugin and is not bundled in the current
-                mobile build. Open the web app to continue.
+                {t('mobile.page.section_provided')}{pluginId}{t('mobile.page.mobile_build_open_web')}
             </Text>
             {href ? (
                 <Pressable
@@ -98,7 +97,7 @@ export function OpenOnWebFallback({ section, pluginId }: IOpenOnWebFallbackProps
                 </Pressable>
             ) : (
                 <Text style={{ color: '#868e96', fontStyle: 'italic' }}>
-                    Web base URL is not configured for this build.
+                    {t('mobile.page.web_base_url_not')}
                 </Text>
             )}
         </View>

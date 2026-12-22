@@ -8,6 +8,7 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, useInterpolatedField, withPlaceholder } from '@/components/renderer/useField';
 import { FONT_SIZE_PX } from '@tpfwb/shared';
 import { mobileStyleProps, mobileIntentPalette } from '@/components/ui/mobileStyleProps';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 const SIZE_PADDING: Record<'sm' | 'md' | 'lg', { px: number; py: number; fs: number }> = {
     sm: { px: 8, py: 2, fs: (FONT_SIZE_PX.xs ?? 12) },
@@ -29,8 +30,8 @@ const CIRCLE_DIAMETER: Record<'sm' | 'md' | 'lg', number> = { sm: 18, md: 22, lg
  * the OSS build keeps this fallback. Same CMS fields either way.
  */
 export function Badge({ section, values }: IStyleProps): React.ReactElement {
-    // Mirrors the web renderer's `|| 'Badge'` fallback.
-    const label = withPlaceholder(useInterpolatedField(section, 'label', values), 'Badge');
+    const t = useSystemText();
+    const label = withPlaceholder(useInterpolatedField(section, 'label', values), t('mobile.badge.badge'));
     const resolved = mobileStyleProps(section);
     const { palette, variant } = mobileIntentPalette(section, 'light');
     const size = resolved.size ?? 'sm';

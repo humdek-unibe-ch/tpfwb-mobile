@@ -10,7 +10,6 @@ SPDX-License-Identifier: MPL-2.0
  * loading state and the auth redirect after a successful submit.
  */
 
-import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 
@@ -19,17 +18,18 @@ import { ErrorScreen } from '@/components/feedback/ErrorScreen';
 import { PageRenderer } from '@/components/renderer/PageRenderer';
 import { usePageContent } from '@/hooks/usePageContent';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 export default function LoginScreen(): React.ReactElement {
-    const { t } = useTranslation();
+    const t = useSystemText();
     const colors = useAppColors();
     const { data, isLoading, error, refetch } = usePageContent('login', null, { countView: true });
 
-    if (isLoading) return <LoadingScreen message={t('loading')} />;
+    if (isLoading) return <LoadingScreen message={t('mobile.i18n_provider.loading')} />;
     if (error || !data)
         return (
             <ErrorScreen
-                title={t('error')}
+                title={t('mobile.error.generic')}
                 message={error?.message}
                 onRetry={() => {
                     void refetch();

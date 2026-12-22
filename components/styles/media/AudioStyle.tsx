@@ -10,6 +10,7 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, readField } from '@/components/renderer/useField';
 import { useAssetSource } from '@/components/renderer/useAssetSource';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 interface ISource {
     src?: string;
@@ -18,6 +19,7 @@ interface ISource {
 
 export function AudioStyle({ section }: IStyleProps): React.ReactElement | null {
     const colors = useAppColors();
+    const t = useSystemText();
     const sources = readField<ISource[]>(section, 'sources') ?? [];
     const src = useAssetSource(sources[0]?.src);
 
@@ -55,7 +57,7 @@ export function AudioStyle({ section }: IStyleProps): React.ReactElement | null 
                         alignSelf: 'flex-start',
                     }}
                 >
-                    <Text style={{ color: '#ffffff', fontWeight: '600' }}>{playing ? 'Pause' : 'Play'}</Text>
+                    <Text style={{ color: '#ffffff', fontWeight: '600' }}>{playing ? t('mobile.audio.pause') : t('mobile.audio.play')}</Text>
                 </Pressable>
             ) : null}
         </View>

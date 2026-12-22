@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * A full TipTap-style WYSIWYG (the web editor) is not practical on React Native
  * without a WebView, so this is a lightweight, fully native toolbar editor:
- * the author selects text and taps Bold / Italic / Underline / Link, which wraps
+ * the author selects text and taps a format button, which wraps
  * the selection in the SAME safe inline subset (`<strong>`/`<em>`/`<u>`/`<a>`)
  * that `parseInlineRich` + `InlineText` render everywhere else. A live preview
  * shows exactly how the content will appear, and the raw value stays editable
@@ -32,21 +32,22 @@ import { useAppColors } from '@/hooks/useAppColors';
 import { useFieldBinding } from './_useFieldBinding';
 import { FieldShell } from './_FieldShell';
 import { applyInlineFormat, type TInlineFormat } from './richTextMarkup';
+import type { TMobileSystemTextKey } from '@tpfwb/shared';
 
 interface IToolbarButton {
     format: TInlineFormat;
     label: string;
-    a11y: string;
+    a11y: TMobileSystemTextKey;
     fontWeight?: 'bold' | 'normal';
     fontStyle?: 'italic' | 'normal';
     underline?: boolean;
 }
 
 const TOOLBAR: IToolbarButton[] = [
-    { format: 'bold', label: 'B', a11y: 'Bold', fontWeight: 'bold' },
-    { format: 'italic', label: 'I', a11y: 'Italic', fontStyle: 'italic' },
-    { format: 'underline', label: 'U', a11y: 'Underline', underline: true },
-    { format: 'link', label: 'Link', a11y: 'Insert link' },
+    { format: 'bold', label: 'B', a11y: 'mobile.editor.bold', fontWeight: 'bold' },
+    { format: 'italic', label: 'I', a11y: 'mobile.editor.italic', fontStyle: 'italic' },
+    { format: 'underline', label: 'U', a11y: 'mobile.editor.underline', underline: true },
+    { format: 'link', label: 'mobile.editor.link', a11y: 'mobile.editor.insert_link' },
 ];
 
 export function RichTextEditor({ section, values }: IStyleProps): React.ReactElement {
@@ -96,7 +97,7 @@ export function RichTextEditor({ section, values }: IStyleProps): React.ReactEle
                         onPress={() => applyFormat(btn.format)}
                         disabled={disabled}
                         accessibilityRole="button"
-                        accessibilityLabel={btn.a11y}
+                        accessibilityLabel={t(btn.a11y)}
                         accessibilityState={{ disabled }}
                         style={({ pressed }) => ({
                             paddingHorizontal: 12,
@@ -116,7 +117,7 @@ export function RichTextEditor({ section, values }: IStyleProps): React.ReactEle
                                 textDecorationLine: btn.underline ? 'underline' : 'none',
                             }}
                         >
-                            {btn.label}
+                            {btn.format === 'link' ? t('mobile.editor.link') : btn.label}
                         </Text>
                     </Pressable>
                 ))}
@@ -153,7 +154,7 @@ export function RichTextEditor({ section, values }: IStyleProps): React.ReactEle
                 accessibilityRole="button"
                 style={{ color: colors.primary, fontSize: 12, marginTop: 6 }}
             >
-                {showPreview ? 'Hide preview' : 'Show preview'}
+                {showPreview ? t('mobile.editor.hide_preview') : t('mobile.editor.show_preview')}
             </Text>
             {showPreview ? (
                 <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 6, padding: 10, marginTop: 6, backgroundColor: colors.surfaceMuted }}>

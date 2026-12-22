@@ -18,6 +18,7 @@ import { shouldCountPageView } from '@/services/pageViewPolicy';
 import { resolvePreviewRequest } from '@/services/previewPolicy';
 import { scheduleValidUntilRefetch } from '@/services/validUntil';
 import { useDevModeStore } from '@/stores/devModeStore';
+import { currentSystemText } from '@/services/systemTexts';
 import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
 import { useServerStore } from '@/stores/serverStore';
@@ -101,7 +102,7 @@ export function usePageContent(
                       view,
                   });
             if (page.page_surface === 'cms') {
-                throw new Error('CMS-surface pages are not available in the mobile public shell');
+                throw new Error(currentSystemText('mobile.use_page_content.cms_surface_pages_not'));
             }
             return page;
         },

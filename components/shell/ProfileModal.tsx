@@ -11,9 +11,8 @@ SPDX-License-Identifier: MPL-2.0
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
-
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { ProfileContent } from './ProfileContent';
 
 interface IProfileModalProps {
@@ -22,7 +21,7 @@ interface IProfileModalProps {
 }
 
 export function ProfileModal({ visible, onClose }: IProfileModalProps): React.ReactElement {
-    const { t } = useTranslation();
+    const t = useSystemText();
     const colors = useAppColors();
     const [title, setTitle] = useState<string | null>(null);
 
@@ -42,12 +41,12 @@ export function ProfileModal({ visible, onClose }: IProfileModalProps): React.Re
                     }}
                 >
                     <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
-                        {title ?? t('profile.title', 'Profile')}
+                        {title ?? t('mobile.profile_modal.profile')}
                     </Text>
                     <Pressable
                         onPress={onClose}
                         accessibilityRole="button"
-                        accessibilityLabel={t('close', 'Close')}
+                        accessibilityLabel={t('mobile.common.close')}
                         hitSlop={10}
                         style={({ pressed }) => ({
                             width: 32,

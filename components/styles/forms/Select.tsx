@@ -9,11 +9,13 @@ import { readField, readBooleanField, useInterpolatedField } from '@/components/
 import { useFieldBinding } from './_useFieldBinding';
 import { FieldShell } from './_FieldShell';
 import { resolveOptions } from '@tpfwb/shared';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 export function Select({ section, values }: IStyleProps): React.ReactElement {
+    const t = useSystemText();
     const name = readField<string>(section, 'name') ?? '';
     const label = useInterpolatedField(section, 'label', values);
-    const placeholder = useInterpolatedField(section, 'placeholder', values) || 'Select…';
+    const placeholder = useInterpolatedField(section, 'placeholder', values) || t('mobile.select.select');
     const required = readBooleanField(section, 'is_required', false);
     const disabled = readBooleanField(section, 'disabled', false);
     const multiple = readBooleanField(section, 'is_multiple', false);

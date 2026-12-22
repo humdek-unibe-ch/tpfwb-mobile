@@ -45,7 +45,7 @@ export function CmsDrawerContent(props: DrawerContentComponentProps): React.Reac
     // keeps logo_size / logo_variant in lockstep with the web header.
     const branding = navigation?.branding ?? null;
     const presentation = resolveBrandingPresentation(branding);
-    const brandTitle = branding?.logo_alt?.trim() || 'Menu';
+    const brandTitle = branding?.logo_alt?.trim() || t('mobile.common.menu');
     const brandLogo = useAssetSource(branding?.logo_url);
     const showLogo = presentation.showLogo && Boolean(brandLogo);
     const showName = presentation.showName;
@@ -155,6 +155,7 @@ function DrawerEntry({
 }: IDrawerEntryProps): React.ReactElement {
     const active = isMenuItemActiveOnMobile(item, pathname);
     const colors = useAppColors();
+    const t = useSystemText();
     const page = menuItemToPageItem(item);
     const children = item.children ?? [];
     const hasChildren = children.length > 0;
@@ -219,7 +220,7 @@ function DrawerEntry({
                     <Pressable
                         onPress={() => onToggle(item.id)}
                         accessibilityRole="button"
-                        accessibilityLabel={expanded ? `Collapse ${label}` : `Expand ${label}`}
+                        accessibilityLabel={expanded ? `${t('mobile.common.collapse')} ${label}` : `${t('mobile.common.expand')} ${label}`}
                         accessibilityState={{ expanded }}
                         hitSlop={8}
                         style={({ pressed }) => ({

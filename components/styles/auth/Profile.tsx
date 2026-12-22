@@ -14,6 +14,7 @@ import { logout } from '@/services/authService';
 import { CommunicationPreferences } from '@/components/styles/auth/CommunicationPreferences';
 import { ProfileActivitySwitch } from '@/components/styles/auth/ProfileActivitySwitch';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * The profile style displays the current user info, communication
@@ -22,7 +23,8 @@ import { useAppColors } from '@/hooks/useAppColors';
  * (e.g. "change password").
  */
 export function Profile({ section, values }: IStyleProps): React.ReactElement {
-    const labelLogout = useInterpolatedField(section, 'label_logout', values) || 'Logout';
+    const t = useSystemText();
+    const labelLogout = useInterpolatedField(section, 'label_logout', values) || t('mobile.profile.logout');
     const communicationTitle = useInterpolatedField(section, 'profile_communication_preferences_title', values) || undefined;
     const communicationDescription = useInterpolatedField(section, 'profile_communication_preferences_description', values) || undefined;
     const notificationsLabel = useInterpolatedField(section, 'profile_receive_notifications_label', values) || undefined;

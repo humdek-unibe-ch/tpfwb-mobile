@@ -34,13 +34,13 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
     const { redirect } = useLocalSearchParams<{ redirect?: string }>();
     const colors = useAppColors();
     const t = useSystemText();
-    const labelEmail = useInterpolatedField(section, 'label_user', values) || 'Email';
-    const labelPassword = useInterpolatedField(section, 'label_pw', values) || 'Password';
-    const labelLogin = useInterpolatedField(section, 'label_login', values) || 'Login';
+    const labelEmail = useInterpolatedField(section, 'label_user', values) || t('mobile.reset_password.label_email');
+    const labelPassword = useInterpolatedField(section, 'label_pw', values) || t('mobile.validate.label_password');
+    const labelLogin = useInterpolatedField(section, 'label_login', values) || t('mobile.error_screen.login');
     const labelTitle = useInterpolatedField(section, 'login_title', values);
     const subtitle = useInterpolatedField(section, 'subtitle', values);
-    const labelPwReset = useInterpolatedField(section, 'label_pw_reset', values) || 'Forgot password?';
-    const labelRegister = useInterpolatedField(section, 'label_register', values) || 'Create account';
+    const labelPwReset = useInterpolatedField(section, 'label_pw_reset', values) || t('mobile.error_screen.forgot_password');
+    const labelRegister = useInterpolatedField(section, 'label_register', values) || t('mobile.error_screen.create_account');
     const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
     const alertFail = useInterpolatedField(section, 'alert_fail', values);
 

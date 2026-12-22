@@ -10,9 +10,9 @@ SPDX-License-Identifier: MPL-2.0
  *   - appearance selector (light / dark / auto), mirroring the frontend
  *     `ThemeToggle`
  *   - language picker (`LanguageSwitcher`), mirroring the frontend
- *     `LanguageSelector`
- *   - "View profile" → opens the CMS profile page in a modal
- *   - dev-only "Switch server"
+ *     locale selector
+ *   - profile opener for the CMS profile page in a modal
+ *   - dev-only server switch
  *   - log in / log out
  *
  * All colours come from `useAppColors`, so the sheet follows the active
@@ -22,7 +22,6 @@ SPDX-License-Identifier: MPL-2.0
 import { useState, type ReactElement } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
-import { useTranslation } from 'react-i18next';
 
 import { runtimeConfig } from '@/config/runtime';
 import { logout } from '@/services/authService';
@@ -30,6 +29,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useServerStore } from '@/stores/serverStore';
 import { useThemeStore, type TThemeMode } from '@/stores/themeStore';
 import { useAppColors, type IAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ProfileModal } from './ProfileModal';
 
@@ -38,14 +38,14 @@ interface IAccountMenuProps {
     onClose: () => void;
 }
 
-const THEME_OPTIONS: readonly { mode: TThemeMode; labelKey: string; fallback: string; icon: string }[] = [
-    { mode: 'light', labelKey: 'theme.light', fallback: 'Light', icon: '\u2600\uFE0F' },
-    { mode: 'dark', labelKey: 'theme.dark', fallback: 'Dark', icon: '\u{1F319}' },
-    { mode: 'auto', labelKey: 'theme.auto', fallback: 'Auto', icon: '\u{1F5A5}\uFE0F' },
+const THEME_OPTIONS: readonly { mode: TThemeMode; labelKey: 'mobile.account_menu.light' | 'mobile.account_menu.dark' | 'mobile.account_menu.auto'; icon: string }[] = [
+    { mode: 'light', labelKey: 'mobile.account_menu.light', icon: '\u2600\uFE0F' },
+    { mode: 'dark', labelKey: 'mobile.account_menu.dark', icon: '\u{1F319}' },
+    { mode: 'auto', labelKey: 'mobile.account_menu.auto', icon: '\u{1F5A5}\uFE0F' },
 ];
 
 export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactElement {
-    const { t } = useTranslation();
+    const t = useSystemText();
     const colors = useAppColors();
     const user = useAuthStore((s) => s.user);
     const canSwitchServers = useServerStore((s) => s.canSwitchServers);
@@ -55,7 +55,7 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
     const [profileOpen, setProfileOpen] = useState(false);
 
     const displayName =
-        user?.name || user?.user_name || user?.email || t('account.guest', 'Guest');
+        user?.name || user?.user_name || user?.email || t('mobile.account_menu.guest');
     const initial = (displayName.charAt(0) || '?').toUpperCase();
 
     const onLogout = async (): Promise<void> => {
@@ -82,7 +82,7 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
                         style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }]}
                         onPress={onClose}
                         accessibilityRole="button"
-                        accessibilityLabel={t('close', 'Close')}
+                        accessibilityLabel={t('mobile.common.close')}
                     />
                     <View
                         onStartShouldSetResponder={() => true}
@@ -128,14 +128,14 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
                                         {displayName}
                                     </Text>
                                     <Text style={{ fontSize: 13, color: colors.textFaint }} numberOfLines={1}>
-                                        {user?.email ?? t('account.notSignedIn', 'Not signed in')}
+                                        {user?.email ?? t('mobile.account_menu.not_signed')}
                                     </Text>
                                 </View>
                             </View>
 
                             <View style={{ gap: 8 }}>
                                 <Text style={[styles.sectionLabel, { color: colors.textFaint }]}>
-                                    {t('theme.title', 'Appearance')}
+                                    {t('mobile.account_menu.appearance')}
                                 </Text>
                                 <View
                                     style={{
@@ -148,13 +148,14 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
                                 >
                                     {THEME_OPTIONS.map((opt) => {
                                         const active = mode === opt.mode;
+                                        const label = t(opt.labelKey);
                                         return (
                                             <Pressable
                                                 key={opt.mode}
                                                 onPress={() => setMode(opt.mode)}
                                                 accessibilityRole="button"
                                                 accessibilityState={{ selected: active }}
-                                                accessibilityLabel={t(opt.labelKey, opt.fallback)}
+                                                accessibilityLabel={label}
                                                 style={{
                                                     flex: 1,
                                                     alignItems: 'center',
@@ -174,7 +175,7 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
                                                         color: active ? colors.text : colors.textMuted,
                                                     }}
                                                 >
-                                                    {t(opt.labelKey, opt.fallback)}
+                                                    {label}
                                                 </Text>
                                             </Pressable>
                                         );
@@ -184,7 +185,7 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
 
                             <View style={{ gap: 8 }}>
                                 <Text style={[styles.sectionLabel, { color: colors.textFaint }]}>
-                                    {t('language.title', 'Language')}
+                                    {t('mobile.account_menu.language')}
                                 </Text>
                                 <LanguageSwitcher />
                             </View>
@@ -193,7 +194,7 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
                                 {user ? (
                                     <ActionRow
                                         icon={'\u{1F464}'}
-                                        label={t('account.viewProfile', 'View profile')}
+                                        label={t('mobile.account_menu.view_profile')}
                                         onPress={() => setProfileOpen(true)}
                                         colors={colors}
                                     />
@@ -201,7 +202,7 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
                                 {canSwitchServers ? (
                                     <ActionRow
                                         icon={'\u{1F5A7}'}
-                                        label={t('account.switchServer', 'Switch server')}
+                                        label={t('mobile.account_menu.switch_server')}
                                         onPress={onSwitchServer}
                                         colors={colors}
                                     />
@@ -209,7 +210,7 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
                                 {user ? (
                                     <ActionRow
                                         icon={'\u23FB'}
-                                        label={t('logout', 'Log out')}
+                                        label={t('mobile.account_menu.log_out')}
                                         onPress={() => void onLogout()}
                                         colors={colors}
                                         danger
@@ -217,7 +218,7 @@ export function AccountMenu({ visible, onClose }: IAccountMenuProps): ReactEleme
                                 ) : (
                                     <ActionRow
                                         icon={'\u2192'}
-                                        label={t('login', 'Log in')}
+                                        label={t('mobile.account_menu.log')}
                                         onPress={onLogin}
                                         colors={colors}
                                     />

@@ -69,7 +69,7 @@ export function AppHeader({ onOpenDrawer, showDrawer = true }: IAppHeaderProps):
             <Pressable
                 onPress={() => setMenuOpen(true)}
                 accessibilityRole="button"
-                accessibilityLabel={user ? 'Account menu' : 'Settings and sign in'}
+                accessibilityLabel={user ? t('mobile.menu.account_menu') : t('mobile.menu.settings_sign')}
                 hitSlop={8}
                 style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             >

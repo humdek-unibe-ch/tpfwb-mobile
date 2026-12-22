@@ -62,7 +62,7 @@ export function PluginVersionMismatchBanner(): React.ReactElement | null {
                             {w.pluginName ?? w.pluginId}
                         </Text>
                         <Text style={styles.rowMeta}>
-                            app v{w.appVersion ?? '?'} · host v{w.hostVersion}
+                            {t('mobile.plugin_version_mismatch_banner.app_v')}{w.appVersion ?? '?'} · {t('mobile.plugin_version_mismatch_banner.host_v')}{w.hostVersion}
                         </Text>
                         <Text style={styles.rowMsg}>{w.message}</Text>
                         <Text style={styles.rowHint}>{describeHint(w.kind, t)}</Text>

@@ -23,7 +23,7 @@ const usePageNavigation = readFileSync(
 
 test('usePageContent rejects page_surface=cms', () => {
     assert.match(usePageContent, /page_surface === 'cms'/);
-    assert.match(usePageContent, /CMS-surface pages are not available/);
+    assert.match(usePageContent, /mobile\.use_page_content\.cms_surface_pages_not/);
 });
 
 test('navigateToResolvedPath skips page_surface=cms', () => {

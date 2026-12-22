@@ -49,11 +49,11 @@ function runStyle(node: IInlineNode, linkColor?: string): TextStyle | undefined 
  * the visitor's session; every other href keeps Linking.openURL. A failed
  * list-file download is reported like FormList history (no unhandled rejection).
  */
-export async function openInlineHref(href: string, t: TSystemText, linkText = 'file'): Promise<void> {
+export async function openInlineHref(href: string, t: TSystemText, linkText = t('mobile.inline_text.file')): Promise<void> {
     const target = parseListFileHref(href);
     if (target !== null) {
         try {
-            await downloadCurrentFile(target, linkText || 'file');
+            await downloadCurrentFile(target, linkText || t('mobile.inline_text.file'));
         } catch (error: unknown) {
             Alert.alert(messageForFileDownloadFailure(error, t));
         }

@@ -36,6 +36,7 @@ import { useWritePreview } from '@/hooks/useWritePreview';
 import type { IPickedFile, TPickedFiles } from '@/services/formRequests';
 import { submitForm, updateForm, type TFormResult } from '@/services/formsService';
 import { pagePrompt } from '@/services/pagePrompt';
+import { currentSystemText } from '@/services/systemTexts';
 
 interface IUseFormControllerArgs {
     sectionId: number;
@@ -260,7 +261,7 @@ export function useFormController(args: IUseFormControllerArgs): {
             // The server refuses an update that names no version. A page that offered none (an old server) cannot save.
             if (expectedVersion === null) {
                 const message = errorMessage
-                    || 'This entry cannot be saved because the page did not say which version of it you are editing. Reload the page and try again.';
+                    || currentSystemText('mobile.form_user_input_hooks.entry_cannot_saved_because');
                 setResultIsError(true);
                 setResultMessage(message);
                 say(message);
@@ -300,7 +301,7 @@ export function useFormController(args: IUseFormControllerArgs): {
         setSubmitting(false);
 
         if (result.kind === 'validation') {
-            const message = errorMessage || result.message || 'Please review the highlighted fields.';
+            const message = errorMessage || result.message || currentSystemText('mobile.form_user_input_hooks.please_review_highlighted_fields');
             setErrors(result.fieldErrors);
             setResultIsError(true);
             setResultMessage(message);
@@ -313,7 +314,7 @@ export function useFormController(args: IUseFormControllerArgs): {
                 onListStale(result.stale);
                 return;
             }
-            const message = errorMessage || 'This entry was changed by someone else. Reload the page and try again.';
+            const message = errorMessage || currentSystemText('mobile.form_user_input_hooks.entry_was_changed_someone');
             setResultIsError(true);
             setResultMessage(message);
             say(message);
@@ -346,7 +347,7 @@ export function useFormController(args: IUseFormControllerArgs): {
         }
 
         setResultIsError(false);
-        const message = successMessage || 'Saved';
+        const message = successMessage || currentSystemText('mobile.form_user_input_hooks.saved');
         setResultMessage(message);
         say(message);
         if (!isUpdate) {

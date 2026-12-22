@@ -33,7 +33,9 @@ import type { IPublicPluginManifest } from '@tpfwb/shared';
 
 import { registeredPluginVersions } from '@/components/styles/registered';
 import { fetchPluginManifest } from '@/services/pluginManifestService';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { useServerStore } from '@/stores/serverStore';
+import type { TSystemText } from '@/services/systemTexts';
 
 export type TPluginMobileWarningKind =
     | 'hostNewerThanApp'
@@ -49,7 +51,7 @@ export interface IPluginMobileVersionWarning {
     message: string;
 }
 
-function buildWarnings(manifest: IPublicPluginManifest): IPluginMobileVersionWarning[] {
+function buildWarnings(manifest: IPublicPluginManifest, t: TSystemText): IPluginMobileVersionWarning[] {
     const warnings: IPluginMobileVersionWarning[] = [];
     for (const entry of manifest.plugins ?? []) {
         if (!entry.enabled) continue;
@@ -74,8 +76,16 @@ function buildWarnings(manifest: IPublicPluginManifest): IPluginMobileVersionWar
             appVersion,
             hostVersion,
             message: isAppOlder
-                ? `The host runs ${entry.name ?? pluginId} v${hostVersion}, but this app build ships v${appVersion}. Ship a new EAS build (or roll the host back) before relying on the plugin on mobile.`
-                : `This app build ships ${entry.name ?? pluginId} v${appVersion}, newer than the host (v${hostVersion}). Update the host plugin (the mobile build is ahead of the backend).`,
+                ? t('mobile.use_plugin_version_warnings.host_runs_v_but', {
+                    name: entry.name ?? pluginId,
+                    host: hostVersion,
+                    app: appVersion,
+                })
+                : t('mobile.use_plugin_version_warnings.app_build_ships_v', {
+                    name: entry.name ?? pluginId,
+                    host: hostVersion,
+                    app: appVersion,
+                }),
         });
     }
     return warnings;
@@ -91,6 +101,7 @@ function compareSemver(a: string, b: string): number {
 
 export function usePluginVersionWarnings(): IPluginMobileVersionWarning[] {
     const serverUrl = useServerStore((s) => s.serverUrl);
+    const t = useSystemText();
     const { data } = useQuery({
         queryKey: ['plugins-manifest', serverUrl],
         queryFn: fetchPluginManifest,
@@ -99,5 +110,5 @@ export function usePluginVersionWarnings(): IPluginMobileVersionWarning[] {
         gcTime: 1000 * 60 * 30,
         retry: false,
     });
-    return useMemo(() => (data ? buildWarnings(data) : []), [data]);
+    return useMemo(() => (data ? buildWarnings(data, t) : []), [data, t]);
 }

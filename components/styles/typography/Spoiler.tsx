@@ -10,11 +10,13 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
 import { colorToHex } from '@tpfwb/shared';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 export function Spoiler({ section, values }: IStyleProps): React.ReactElement {
     const [open, setOpen] = useState(false);
-    const showLabel = useInterpolatedField(section, 'spoiler_show_label', values) || 'Show';
-    const hideLabel = useInterpolatedField(section, 'spoiler_hide_label', values) || 'Hide';
+    const t = useSystemText();
+    const showLabel = useInterpolatedField(section, 'spoiler_show_label', values) || t('mobile.spoiler.show');
+    const hideLabel = useInterpolatedField(section, 'spoiler_hide_label', values) || t('mobile.spoiler.hide');
     const color = readField<string>(section, 'color');
     const colors = useAppColors();
     const controlColor = color ? (colorToHex(color, colors.isDark ? 5 : 7) ?? colors.primary) : colors.primary;
