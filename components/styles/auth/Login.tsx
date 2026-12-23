@@ -31,7 +31,7 @@ const REGISTER_KEYWORD = 'register';
  * resolve through theme tokens (`useAppColors` + Uniwind), never hard-coded.
  */
 export function Login({ section, values }: IStyleProps): React.ReactElement {
-    const { redirect } = useLocalSearchParams<{ redirect?: string }>();
+    const { redirect, passwordChanged } = useLocalSearchParams<{ redirect?: string; passwordChanged?: string }>();
     const colors = useAppColors();
     const t = useSystemText();
     const labelEmail = useInterpolatedField(section, 'label_user', values) || t('mobile.reset_password.label_email');
@@ -99,6 +99,11 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
         <View className={buildSectionClasses(section)} style={{ padding: 16, gap: 12 }}>
             {labelTitle ? <MobileText emphasis="title">{labelTitle}</MobileText> : null}
             {subtitle ? <MobileText emphasis="muted">{subtitle}</MobileText> : null}
+            {passwordChanged === '1' ? (
+                <Text accessibilityRole="alert" style={{ color: colors.text, fontSize: 14 }}>
+                    {t('mobile.profile.password_changed_sign_in')}
+                </Text>
+            ) : null}
             <MobileInput
                 label={labelEmail}
                 value={email}

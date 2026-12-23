@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import {
@@ -15,7 +15,7 @@ import {
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField } from '@/components/renderer/useField';
 import { apiErrorText } from '@/services/authFailure';
-import { completePasswordReset, requestPasswordReset } from '@/services/authService';
+import { completePasswordReset, logout, requestPasswordReset } from '@/services/authService';
 import { MobileButton, MobileInput, MobileText } from '@/components/ui/adapters';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useSystemText } from '@/providers/SystemTextsProvider';
@@ -75,7 +75,8 @@ export function ResetPassword({ section, values }: IStyleProps): React.ReactElem
         setBusy(true);
         try {
             await completePasswordReset({ token, password });
-            Alert.alert(t('mobile.reset_password.sent_title'), t('mobile.validate.activated_message'));
+            await logout();
+            router.replace({ pathname: '/login', params: { passwordChanged: '1' } });
         } catch (e) {
             Alert.alert(t('mobile.reset_password.failed_title'), apiErrorText(e, '') || undefined);
         }
