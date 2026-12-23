@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- F779: a button with its own colour has a label that can be read on it, also in dark mode
 - Changed: a second save of a one-record form keeps the typed values; after a password reset the app signs out and the login page shows the text
 - F754: a form keeps one submission key, so a lost answer and a second Send store one record
 - F751: after a password reset the app signs out

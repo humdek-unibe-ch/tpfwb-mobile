@@ -4,6 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 import { Button } from 'heroui-native';
 import type { IMobileButtonProps } from '../types';
+import { readableTextColor } from '@/components/ui/readableTextColor';
 
 /**
  * OSS MobileButton — wraps the open `heroui-native` Button. The Pro tier
@@ -17,9 +18,9 @@ import type { IMobileButtonProps } from '../types';
  * style can colour the button for cross-platform parity — e.g. `login`'s
  * `color`, which Mantine applies to the web button via `color`. HeroUI
  * paints the fill through a `bg-*` class (`bg-accent` for `primary`); the inline
- * `style` background wins over that class while the variant keeps its readable
- * foreground (white label on a filled button), so passing `accentColor` with the
- * default `primary` variant yields a coloured button with legible text.
+ * `style` background wins over that class. When `accentColor` is set and the
+ * child is a string, the label uses `readableTextColor` so it stays readable
+ * on that fill (white when the contrast is at least 3, else dark).
  */
 export function MobileButton({
     label,
@@ -58,7 +59,13 @@ export function MobileButton({
         accessibilityState: { disabled: isDisabled || isLoading || false, busy: isLoading || false },
         testID,
     };
-    const child = children ?? label ?? '';
+    const rawChild = children ?? label ?? '';
+    const child =
+        accentColor && typeof rawChild === 'string' ? (
+            <Button.Label style={{ color: readableTextColor(accentColor) }}>{rawChild}</Button.Label>
+        ) : (
+            rawChild
+        );
 
     switch (feedbackVariant) {
         case 'scale-ripple':
