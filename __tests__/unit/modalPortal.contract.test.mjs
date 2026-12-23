@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Option lists of a select inside a sheet must open in a portal host that lives
- * inside that sheet (F778).
+ * inside that sheet (F778). A page sheet yields while the app must be updated (F634).
  */
 
 import test from 'node:test';
@@ -24,4 +24,10 @@ test('edit and page sheets mount a modal portal host, and the select uses it', (
     assert.match(mobileSelect, /useModalPortalHost\(\)/);
     assert.match(mobileSelect, /hostName/);
     assert.match(mobileSelect, /Select\.Portal/);
+});
+
+test('the page sheet renders nothing while an update is required', () => {
+    const pageModalHost = read('../../components/shell/PageModalHost.tsx');
+    assert.match(pageModalHost, /updateRequired !== null/);
+    assert.match(pageModalHost, /return null/);
 });

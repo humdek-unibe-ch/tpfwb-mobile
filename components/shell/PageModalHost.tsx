@@ -29,6 +29,7 @@ import { findPageByKeyword, getPageLabel } from '@/services/navigationUtils';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useSystemText } from '@/providers/SystemTextsProvider';
 import { usePages } from '@/hooks/usePages';
+import { useClientUpdateRequired } from '@/hooks/useClientUpdateRequired';
 import { usePageModalStore } from '@/stores/pageModalStore';
 
 export function PageModalHost(): React.ReactElement | null {
@@ -39,7 +40,9 @@ export function PageModalHost(): React.ReactElement | null {
     const colors = useAppColors();
     const t = useSystemText();
     const { data: pages } = usePages();
-    if (!keyword) return null;
+    const updateRequired = useClientUpdateRequired();
+
+    if (!keyword || updateRequired !== null) return null;
 
     const page = pages ? findPageByKeyword(pages, keyword) : null;
     const title = page ? getPageLabel(page) : keyword;

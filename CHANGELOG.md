@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- F634: a page sheet closes while the app must be updated
 - F778: an option list opens above an edit sheet or a page sheet
 - F779: a button with its own colour has a label that can be read on it, also in dark mode
 - Changed: a second save of a one-record form keeps the typed values; after a password reset the app signs out and the login page shows the text
