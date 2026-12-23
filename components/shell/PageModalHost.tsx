@@ -24,6 +24,7 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CmsPageScreen } from '@/components/renderer/CmsPageScreen';
+import { ModalPortalProvider } from '@/components/ui/ModalPortalProvider';
 import { findPageByKeyword, getPageLabel } from '@/services/navigationUtils';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useSystemText } from '@/providers/SystemTextsProvider';
@@ -38,7 +39,6 @@ export function PageModalHost(): React.ReactElement | null {
     const colors = useAppColors();
     const t = useSystemText();
     const { data: pages } = usePages();
-
     if (!keyword) return null;
 
     const page = pages ? findPageByKeyword(pages, keyword) : null;
@@ -46,58 +46,60 @@ export function PageModalHost(): React.ReactElement | null {
 
     return (
         <Modal visible animationType="slide" transparent onRequestClose={close}>
-            <View style={{ flex: 1, backgroundColor: colors.backdrop }}>
-                <SafeAreaView
-                    edges={['bottom']}
-                    style={{
-                        flex: 1,
-                        marginTop: 48,
-                        backgroundColor: colors.background,
-                        borderTopLeftRadius: 16,
-                        borderTopRightRadius: 16,
-                        overflow: 'hidden',
-                    }}
-                >
-                    <View
+            <ModalPortalProvider>
+                <View style={{ flex: 1, backgroundColor: colors.backdrop }}>
+                    <SafeAreaView
+                        edges={['bottom']}
                         style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            paddingHorizontal: 16,
-                            paddingVertical: 12,
-                            borderBottomWidth: 1,
-                            borderColor: colors.border,
-                            backgroundColor: colors.surface,
+                            flex: 1,
+                            marginTop: 48,
+                            backgroundColor: colors.background,
+                            borderTopLeftRadius: 16,
+                            borderTopRightRadius: 16,
+                            overflow: 'hidden',
                         }}
                     >
-                        <Text
-                            numberOfLines={1}
-                            style={{ flex: 1, fontSize: 16, fontWeight: '700', color: colors.text }}
-                        >
-                            {title}
-                        </Text>
-                        <Pressable
-                            onPress={close}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('mobile.page.close')}
-                            hitSlop={8}
+                        <View
                             style={{
-                                width: 32,
-                                height: 32,
+                                flexDirection: 'row',
                                 alignItems: 'center',
-                                justifyContent: 'center',
-                                borderRadius: 16,
-                                backgroundColor: colors.surfaceMuted,
+                                justifyContent: 'space-between',
+                                paddingHorizontal: 16,
+                                paddingVertical: 12,
+                                borderBottomWidth: 1,
+                                borderColor: colors.border,
+                                backgroundColor: colors.surface,
                             }}
                         >
-                            <Text style={{ fontSize: 18, color: colors.textMuted }}>{'\u00d7'}</Text>
-                        </Pressable>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                        <CmsPageScreen keyword={keyword} resolvePath={resolvePath} routeParams={params} layer="sheet" />
-                    </View>
-                </SafeAreaView>
-            </View>
+                            <Text
+                                numberOfLines={1}
+                                style={{ flex: 1, fontSize: 16, fontWeight: '700', color: colors.text }}
+                            >
+                                {title}
+                            </Text>
+                            <Pressable
+                                onPress={close}
+                                accessibilityRole="button"
+                                accessibilityLabel={t('mobile.page.close')}
+                                hitSlop={8}
+                                style={{
+                                    width: 32,
+                                    height: 32,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    borderRadius: 16,
+                                    backgroundColor: colors.surfaceMuted,
+                                }}
+                            >
+                                <Text style={{ fontSize: 18, color: colors.textMuted }}>{'\u00d7'}</Text>
+                            </Pressable>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                            <CmsPageScreen keyword={keyword} resolvePath={resolvePath} routeParams={params} layer="sheet" />
+                        </View>
+                    </SafeAreaView>
+                </View>
+            </ModalPortalProvider>
         </Modal>
     );
 }

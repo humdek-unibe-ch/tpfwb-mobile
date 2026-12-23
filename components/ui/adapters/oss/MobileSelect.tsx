@@ -7,6 +7,7 @@ import { Select } from 'heroui-native';
 import type { IMobileSelectProps } from '../types';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useSystemText } from '@/providers/SystemTextsProvider';
+import { useModalPortalHost } from '@/components/ui/ModalPortalProvider';
 
 /**
  * OSS MobileSelect — HeroUI Native `Select` driven through its real presentation
@@ -57,6 +58,7 @@ export function MobileSelect({
 }: IMobileSelectProps): React.ReactElement {
     const colors = useAppColors();
     const t = useSystemText();
+    const hostName = useModalPortalHost();
     const resolvedPlaceholder = placeholder ?? t('mobile.mobile_select.select');
 
     const selectedValues = multiple
@@ -105,7 +107,7 @@ export function MobileSelect({
         </>
     );
     const portal = (
-        <Select.Portal>
+        <Select.Portal hostName={hostName}>
             <Select.Overlay />
             {content}
         </Select.Portal>

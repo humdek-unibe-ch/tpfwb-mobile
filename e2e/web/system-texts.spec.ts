@@ -388,8 +388,7 @@ test.describe('mobile web: system texts and filled labels', () => {
             await sheet.getByRole('combobox', { name: 'Kategorie' }).click();
             const release = page.getByRole('option', { name: 'Freigabe', exact: true });
             await expect(release).toBeVisible({ timeout: 15_000 });
-            // The Kategorie sheet sits under the Status field on the phone layout, so a pointer click hits Status.
-            await release.dispatchEvent('click');
+            await release.click();
             await expect(sheet.getByRole('combobox', { name: 'Kategorie' })).toContainText('Freigabe');
             await sheet.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
             await expect(sheet).toBeHidden({ timeout: 20_000 });
