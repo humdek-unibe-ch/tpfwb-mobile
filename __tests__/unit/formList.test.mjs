@@ -258,8 +258,8 @@ test('a 2xx answer with an error is an error, any other 2xx answer is ok and a f
         normalizeFormResponse({ data: { field_errors: { title: 'Required' }, message: 'Check the form' } }),
         { kind: 'ok', data: { field_errors: { title: 'Required' }, message: 'Check the form' } },
     );
-    assert.deepEqual(normalizeFormResponse({ error: 'save_failed', message: 'Nope' }), { kind: 'error', message: 'Nope' });
-    assert.deepEqual(normalizeFormResponse({ error: 'save_failed' }), { kind: 'error', message: '' }, 'the code is never shown');
+    assert.deepEqual(normalizeFormResponse({ error: 'save_failed', message: 'Nope' }), { kind: 'error', message: 'Nope', unsure: false });
+    assert.deepEqual(normalizeFormResponse({ error: 'save_failed' }), { kind: 'error', message: '', unsure: false }, 'the code is never shown');
     assert.deepEqual(
         normalizeFormResponse({ data: { message: 'Saved', redirect_url: '/done' } }),
         { kind: 'ok', data: { message: 'Saved', redirect_url: '/done' } },
@@ -286,21 +286,21 @@ test('the server refusal of an invalid entry gives the field error of each input
     );
     assert.deepEqual(
         failureOf(refusal(422, { field_errors: { title: 'Too long' } }, 'Invalid')),
-        { kind: 'error', message: 'Invalid' },
+        { kind: 'error', message: 'Invalid', unsure: false },
     );
     assert.deepEqual(
         failureOf(refusal(422, { reason: 'invalid_form_data', errors: [{ field: 'title' }] }, 'Invalid')),
-        { kind: 'error', message: 'Invalid' },
+        { kind: 'error', message: 'Invalid', unsure: false },
     );
 });
 
 test('any other failure carries the server message, never the code or the Axios text', () => {
     assert.deepEqual(
         failureOf({ response: { status: 500, data: { error: 'internal_error', message: 'Boom' } } }),
-        { kind: 'error', message: 'Boom' },
+        { kind: 'error', message: 'Boom', unsure: true },
     );
-    assert.deepEqual(failureOf({ response: { status: 500, data: { error: 'internal_error' } } }), { kind: 'error', message: '' });
-    assert.deepEqual(failureOf(new Error('Request failed with status code 500')), { kind: 'error', message: '' });
+    assert.deepEqual(failureOf({ response: { status: 500, data: { error: 'internal_error' } } }), { kind: 'error', message: '', unsure: true });
+    assert.deepEqual(failureOf(new Error('Request failed with status code 500')), { kind: 'error', message: '', unsure: true });
 });
 
 test('describeFormFailure gives a sentence for every refusal that has no field to show it on', () => {
@@ -308,8 +308,8 @@ test('describeFormFailure gives a sentence for every refusal that has no field t
     assert.equal(describeFormFailure({ kind: 'stale', stale: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', expected_version: 1, current_version: 2 } }, 'x', stale), stale);
     assert.equal(describeFormFailure({ kind: 'validation', fieldErrors: {} }, 'Could not save', stale), 'Could not save');
     assert.equal(describeFormFailure({ kind: 'validation', fieldErrors: {}, message: 'Check it' }, 'x', stale), 'Check it');
-    assert.equal(describeFormFailure({ kind: 'error', message: 'Boom' }, 'x', stale), 'Boom');
-    assert.equal(describeFormFailure({ kind: 'error', message: '' }, 'Could not delete', stale), 'Could not delete');
+    assert.equal(describeFormFailure({ kind: 'error', message: 'Boom', unsure: false }, 'x', stale), 'Boom');
+    assert.equal(describeFormFailure({ kind: 'error', message: '', unsure: false }, 'Could not delete', stale), 'Could not delete');
 });
 
 // -- the inputs of a form ------------------------------------------------------------------------

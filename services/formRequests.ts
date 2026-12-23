@@ -121,6 +121,10 @@ function multipartParts(
     if (payload.prompt !== undefined) {
         parts.push({ name: 'prompt', value: payload.prompt });
     }
+    // A create names the opened form; multipart sends the key as text (C1).
+    if ('submission_key' in payload && payload.submission_key !== undefined) {
+        parts.push({ name: 'submission_key', value: payload.submission_key });
+    }
 
     return parts;
 }
