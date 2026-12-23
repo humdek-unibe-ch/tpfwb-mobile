@@ -13,6 +13,7 @@ import { useFormContextSafe } from './FormContext';
 import { FieldShell } from './_FieldShell';
 import { validateFile } from './_fileValidation';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 /**
  * FileInput — functional media picker built on `expo-image-picker`. It enforces
@@ -28,10 +29,11 @@ import { useAppColors } from '@/hooks/useAppColors';
  */
 export function FileInput({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const name = readField<string>(section, 'name') ?? '';
     const label = useInterpolatedField(section, 'label', values);
     const description = useInterpolatedField(section, 'description', values);
-    const placeholder = useInterpolatedField(section, 'placeholder', values) || 'Choose a file…';
+    const placeholder = useInterpolatedField(section, 'placeholder', values) || t('mobile.file.choose_file');
     const required = readBooleanField(section, 'is_required', false);
     const disabled = readBooleanField(section, 'disabled', false);
     const accept = readField<string>(section, 'web_file_input_accept');
@@ -46,7 +48,7 @@ export function FileInput({ section, values }: IStyleProps): React.ReactElement 
         setLocalError(null);
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
-            setLocalError('Permission to access files was denied.');
+            setLocalError(t('mobile.file.permission_access_files_was'));
             return;
         }
         const result = await ImagePicker.launchImageLibraryAsync({ quality: 1 });
@@ -59,10 +61,10 @@ export function FileInput({ section, values }: IStyleProps): React.ReactElement 
             { accept, maxSizeBytes },
         );
         if (!check.ok) {
-            setLocalError(check.error ?? 'This file is not allowed.');
+            setLocalError(check.error ?? t('mobile.file.file_not_allowed'));
             return;
         }
-        const pickedName = asset.fileName ?? asset.uri.split('/').pop() ?? 'file';
+        const pickedName = asset.fileName ?? asset.uri.split('/').pop() ?? t('mobile.file.file');
         setFileName(pickedName);
         setValue(asset.uri);
         form?.setFile(name, {
@@ -101,7 +103,7 @@ export function FileInput({ section, values }: IStyleProps): React.ReactElement 
             >
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <Text style={{ color: shownName ? colors.text : colors.textFaint, flexShrink: 1 }} numberOfLines={1}>
-                        {showingStored ? `Current: ${shownName} (tap to replace)` : shownName || placeholder}
+                        {showingStored ? t('mobile.file.current_tap_replace', { name: shownName ?? '' }) : shownName || placeholder}
                     </Text>
                     {shownName ? (
                         <Pressable
@@ -113,7 +115,7 @@ export function FileInput({ section, values }: IStyleProps): React.ReactElement 
                                 form?.setValue(name, JSON.stringify({ remove: true }));
                             }}
                             accessibilityRole="button"
-                            accessibilityLabel="Remove file"
+                            accessibilityLabel={t('mobile.file.remove')}
                             hitSlop={8}
                         >
                             <Text style={{ color: colors.textFaint, fontSize: 18 }}>{'\u00d7'}</Text>

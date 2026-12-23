@@ -13,13 +13,12 @@ SPDX-License-Identifier: MPL-2.0
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import type { IPageContent } from '@tpfwb/shared';
-
-import { fetchPageByKeyword, resolvePageByPath } from '@/services/pageService';
+import { fetchPageByKeyword, resolvePageByPath, type TPageWithActivity } from '@/services/pageService';
 import { shouldCountPageView } from '@/services/pageViewPolicy';
 import { resolvePreviewRequest } from '@/services/previewPolicy';
 import { scheduleValidUntilRefetch } from '@/services/validUntil';
 import { useDevModeStore } from '@/stores/devModeStore';
+import { currentSystemText } from '@/services/systemTexts';
 import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
 import { useServerStore } from '@/stores/serverStore';
@@ -56,7 +55,7 @@ export function usePageContent(
     resolvePath?: string | null,
     options: IUsePageContentOptions = {},
 ): {
-    data: IPageContent | undefined;
+    data: TPageWithActivity | undefined;
     isLoading: boolean;
     error: Error | null;
     refetch: () => Promise<unknown>;
@@ -79,7 +78,7 @@ export function usePageContent(
     // The page this screen already counted: one view per opening, however often the page is read again.
     const countedIdentityRef = useRef<string | null>(null);
 
-    const q = useQuery<IPageContent, Error>({
+    const q = useQuery<TPageWithActivity, Error>({
         queryKey: pageContentQueryKey(serverUrl, keyword, languageId, preview, authScope, path),
         queryFn: async () => {
             const view = shouldCountPageView({
@@ -103,7 +102,7 @@ export function usePageContent(
                       view,
                   });
             if (page.page_surface === 'cms') {
-                throw new Error('CMS-surface pages are not available in the mobile public shell');
+                throw new Error(currentSystemText('mobile.use_page_content.cms_surface_pages_not'));
             }
             return page;
         },

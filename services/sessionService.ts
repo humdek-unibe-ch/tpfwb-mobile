@@ -14,7 +14,9 @@ import { clearClientCaches } from '@/services/clientCaches';
 import { clearHistoricalFiles } from '@/services/formListFileDownload';
 import { invalidateFormListQueries, removeFormListQueries } from '@/services/formListQueryKeys';
 import { clearAllPluginStorage } from '@/services/pluginStorage';
+import { clearActivityQueue } from '@/services/activityService';
 import { useAuthStore } from '@/stores/authStore';
+import { removeDevice } from '@/services/devicesService';
 
 interface IClearAuthSessionOptions {
     /**
@@ -44,8 +46,22 @@ export async function clearAuthSession(options: IClearAuthSessionOptions = {}): 
         { stack: new Error('clearAuthSession trace').stack }
     );
 
+    // A server switch leaves the previous backend: drop this device there first
+    // while the access token of that session is still in memory.
+    if (options.resetBootstrap) {
+        try {
+            const deviceToken = await secureStore.get(SECURE_STORE_KEYS.DEVICE_TOKEN);
+            if (deviceToken) {
+                await removeDevice(deviceToken);
+            }
+        } catch {
+            /* ignore — the local session still ends */
+        }
+    }
+
     try {
         await secureStore.remove(SECURE_STORE_KEYS.REFRESH_TOKEN);
+        await secureStore.remove(SECURE_STORE_KEYS.DEVICE_TOKEN);
         await clearPersistedAuthSession();
     } catch {
         /* ignore */
@@ -64,6 +80,7 @@ export async function clearAuthSession(options: IClearAuthSessionOptions = {}): 
             imageMemory: () => Image.clearMemoryCache(),
             historyFiles: () => clearHistoricalFiles(),
             pluginStorage: () => clearAllPluginStorage(AsyncStorage),
+            activityQueue: () => clearActivityQueue(AsyncStorage),
         });
         if (failed.length > 0) {
             debugLogger.warn(`client caches not fully cleared: ${failed.join(', ')}`, 'session');

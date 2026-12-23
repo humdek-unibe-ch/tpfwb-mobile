@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
 
 import {
     ENDPOINTS,
-    type ILanguagePreference,
+    type ILanguage,
     type ILanguagePreferenceUpdateResponse,
     type ILanguagesResponse,
 } from '@tpfwb/shared';
@@ -19,7 +19,9 @@ import { getApiClient } from '@/services/apiClient';
 import { useAuthStore } from '@/stores/authStore';
 import { useLanguageStore } from '@/stores/languageStore';
 
-export async function fetchLanguages(): Promise<ILanguagePreference[]> {
+export { matchLanguage } from '@/services/matchLanguage';
+
+export async function fetchLanguages(): Promise<ILanguage[]> {
     const resp = await getApiClient().get<ILanguagesResponse>(ENDPOINTS.LANGUAGES);
     return resp.data.data ?? [];
 }

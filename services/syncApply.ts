@@ -16,6 +16,7 @@ SPDX-License-Identifier: MPL-2.0
  * | `acl` | access changed: user data and everything that depends on who the person is, a new stream bootstrap, and plugin sync keys that list `acl` |
  * | `navigation` | menus and the page list |
  * | `texts` | the system texts (built-in labels, `GET /texts/mobile`) |
+ * | `activity` | user data and every open page |
  * | `page:<id>`, `page_draft:<id>`, `table:<id>`, `res:<type>:<id>`, `global_values` | the pages that named the tag, and the lists on them |
  * | plugin `sync` map | each bundled plugin entry whose tags match (exact or `*` prefix) invalidates its `queryKey` as a prefix |
  * | the rest (`page_lock`, `section`, `asset`) | editor tags: the app has no admin and ignores them |
@@ -217,6 +218,13 @@ export function applySyncTags(
 
     if (tags.includes('texts')) {
         void cache.invalidateQueries({ queryKey: [SYSTEM_TEXTS_ROOT] });
+    }
+
+    if (tags.includes('activity')) {
+        if (options.userDataKey !== null) {
+            void cache.invalidateQueries({ queryKey: options.userDataKey });
+        }
+        void cache.invalidateQueries({ queryKey: [PAGE_ROOT] });
     }
 
     const pageTags = tags.filter(isPageDependencyTag);

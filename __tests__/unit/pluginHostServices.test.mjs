@@ -50,8 +50,8 @@ import {
     requestHostPermission,
 } from '../../services/pluginHostBridge.ts';
 
-test('host shared package exposes the mobile host-services bridge at 0.5.0', async () => {
-    assert.equal(MOBILE_RENDERER_VERSION, '0.5.0');
+test('host shared package exposes the mobile host-services bridge at 0.6.0', async () => {
+    assert.equal(MOBILE_RENDERER_VERSION, '0.6.0');
     // A caret range on 0.x no longer matches 0.4.0 (plugins declare `>=` ranges).
     assert.equal(isMobileRendererCompatible('^0.3.0'), false);
     // The plugin declares `compatibility.mobile: ">=0.2.0"` (host-services bridge
@@ -121,7 +121,7 @@ test('web-preview snapshot bundles SurveyJS at the WebView renderer contract', (
     const snapshot = JSON.parse(readFileSync(snapshotPath, 'utf-8'));
 
     assert.equal(snapshot.mobileRendererVersion, MOBILE_RENDERER_VERSION);
-    assert.equal(snapshot.mobileRendererVersion, '0.5.0');
+    assert.equal(snapshot.mobileRendererVersion, '0.6.0');
     assert.ok(Array.isArray(snapshot.plugins));
 
     const survey = snapshot.plugins.find((p) => p.pluginId === 'tpfwb-pl-survey_js');

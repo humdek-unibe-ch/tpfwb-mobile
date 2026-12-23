@@ -23,6 +23,7 @@ import { LoadingScreen } from '@/components/feedback/LoadingScreen';
 import { PageRenderer } from '@/components/renderer/PageRenderer';
 import { usePageContent } from '@/hooks/usePageContent';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 interface ILoginAuxModalProps {
     /** CMS keyword of the target page (e.g. `reset-password`, `register`). */
@@ -34,6 +35,7 @@ interface ILoginAuxModalProps {
 
 function AuxPageBody({ keyword }: { keyword: string }): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const { data, isLoading, error } = usePageContent(keyword, null, { countView: true });
 
     if (isLoading) return <LoadingScreen />;
@@ -42,10 +44,10 @@ function AuxPageBody({ keyword }: { keyword: string }): React.ReactElement {
         return (
             <View style={{ padding: 24, gap: 8 }}>
                 <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>
-                    Page unavailable
+                    {t('mobile.common.page_unavailable')}
                 </Text>
                 <Text style={{ color: colors.textMuted }}>
-                    {error?.message ?? `Could not load "${keyword}".`}
+                    {error?.message ?? t('mobile.common.could_not_load_page', { page: keyword })}
                 </Text>
             </View>
         );
@@ -55,7 +57,7 @@ function AuxPageBody({ keyword }: { keyword: string }): React.ReactElement {
         <>
             {!data.is_headless ? (
                 <Text style={{ paddingHorizontal: 16, paddingTop: 12, color: colors.textFaint, fontSize: 12 }}>
-                    This page is not marked headless; mark it headless in the CMS for a clean embedded view.
+                    {t('mobile.common.page_not_marked_headless')}
                 </Text>
             ) : null}
             <PageRenderer page={data} />
@@ -65,6 +67,7 @@ function AuxPageBody({ keyword }: { keyword: string }): React.ReactElement {
 
 export function LoginAuxModal({ keyword, title, onClose }: ILoginAuxModalProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const visible = keyword !== null;
 
     return (
@@ -86,7 +89,7 @@ export function LoginAuxModal({ keyword, title, onClose }: ILoginAuxModalProps):
                     <Pressable
                         onPress={onClose}
                         accessibilityRole="button"
-                        accessibilityLabel="Close"
+                        accessibilityLabel={t('mobile.common.close')}
                         hitSlop={10}
                         style={({ pressed }) => ({
                             width: 32,

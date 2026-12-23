@@ -22,9 +22,11 @@ import { Children } from '@/components/renderer/Children';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 export function AccordionItem({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const label = useInterpolatedField(section, 'label', values);
     const description = useInterpolatedField(section, 'description', values);
     const configuredValue = useInterpolatedField(section, 'web_accordion_item_value', values);
@@ -46,7 +48,7 @@ export function AccordionItem({ section, values }: IStyleProps): React.ReactElem
             <HeroAccordion.Trigger>
                 <View style={{ flex: 1, paddingRight: 8 }}>
                     <Text style={{ color: colors.text, fontSize: 16, fontWeight: '500' }}>
-                        {label || `Item ${section.id}`}
+                        {label || `${t('mobile.accordion_item.item')} ${section.id}`}
                     </Text>
                     {description ? (
                         <Text style={{ color: colors.textMuted, fontSize: 13, marginTop: 2 }}>

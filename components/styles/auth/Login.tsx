@@ -31,17 +31,17 @@ const REGISTER_KEYWORD = 'register';
  * resolve through theme tokens (`useAppColors` + Uniwind), never hard-coded.
  */
 export function Login({ section, values }: IStyleProps): React.ReactElement {
-    const { redirect } = useLocalSearchParams<{ redirect?: string }>();
+    const { redirect, passwordChanged } = useLocalSearchParams<{ redirect?: string; passwordChanged?: string }>();
     const colors = useAppColors();
     const t = useSystemText();
-    const labelEmail = useInterpolatedField(section, 'label_user', values) || 'Email';
-    const labelPassword = useInterpolatedField(section, 'label_pw', values) || 'Password';
-    const labelLogin = useInterpolatedField(section, 'label_login', values) || 'Login';
+    const labelEmail = useInterpolatedField(section, 'label_user', values) || t('mobile.reset_password.label_email');
+    const labelPassword = useInterpolatedField(section, 'label_pw', values) || t('mobile.validate.label_password');
+    const labelLogin = useInterpolatedField(section, 'label_login', values) || t('mobile.error_screen.login');
     const labelTitle = useInterpolatedField(section, 'login_title', values);
     const subtitle = useInterpolatedField(section, 'subtitle', values);
-    const labelPwReset = useInterpolatedField(section, 'label_pw_reset', values) || 'Forgot password?';
-    const labelRegister = useInterpolatedField(section, 'label_register', values) || 'Create account';
-    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
+    const labelPwReset = useInterpolatedField(section, 'label_pw_reset', values) || t('mobile.error_screen.forgot_password');
+    const labelRegister = useInterpolatedField(section, 'label_register', values) || t('mobile.error_screen.create_account');
+    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values) || t('mobile.login.alert_rate_limited', { minutes: '{minutes}' });
     const alertFail = useInterpolatedField(section, 'alert_fail', values);
 
     // Configurable accent (`color`) — the SAME cross-platform field the web
@@ -79,7 +79,7 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
         if (res.kind === 'ok') {
             router.replace(redirect && redirect !== '/login' ? redirect : '/');
         } else if (res.kind === '2fa') {
-            router.replace({ pathname: '/two-factor', params: { user_id: String(res.userId) } });
+            router.replace({ pathname: '/two-factor', params: { challenge: res.challenge } });
         } else if (res.kind === 'rate-limited') {
             setError(formatRateLimitMessage(alertRateLimited, res.retryAfter));
         } else {
@@ -99,6 +99,11 @@ export function Login({ section, values }: IStyleProps): React.ReactElement {
         <View className={buildSectionClasses(section)} style={{ padding: 16, gap: 12 }}>
             {labelTitle ? <MobileText emphasis="title">{labelTitle}</MobileText> : null}
             {subtitle ? <MobileText emphasis="muted">{subtitle}</MobileText> : null}
+            {passwordChanged === '1' ? (
+                <Text accessibilityRole="alert" style={{ color: colors.text, fontSize: 14 }}>
+                    {t('mobile.profile.password_changed_sign_in')}
+                </Text>
+            ) : null}
             <MobileInput
                 label={labelEmail}
                 value={email}

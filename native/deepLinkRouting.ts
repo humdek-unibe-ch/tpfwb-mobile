@@ -12,16 +12,12 @@ SPDX-License-Identifier: MPL-2.0
  *
  *   - `auth`    → intentional **pre-auth** local parsing for the two seeded
  *                 activation/reset flows that must work before a session (and
- *                 often offline): `/validate/{user_id}/{token}`,
- *                 `/reset/{user_id}/{token}`, and the `/reset-password/...`
+ *                 often offline): `/validate/{token}` (32 hex) and
+ *                 `/reset/{token}` (64 hex), plus the `/reset-password/{token}`
  *                 alias. This is NOT a general page router — patterns are
- *                 deliberately narrow (exact first segment + ≥2 trailing
- *                 segments) so arbitrary CMS parameterized routes
- *                 (`/team/5`, …) never classify as auth. Captured values use
- *                 the snake_case names (`user_id`, `token`) that backend
- *                 `page_routes` and the auth screens share. Keep these
- *                 patterns in lockstep with backend seeded routes (parity
- *                 covered by mobile + backend tests).
+ *                 deliberately narrow (exact first segment + one token) so
+ *                 arbitrary CMS parameterized routes (`/team/{record_id}`, …)
+ *                 never classify as auth. The only captured value is `token`.
  *   - `keyword` → a single static segment (`/login`, `/home`): route straight
  *                 to the Expo Router screen for that keyword (no network).
  *   - `resolve` → anything deeper / parameterized (`/team/5`,
@@ -33,9 +29,12 @@ SPDX-License-Identifier: MPL-2.0
 
 export type DeepLinkPlan =
     | { kind: 'none' }
-    | { kind: 'auth'; keyword: 'validate' | 'reset-password'; routeParams: { user_id: string; token: string } }
+    | { kind: 'auth'; keyword: 'validate' | 'reset-password'; routeParams: { token: string } }
     | { kind: 'keyword'; keyword: string }
     | { kind: 'resolve'; path: string };
+
+const VALIDATE_TOKEN = /^[0-9a-f]{32}$/i;
+const RESET_TOKEN = /^[0-9a-f]{64}$/i;
 
 /**
  * Classify an already-parsed deep-link path (the part after the scheme/host).
@@ -45,13 +44,16 @@ export function classifyDeepLink(rawPath: string | null | undefined): DeepLinkPl
     const segments = (rawPath ?? '').replace(/^\/+/, '').split('/').filter(Boolean);
     if (segments.length === 0) return { kind: 'none' };
 
-    if (segments[0] === 'validate' && segments.length >= 3) {
-        return { kind: 'auth', keyword: 'validate', routeParams: { user_id: segments[1], token: segments[2] } };
+    if (segments[0] === 'validate' && segments.length === 2 && VALIDATE_TOKEN.test(segments[1])) {
+        return { kind: 'auth', keyword: 'validate', routeParams: { token: segments[1] } };
     }
-    // Canonical reset link is `/reset/{user_id}/{token}`; `/reset-password/...`
-    // is accepted as an alias. Both map to the kebab CMS keyword `reset-password`.
-    if ((segments[0] === 'reset' || segments[0] === 'reset-password') && segments.length >= 3) {
-        return { kind: 'auth', keyword: 'reset-password', routeParams: { user_id: segments[1], token: segments[2] } };
+    // Canonical reset link is `/reset/{token}`; `/reset-password/{token}` is an alias.
+    if (
+        (segments[0] === 'reset' || segments[0] === 'reset-password') &&
+        segments.length === 2 &&
+        RESET_TOKEN.test(segments[1])
+    ) {
+        return { kind: 'auth', keyword: 'reset-password', routeParams: { token: segments[1] } };
     }
 
     if (segments.length === 1) {

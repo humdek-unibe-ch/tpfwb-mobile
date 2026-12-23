@@ -6,6 +6,8 @@ import { Text } from 'react-native';
 import { Select } from 'heroui-native';
 import type { IMobileSelectProps } from '../types';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
+import { useModalPortalHost } from '@/components/ui/ModalPortalProvider';
 
 /**
  * OSS MobileSelect — HeroUI Native `Select` driven through its real presentation
@@ -46,7 +48,7 @@ export function MobileSelect({
     value,
     onValueChange,
     options,
-    placeholder = 'Select…',
+    placeholder,
     isDisabled,
     multiple,
     className,
@@ -55,6 +57,9 @@ export function MobileSelect({
     presentation = 'bottom-sheet',
 }: IMobileSelectProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
+    const hostName = useModalPortalHost();
+    const resolvedPlaceholder = placeholder ?? t('mobile.mobile_select.select');
 
     const selectedValues = multiple
         ? (value ? value.split(',').map((v) => v.trim()).filter(Boolean) : [])
@@ -63,7 +68,7 @@ export function MobileSelect({
         .filter((o) => selectedValues.includes(o.value))
         .map((o) => ({ value: o.value, label: o.label }));
     const hasValue = selectedOptions.length > 0;
-    const displayText = hasValue ? selectedOptions.map((o) => o.label).join(', ') : placeholder;
+    const displayText = hasValue ? selectedOptions.map((o) => o.label).join(', ') : resolvedPlaceholder;
 
     const items = buildItems(options, colors.text);
 
@@ -77,7 +82,7 @@ export function MobileSelect({
     } else if (presentation === 'dialog') {
         content = (
             <Select.Content presentation="dialog">
-                <Select.ListLabel style={{ color: colors.textMuted }}>{placeholder}</Select.ListLabel>
+                <Select.ListLabel style={{ color: colors.textMuted }}>{resolvedPlaceholder}</Select.ListLabel>
                 {items}
             </Select.Content>
         );
@@ -102,7 +107,7 @@ export function MobileSelect({
         </>
     );
     const portal = (
-        <Select.Portal>
+        <Select.Portal hostName={hostName}>
             <Select.Overlay />
             {content}
         </Select.Portal>
@@ -125,7 +130,7 @@ export function MobileSelect({
                 isDisabled={isDisabled}
                 className={className || undefined}
             >
-                <Select.Trigger accessibilityLabel={accessibilityLabel ?? placeholder} testID={testID}>
+                <Select.Trigger accessibilityLabel={accessibilityLabel ?? resolvedPlaceholder} testID={testID}>
                     {triggerChildren}
                 </Select.Trigger>
                 {portal}
@@ -141,7 +146,7 @@ export function MobileSelect({
             isDisabled={isDisabled}
             className={className || undefined}
         >
-            <Select.Trigger accessibilityLabel={accessibilityLabel ?? placeholder} testID={testID}>
+            <Select.Trigger accessibilityLabel={accessibilityLabel ?? resolvedPlaceholder} testID={testID}>
                 {triggerChildren}
             </Select.Trigger>
             {portal}

@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 import { requireSignInPreconditions } from './utils/stack';
 import { expect, pageShots, test } from './utils/shots';
-import { expectSignedIn, identifierInput, openSignIn, passwordInput, submitCredentials } from './utils/signIn';
+import { expectSignedIn, identifierInput, openSignIn, passwordInput, submitButton, submitCredentials } from './utils/signIn';
 
 test.describe('mobile web: sign in', () => {
     // Fails with a clear message when the QA stack or the credentials are missing.
@@ -27,11 +27,21 @@ test.describe('mobile web: sign in', () => {
         await shots.take('mobile-sign-in', 'phone', 'empty');
     });
 
+    test('in dark mode the label of the sign-in button can be read', async ({ page }) => {
+        const shots = pageShots(page, { allow: ['signed-out-visitor'] });
+        await page.emulateMedia({ colorScheme: 'dark' });
+        await openSignIn(page);
+        const button = submitButton(page);
+        await expect(button).toHaveCSS('background-color', 'rgb(77, 171, 247)');
+        await expect(button.getByText(/.+/)).toHaveCSS('color', 'rgb(11, 22, 34)');
+        await shots.take('mobile-sign-in', 'phone', 'dark');
+    });
+
     test('a wrong password is refused, shown on the screen, and the visitor stays on the sign-in screen', async ({ page }) => {
         const { creds } = requireSignInPreconditions();
         const shots = pageShots(page, { allow: ['signed-out-visitor', 'refused-sign-in'] });
         await openSignIn(page);
-        const answer = page.waitForResponse((response) => /\/cms-api\/v1\/auth\/login$/.test(response.url()));
+        const answer = page.waitForResponse((response) => /\/cms-api\/v1\/auth\/login(\?|$)/.test(response.url()));
         await submitCredentials(page, creds.email, 'not-the-password');
         expect((await answer).status(), 'the backend refuses the wrong password').toBe(401);
         // The refusal is also drawn: an alert with a message, not only a status in the network log.

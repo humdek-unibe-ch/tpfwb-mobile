@@ -26,29 +26,29 @@ import { useSystemText } from '@/providers/SystemTextsProvider';
 export function TwoFactorAuth({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
     const t = useSystemText();
-    const labelCode = useInterpolatedField(section, 'label_code', values) || 'Code';
-    const labelSubmit = useInterpolatedField(section, 'label_submit', values) || 'Verify';
-    const labelTitle = useInterpolatedField(section, 'title', values);
-    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values);
-    const alertFail = useInterpolatedField(section, 'alert_fail', values);
+    const labelCode = useInterpolatedField(section, 'label_code', values) || t('mobile.error_screen.code');
+    const labelSubmit = useInterpolatedField(section, 'label_submit', values) || t('mobile.error_screen.verify');
+    const labelTitle = useInterpolatedField(section, 'title', values) || t('mobile.two_factor.title');
+    const alertRateLimited = useInterpolatedField(section, 'alert_rate_limited', values) || t('mobile.login.alert_rate_limited', { minutes: '{minutes}' });
+    const alertFail = useInterpolatedField(section, 'alert_fail', values) || t('mobile.two_factor.alert_fail');
 
-    const params = useLocalSearchParams<{ user_id?: string }>();
+    const params = useLocalSearchParams<{ challenge?: string }>();
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState<string | null>(null);
 
     const onSubmit = async (): Promise<void> => {
-        if (!params.user_id) {
-            setErr('Missing user id');
+        if (!params.challenge) {
+            setErr(alertFail);
             return;
         }
         setBusy(true);
         setErr(null);
-        const res = await verifyTwoFactor({ id_users: Number(params.user_id), code });
+        const res = await verifyTwoFactor({ challenge: params.challenge, code });
         setBusy(false);
         if (res.kind === 'ok') router.replace('/');
         else if (res.kind === 'rate-limited') setErr(formatRateLimitMessage(alertRateLimited, res.retryAfter));
-        else if (res.kind === 'error') setErr(res.message || alertFail || t('mobile.error_screen.title'));
+        else if (res.kind === 'error') setErr(res.message || alertFail);
     };
 
     return (

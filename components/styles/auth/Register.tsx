@@ -27,15 +27,15 @@ import { useSystemText } from '@/providers/SystemTextsProvider';
 export function Register({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
     const t = useSystemText();
-    const title = useInterpolatedField(section, 'title', values) || 'Registration';
-    const labelUser = useInterpolatedField(section, 'label_user', values) || 'Email';
-    const labelSubmit = useInterpolatedField(section, 'label_submit', values) || 'Register';
-    const labelCode = useInterpolatedField(section, 'label_code', values) || 'Validation Code';
-    const codePlaceholder = useInterpolatedField(section, 'code_placeholder', values) || 'Enter your code';
+    const title = useInterpolatedField(section, 'title', values) || t('mobile.error_screen.registration');
+    const labelUser = useInterpolatedField(section, 'label_user', values) || t('mobile.reset_password.label_email');
+    const labelSubmit = useInterpolatedField(section, 'label_submit', values) || t('mobile.error_screen.register');
+    const labelCode = useInterpolatedField(section, 'label_code', values) || t('mobile.error_screen.validation_code');
+    const codePlaceholder = useInterpolatedField(section, 'code_placeholder', values) || t('mobile.error_screen.enter_code');
     const alertSuccess =
         useInterpolatedField(section, 'alert_success', values) ||
-        'Registration successful! Please check your email for the activation link.';
-    const alertFail = useInterpolatedField(section, 'alert_fail', values) || 'Invalid email or validation code.';
+        t('mobile.error_screen.registration_successful_please_check');
+    const alertFail = useInterpolatedField(section, 'alert_fail', values) || t('mobile.error_screen.invalid_email_validation_code');
 
     // Open registration (`open_registration === '1'`) hides the validation code
     // field, matching the web renderer + backend policy.

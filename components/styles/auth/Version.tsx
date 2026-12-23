@@ -16,12 +16,14 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import appLibraries from '@/config/appLibraries.generated.json';
 import { buildVersionAbout, filterAboutItems } from './versionAbout';
 
 export function Version({ section }: IStyleProps): React.ReactElement | null {
     const colors = useAppColors();
-    const model = useMemo(() => buildVersionAbout(section, appLibraries), [section]);
+    const t = useSystemText();
+    const model = useMemo(() => buildVersionAbout(section, appLibraries, t), [section, t]);
     const [activeKey, setActiveKey] = useState<string | null>(null);
     const [filter, setFilter] = useState('');
 
@@ -39,7 +41,7 @@ export function Version({ section }: IStyleProps): React.ReactElement | null {
                 }}
             >
                 <Text style={{ color: colors.danger }}>
-                    About data is missing from this version section.
+                    {t('mobile.version.about_data_missing_version')}
                 </Text>
             </View>
         );

@@ -13,6 +13,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 import { readBooleanField, readField } from '@/components/renderer/useField';
 import type { TPickedFiles } from '@/services/formRequests';
+import { currentSystemText } from '@/services/systemTexts';
 
 /** Styles whose sections hold one value of the form under their `name`. */
 const FORM_FIELD_STYLES: ReadonlySet<string> = new Set([
@@ -145,12 +146,12 @@ export function findMissingRequired(
 
 /** The sentence that names the missing fields (the web renderer's wording). */
 export function requiredMessage(missing: readonly IFormFieldInfo[]): string {
-    return `Please fill in the following required fields: ${missing.map((field) => field.label).join(', ')}`;
+    return `${currentSystemText('mobile.form_fields.please_fill_following_required')} ${missing.map((field) => field.label).join(', ')}`;
 }
 
 /** Field errors for the inputs: each missing field says it is required. */
 export function requiredFieldErrors(missing: readonly IFormFieldInfo[]): Record<string, string> {
-    return Object.fromEntries(missing.map((field) => [field.name, 'This field is required.']));
+    return Object.fromEntries(missing.map((field) => [field.name, currentSystemText('mobile.form_fields.field_required')]));
 }
 
 function text(value: unknown): string {

@@ -39,8 +39,9 @@ test.describe('mobile web: guest on a hidden page', () => {
 
         await signInAs(page, creds);
         await page.goto(HIDDEN_PATH);
-        await expect(page.getByText('Page not found')).toBeVisible({ timeout: 30_000 });
-        await expect(page.getByText(/Back to home/i)).toBeVisible();
+        // The app speaks the language saved on the account (F781), whatever the browser's is.
+        await expect(page.getByText(/^(Page not found|Seite nicht gefunden)$/)).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText(/Back to home|Zurück zur Startseite/i)).toBeVisible();
         await shots.take('guest-not-found', 'phone', 'signed-in');
     });
 });

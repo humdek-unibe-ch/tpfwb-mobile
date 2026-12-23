@@ -74,6 +74,7 @@ import {
     canRetryFailure,
     canShowAllFailure,
     cellOf,
+    changedFieldsText,
     describeRevision,
     failureMessage,
     failureOfError,
@@ -150,7 +151,7 @@ test('an update is a PUT (a POST to the update route is refused with 405) and ca
         page_id: 4,
         section_id: 9,
         form_data: { title: 'Write the report' },
-        update_based_on: { record_id: 12 },
+        update_based_on: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' },
         expected_version: 3,
     };
     const request = buildUpdateRequest(payload);
@@ -161,7 +162,7 @@ test('an update is a PUT (a POST to the update route is refused with 405) and ca
 });
 
 test('a delete is a DELETE whose JSON body names the record, the section, the page and the version seen', () => {
-    const payload = { record_id: 12, page_id: 4, section_id: 9, expected_version: 3 };
+    const payload = { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', page_id: 4, section_id: 9, expected_version: 3 };
     const request = buildDeleteRequest(payload);
 
     assert.equal(request.method, 'delete');
@@ -170,8 +171,8 @@ test('a delete is a DELETE whose JSON body names the record, the section, the pa
 });
 
 test('a write that acts on the draft of the page says so: a JSON flag, or a text part of a multipart body', () => {
-    const json = buildDeleteRequest({ record_id: 12, page_id: 4, section_id: 9, expected_version: 3, preview: true });
-    assert.deepEqual(json.body, { kind: 'json', data: { record_id: 12, page_id: 4, section_id: 9, expected_version: 3, preview: true } });
+    const json = buildDeleteRequest({ record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', page_id: 4, section_id: 9, expected_version: 3, preview: true });
+    assert.deepEqual(json.body, { kind: 'json', data: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', page_id: 4, section_id: 9, expected_version: 3, preview: true } });
 
     const submit = buildSubmitRequest(
         { page_id: 4, section_id: 9, form_data: { title: 'Report' }, preview: true },
@@ -185,7 +186,7 @@ test('a write that acts on the draft of the page says so: a JSON flag, or a text
             page_id: 4,
             section_id: 9,
             form_data: { title: 'Report' },
-            update_based_on: { record_id: 12 },
+            update_based_on: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' },
             expected_version: 5,
             preview: true,
         },
@@ -204,8 +205,8 @@ test('a write that acts on the draft of the page says so: a JSON flag, or a text
 });
 
 test('no write request is a POST to the update or delete route', () => {
-    const update = buildUpdateRequest({ section_id: 1, form_data: {}, update_based_on: { record_id: 2 } });
-    const del = buildDeleteRequest({ record_id: 2, section_id: 1, page_id: 1 });
+    const update = buildUpdateRequest({ section_id: 1, form_data: {}, update_based_on: { record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20' } });
+    const del = buildDeleteRequest({ record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', section_id: 1, page_id: 1 });
     assert.notEqual(update.method, 'post');
     assert.notEqual(del.method, 'post');
 });
@@ -234,7 +235,7 @@ test('an update with a picked file names its record in update_based_on and sends
             page_id: 4,
             section_id: 9,
             form_data: { title: 'Report' },
-            update_based_on: { record_id: 12 },
+            update_based_on: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' },
             expected_version: 5,
         },
         { doc: { uri: 'file:///cache/a.bin', name: 'a.bin' } },
@@ -243,7 +244,7 @@ test('an update with a picked file names its record in update_based_on and sends
     assert.equal(request.method, 'put');
     assert.equal(request.body.kind, 'multipart');
     const byName = Object.fromEntries(request.body.parts.map((part) => [part.name, part]));
-    assert.deepEqual(byName.update_based_on, { name: 'update_based_on', value: '{"record_id":12}' });
+    assert.deepEqual(byName.update_based_on, { name: 'update_based_on', value: '{"record_id":"3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19"}' });
     assert.deepEqual(byName.expected_version, { name: 'expected_version', value: '5' });
     // A bare record_id part would be read as form data and create a new row.
     assert.equal('record_id' in byName, false);
@@ -257,8 +258,8 @@ test('a 2xx answer with an error is an error, any other 2xx answer is ok and a f
         normalizeFormResponse({ data: { field_errors: { title: 'Required' }, message: 'Check the form' } }),
         { kind: 'ok', data: { field_errors: { title: 'Required' }, message: 'Check the form' } },
     );
-    assert.deepEqual(normalizeFormResponse({ error: 'save_failed', message: 'Nope' }), { kind: 'error', message: 'Nope' });
-    assert.deepEqual(normalizeFormResponse({ error: 'save_failed' }), { kind: 'error', message: '' }, 'the code is never shown');
+    assert.deepEqual(normalizeFormResponse({ error: 'save_failed', message: 'Nope' }), { kind: 'error', message: 'Nope', unsure: false });
+    assert.deepEqual(normalizeFormResponse({ error: 'save_failed' }), { kind: 'error', message: '', unsure: false }, 'the code is never shown');
     assert.deepEqual(
         normalizeFormResponse({ data: { message: 'Saved', redirect_url: '/done' } }),
         { kind: 'ok', data: { message: 'Saved', redirect_url: '/done' } },
@@ -266,10 +267,10 @@ test('a 2xx answer with an error is an error, any other 2xx answer is ok and a f
 });
 
 test('a 409 stale_version is a stale result that names the versions, never a plain error', () => {
-    const result = failureOf(refusal(409, { reason: 'stale_version', record_id: 12, expected_version: 3, current_version: 5 }));
+    const result = failureOf(refusal(409, { reason: 'stale_version', record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', expected_version: 3, current_version: 5 }));
     assert.deepEqual(result, {
         kind: 'stale',
-        stale: { reason: 'stale_version', record_id: 12, expected_version: 3, current_version: 5 },
+        stale: { reason: 'stale_version', record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', expected_version: 3, current_version: 5 },
     });
 });
 
@@ -285,30 +286,30 @@ test('the server refusal of an invalid entry gives the field error of each input
     );
     assert.deepEqual(
         failureOf(refusal(422, { field_errors: { title: 'Too long' } }, 'Invalid')),
-        { kind: 'error', message: 'Invalid' },
+        { kind: 'error', message: 'Invalid', unsure: false },
     );
     assert.deepEqual(
         failureOf(refusal(422, { reason: 'invalid_form_data', errors: [{ field: 'title' }] }, 'Invalid')),
-        { kind: 'error', message: 'Invalid' },
+        { kind: 'error', message: 'Invalid', unsure: false },
     );
 });
 
 test('any other failure carries the server message, never the code or the Axios text', () => {
     assert.deepEqual(
         failureOf({ response: { status: 500, data: { error: 'internal_error', message: 'Boom' } } }),
-        { kind: 'error', message: 'Boom' },
+        { kind: 'error', message: 'Boom', unsure: true },
     );
-    assert.deepEqual(failureOf({ response: { status: 500, data: { error: 'internal_error' } } }), { kind: 'error', message: '' });
-    assert.deepEqual(failureOf(new Error('Request failed with status code 500')), { kind: 'error', message: '' });
+    assert.deepEqual(failureOf({ response: { status: 500, data: { error: 'internal_error' } } }), { kind: 'error', message: '', unsure: true });
+    assert.deepEqual(failureOf(new Error('Request failed with status code 500')), { kind: 'error', message: '', unsure: true });
 });
 
 test('describeFormFailure gives a sentence for every refusal that has no field to show it on', () => {
     const stale = 'Changed by someone else.';
-    assert.equal(describeFormFailure({ kind: 'stale', stale: { record_id: 1, expected_version: 1, current_version: 2 } }, 'x', stale), stale);
+    assert.equal(describeFormFailure({ kind: 'stale', stale: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', expected_version: 1, current_version: 2 } }, 'x', stale), stale);
     assert.equal(describeFormFailure({ kind: 'validation', fieldErrors: {} }, 'Could not save', stale), 'Could not save');
     assert.equal(describeFormFailure({ kind: 'validation', fieldErrors: {}, message: 'Check it' }, 'x', stale), 'Check it');
-    assert.equal(describeFormFailure({ kind: 'error', message: 'Boom' }, 'x', stale), 'Boom');
-    assert.equal(describeFormFailure({ kind: 'error', message: '' }, 'Could not delete', stale), 'Could not delete');
+    assert.equal(describeFormFailure({ kind: 'error', message: 'Boom', unsure: false }, 'x', stale), 'Boom');
+    assert.equal(describeFormFailure({ kind: 'error', message: '', unsure: false }, 'Could not delete', stale), 'Could not delete');
 });
 
 // -- the inputs of a form ------------------------------------------------------------------------
@@ -486,13 +487,30 @@ test('an explicit remove instruction is JSON the form can send on update (contra
 });
 
 test('a record is named by its first column with text, else by its number', () => {
-    const row = { record_id: 7, values: { title: '', due: '2026-11-13', done: '1', doc: { files: [] } } };
+    const row = { record_id: '7', values: { title: '', due: '2026-11-13', done: '1', doc: { files: [] } } };
     assert.equal(rowLabel(row, COLUMNS), '2026-11-13');
-    assert.equal(rowLabel({ record_id: 8, values: {} }, COLUMNS), 'Entry 8');
-    assert.equal(rowLabel({ record_id: 8, values: {} }, COLUMNS, { yes: 'Ja', no: 'Nein', entry: 'Eintrag' }), 'Eintrag 8');
-    const long = { record_id: 9, values: { title: 'x'.repeat(80) } };
+    assert.equal(rowLabel({ record_id: '8', values: {} }, COLUMNS), 'Entry 8');
+    assert.equal(rowLabel({ record_id: '8', values: {} }, COLUMNS, { yes: 'Ja', no: 'Nein', entry: 'Eintrag' }), 'Eintrag 8');
+    const long = { record_id: '9', values: { title: 'x'.repeat(80) } };
     assert.equal(rowLabel(long, COLUMNS).length, 60);
-    assert.equal(cellOf({ title: 'T' }, COLUMNS[0]), 'T');
+    assert.equal(cellOf({ values: { title: 'T' } }, COLUMNS[0]), 'T');
+});
+
+test('cellOf draws the label when present', () => {
+    const column = { field: 'c', label: 'Category', format: 'text', sortable: false, searchable: false };
+    assert.equal(cellOf({ values: { c: 'notice' }, labels: { c: 'Hinweis' } }, column), 'Hinweis');
+});
+
+test('falls back to the value', () => {
+    const column = { field: 'c', label: 'Category', format: 'text', sortable: false, searchable: false };
+    assert.equal(cellOf({ values: { c: 'notice' }, labels: {} }, column), 'notice');
+});
+
+test('says how many fields changed', () => {
+    const t = systemTextOf(null);
+    assert.equal(changedFieldsText(0, t), '');
+    assert.equal(changedFieldsText(1, t), ', 1 field changed');
+    assert.equal(changedFieldsText(3, t), ', 3 fields changed');
 });
 
 test('the results line and the range say what is shown', () => {
@@ -680,30 +698,30 @@ test('the record area shows what the link asks for: nothing, the create form, th
     assert.deepEqual(resolvePanel({ ...base, mode: 'create' }), { kind: 'create' });
     assert.equal(resolvePanel({ ...base, mode: 'view' }), null);
 
-    const view = selected(5, 'view');
-    assert.deepEqual(resolvePanel({ ...base, mode: 'view', openRecord: 5, selected: view }), { kind: 'view', selected: view });
-    assert.deepEqual(resolvePanel({ ...base, mode: 'view', openRecord: 5, busy: true }), { kind: 'loading', mode: 'view' });
-    assert.deepEqual(resolvePanel({ ...base, mode: 'view', openRecord: 5 }), { kind: 'unavailable' });
+    const view = selected('5', 'view');
+    assert.deepEqual(resolvePanel({ ...base, mode: 'view', openRecord: '5', selected: view }), { kind: 'view', selected: view });
+    assert.deepEqual(resolvePanel({ ...base, mode: 'view', openRecord: '5', busy: true }), { kind: 'loading', mode: 'view' });
+    assert.deepEqual(resolvePanel({ ...base, mode: 'view', openRecord: '5' }), { kind: 'unavailable' });
     // The state of another record or mode is not the one asked for.
-    assert.deepEqual(resolvePanel({ ...base, mode: 'view', openRecord: 6, selected: view }), { kind: 'unavailable' });
-    assert.deepEqual(resolvePanel({ ...base, mode: 'edit', openRecord: 5, selected: view }), { kind: 'unavailable' });
+    assert.deepEqual(resolvePanel({ ...base, mode: 'view', openRecord: '6', selected: view }), { kind: 'unavailable' });
+    assert.deepEqual(resolvePanel({ ...base, mode: 'edit', openRecord: '5', selected: view }), { kind: 'unavailable' });
 });
 
 test('the record being edited is a snapshot that a refresh never replaces', () => {
-    const first = selected(5, 'edit');
-    const refreshed = selected(5, 'edit', { version: 9, form_values: { title: 'someone else' } });
+    const first = selected('5', 'edit');
+    const refreshed = selected('5', 'edit', { version: 9, form_values: { title: 'someone else' } });
 
-    assert.equal(nextFrozen(null, 'edit', 5, first), first);
+    assert.equal(nextFrozen(null, 'edit', '5', first), first);
     // A later state of the same record does not replace what is being typed.
-    assert.equal(nextFrozen(first, 'edit', 5, refreshed), first);
+    assert.equal(nextFrozen(first, 'edit', '5', refreshed), first);
     // Another record is taken once.
-    assert.equal(nextFrozen(first, 'edit', 6, selected(6, 'edit')).record_id, 6);
+    assert.equal(nextFrozen(first, 'edit', '6', selected('6', 'edit')).record_id, '6');
     // Leaving the edit drops the snapshot; waiting for the state keeps none.
-    assert.equal(nextFrozen(first, 'view', 5, selected(5, 'view')), null);
-    assert.equal(nextFrozen(null, 'edit', 5, null), null);
+    assert.equal(nextFrozen(first, 'view', '5', selected('5', 'view')), null);
+    assert.equal(nextFrozen(null, 'edit', '5', null), null);
     assert.equal(nextFrozen(first, null, null, null), null);
 
-    const panel = resolvePanel({ mode: 'edit', openRecord: 5, frozen: first, selected: refreshed, busy: false });
+    const panel = resolvePanel({ mode: 'edit', openRecord: '5', frozen: first, selected: refreshed, busy: false });
     assert.deepEqual(panel, { kind: 'edit', selected: first });
 });
 
@@ -711,20 +729,20 @@ test('the record being edited is a snapshot that a refresh never replaces', () =
 
 test('a deep link carries the list parameters unchanged; other parameters are not the list', () => {
     const query = ownQueryFromRouteParams(
-        { 'news.record': '5', 'news.mode': 'view', 'news.q': 'ada lovelace', other: 'x', 'news.page': undefined },
+        { 'news.record': '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'news.mode': 'view', 'news.q': 'ada lovelace', other: 'x', 'news.page': undefined },
         'news',
     );
-    assert.equal(query, 'news.record=5&news.mode=view&news.q=ada%20lovelace');
-    assert.equal(ownQueryFromRouteParams({ 'news.record': '5' }, 'events'), '');
+    assert.equal(query, 'news.record=3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19&news.mode=view&news.q=ada%20lovelace');
+    assert.equal(ownQueryFromRouteParams({ 'news.record': '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' }, 'events'), '');
     assert.equal(ownQueryFromRouteParams(null, 'news'), '');
-    assert.equal(ownQueryFromRouteParams({ 'news.record': '5' }, ''), '');
+    assert.equal(ownQueryFromRouteParams({ 'news.record': '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' }, ''), '');
     // A repeated parameter stays repeated: the server refuses it with a reason, the app never repairs a link.
     assert.equal(ownQueryFromRouteParams({ 'news.f.tag': ['a', 'b'] }, 'news'), 'news.f.tag=a&news.f.tag=b');
 });
 
 test('the URL state is read from the query; a link that is not valid is the empty state', () => {
-    assert.deepEqual(urlStateOfQuery('news.record=5&news.mode=view', 'news'), {
-        page: 1, q: null, sort: [], filters: {}, record: 5, mode: 'view',
+    assert.deepEqual(urlStateOfQuery('news.record=3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19&news.mode=view', 'news'), {
+        page: 1, q: null, sort: [], filters: {}, record: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', mode: 'view',
     });
     assert.deepEqual(urlStateOfQuery('news.bogus=1', 'news'), {
         page: 1, q: null, sort: [], filters: {}, record: null, mode: null,
@@ -732,9 +750,9 @@ test('the URL state is read from the query; a link that is not valid is the empt
 });
 
 test('every change of the list state is one query string; a new search starts on the first page', () => {
-    assert.equal(queryAfterChange('', 'news', { type: 'open', record: 5, mode: 'edit' }), 'news.record=5&news.mode=edit');
+    assert.equal(queryAfterChange('', 'news', { type: 'open', record: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', mode: 'edit' }), 'news.record=3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19&news.mode=edit');
     assert.equal(queryAfterChange('', 'news', { type: 'create' }), 'news.mode=create');
-    assert.equal(queryAfterChange('news.record=5&news.mode=view', 'news', { type: 'close' }), '');
+    assert.equal(queryAfterChange('news.record=3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19&news.mode=view', 'news', { type: 'close' }), '');
     assert.equal(queryAfterChange('news.page=2', 'news', { type: 'search', q: 'ada' }), 'news.q=ada');
     assert.equal(queryAfterChange('news.page=2&news.q=ada', 'news', { type: 'reset' }), '');
     assert.equal(queryAfterChange('', 'news', { type: 'page', page: 3 }), 'news.page=3');
@@ -865,14 +883,17 @@ test('rows stay on screen while the next page loads, never across accounts, serv
     );
 });
 
-test('histories are cached per server, account, list and record under their own root', () => {
-    const history = { apiBase: 'https://a.example', account: 3, sectionId: 9, recordId: 5 };
+test('histories are cached per server, account, language, list and record under their own root', () => {
+    const history = { apiBase: 'https://a.example', account: 3, languageId: 1, sectionId: 9, recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' };
 
-    assert.deepEqual(formListHistoryKey(history, 2), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 9, 5, 'history', 2, 'published']);
-    assert.deepEqual(formListVersionKey(history, 4), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 9, 5, 'version', 4, 'published']);
-    assert.deepEqual(formListCompareKey(history, 1, 4), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 9, 5, 'compare', 1, 4, 'published']);
+    assert.deepEqual(formListHistoryKey(history, 2), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 1, 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'history', 2, 'published']);
+    assert.deepEqual(formListVersionKey(history, 4), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 1, 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'version', 4, 'published']);
+    assert.deepEqual(formListCompareKey(history, 1, 4), [FORM_LIST_HISTORY_ROOT, 'https://a.example', '3', 1, 9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 'compare', 1, 4, 'published']);
     assert.notDeepEqual(formListHistoryKey(history, 1), formListHistoryKey({ ...history, account: 4 }, 1));
     assert.notDeepEqual(formListHistoryKey(history, 1), formListHistoryKey({ ...history, account: null }, 1));
+    // The answers name fields and options in the visitor's language.
+    assert.notDeepEqual(formListVersionKey(history, 1), formListVersionKey({ ...history, languageId: 2 }, 1));
+    assert.notDeepEqual(formListCompareKey(history, 1, 2), formListCompareKey({ ...history, languageId: 2 }, 1, 2));
 
     // A history read on the draft of the page is another entry than one on the published page.
     const draft = { ...history, preview: true };
@@ -975,7 +996,7 @@ test('a record of a custom layout draws exactly the sections the server shipped 
     // condition as the author wrote it (tokens a phone cannot resolve); a phone that read them would lose or invent some.
     const fixture = JSON.parse(read('__tests__/fixtures/form-list-row-conditions.json'));
     const rows = fixture.state.rows;
-    assert.deepEqual(rows.map((row) => row.record_id), [101, 103, 105]);
+    assert.deepEqual(rows.map((row) => row.record_id), ['101', '103', '105']);
 
     assert.deepEqual(rows.map((row) => textsOfSections(rowTemplateSections(row))), fixture.drawn);
 
@@ -1006,24 +1027,24 @@ test('a record without sections draws none; the list never lends the sections of
 // -- which version a save is based on ------------------------------------------------------------
 
 test('a save of an existing record names the version it was filled from, never a guess', () => {
-    const base = { insideList: false, listVersion: null, recordId: 12, pageVersion: 3, saved: null };
+    const base = { insideList: false, listVersion: null, recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', pageVersion: 3, saved: null };
 
     // On a page: the version the page was built with.
     assert.equal(saveBasedOnVersion(base), 3);
     // After a successful save of the same record the page still holds the older one: the next save is based on the new.
-    assert.equal(saveBasedOnVersion({ ...base, saved: { recordId: 12, version: 4 } }), 4);
+    assert.equal(saveBasedOnVersion({ ...base, saved: { recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 4 } }), 4);
     // A save of another record never lends its version.
-    assert.equal(saveBasedOnVersion({ ...base, saved: { recordId: 99, version: 8 } }), 3);
+    assert.equal(saveBasedOnVersion({ ...base, saved: { recordId: '5b4d8e2a-1c6f-4d9a-8b43-2e8f7c6d5a41', version: 8 } }), 3);
     // A version that is not newer than the page's own is ignored (the page was read again meanwhile).
-    assert.equal(saveBasedOnVersion({ ...base, pageVersion: 5, saved: { recordId: 12, version: 4 } }), 5);
+    assert.equal(saveBasedOnVersion({ ...base, pageVersion: 5, saved: { recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 4 } }), 5);
     // A page that offered no version cannot save: there is nothing to base the save on, and nothing is invented.
     assert.equal(saveBasedOnVersion({ ...base, pageVersion: null }), null);
-    assert.equal(saveBasedOnVersion({ ...base, pageVersion: null, saved: { recordId: 12, version: 2 } }), 2);
+    assert.equal(saveBasedOnVersion({ ...base, pageVersion: null, saved: { recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 2 } }), 2);
 
     // In a list: the version of the record the list opened, whatever the page holds.
     assert.equal(saveBasedOnVersion({ ...base, insideList: true, listVersion: 7 }), 7);
     assert.equal(saveBasedOnVersion({ ...base, insideList: true, listVersion: null }), null);
-    assert.equal(saveBasedOnVersion({ ...base, insideList: true, listVersion: 7, saved: { recordId: 12, version: 9 } }), 7);
+    assert.equal(saveBasedOnVersion({ ...base, insideList: true, listVersion: 7, saved: { recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 9 } }), 7);
 });
 
 // -- reading a file of an earlier version --------------------------------------------------------
@@ -1031,7 +1052,7 @@ test('a save of an existing record names the version it was filled from, never a
 test('a file of an earlier version is asked for with the page, the language and the position, on the draft only in preview', () => {
     const target = {
         sectionId: 9,
-        recordId: 5,
+        recordId: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19',
         version: 2,
         fieldKey: 'document',
         languageId: 2,
@@ -1039,7 +1060,7 @@ test('a file of an earlier version is asked for with the page, the language and 
         pageId: 4,
     };
     assert.deepEqual(historicalFileRequest(target), {
-        url: ENDPOINTS.LISTS.VERSION_FILE(9, 5, 2, 'document'),
+        url: ENDPOINTS.LISTS.VERSION_FILE(9, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 2, 'document'),
         params: { page_id: '4', file_language: '2', index: '1' },
     });
     assert.deepEqual(historicalFileRequest({ ...target, preview: true }).params, {
@@ -1211,7 +1232,7 @@ test('a revision is described in one line: what, from where, by whom, through wh
     const revision = {
         operation: 'update',
         source: 'form',
-        actor: { id: 3, name: 'Ada' },
+        actor: { name: 'Ada', is_self: false },
         impersonated_by: null,
         restored_from_version: null,
     };
@@ -1221,12 +1242,8 @@ test('a revision is described in one line: what, from where, by whom, through wh
         describeRevision({ ...revision, operation: 'restore', restored_from_version: 2, source: 'admin' }, text),
         'Restored from version 2 by Ada via administration',
     );
-    assert.equal(
-        describeRevision({ ...revision, impersonated_by: { id: 1, name: 'Root' } }, text),
-        'Updated by Ada (by Root) via form',
-    );
     assert.equal(describeRevision({ ...revision, actor: null, source: 'job' }, text), 'Updated by unknown via scheduled job');
-    assert.equal(describeRevision({ ...revision, actor: { id: 8, name: null } }, text), 'Updated by user 8 via form');
+    assert.equal(describeRevision({ ...revision, actor: { name: null, is_self: false } }, text), 'Updated by unknown via form');
     assert.equal(describeRevision({ ...revision, source: 'new_door' }, text), 'Updated by Ada via new_door');
 });
 

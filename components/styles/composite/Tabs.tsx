@@ -12,6 +12,8 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readStringField } from '@/components/renderer/useField';
 import { stripHtmlToText } from '@/components/renderer/sanitizeContent';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
+import type { TSystemText } from '@/services/systemTexts';
 
 /**
  * Tabs — owns the whole tab interface: a horizontal strip of tab labels on top
@@ -25,16 +27,17 @@ import { useAppColors } from '@/hooks/useAppColors';
  * `tab` children through the registry, so the labels live in the strip while the
  * content lives in one full-width panel. The active accent honours `color`.
  */
-function tabLabel(tab: IPageSectionWithFields, values: Record<string, unknown>, index: number): string {
+function tabLabel(tab: IPageSectionWithFields, values: Record<string, unknown>, index: number, t: TSystemText): string {
     const raw = readStringField(tab, 'label', '');
     const text = stripHtmlToText(
         replaceCalcedValues(raw, values as Record<string, string | number | boolean | null | undefined>)
     );
-    return text || `Tab ${index + 1}`;
+    return text || `${t('mobile.tabs.tab')} ${index + 1}`;
 }
 
 export function Tabs({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
+    const t = useSystemText();
     const accent = colorToHex(readStringField(section, 'color', '')) || colors.primary;
     const tabs = useMemo(
         () =>
@@ -70,7 +73,7 @@ export function Tabs({ section, values }: IStyleProps): React.ReactElement {
                             }}
                         >
                             <Text style={{ color: isActive ? accent : colors.textMuted, fontWeight: isActive ? '600' : '400' }}>
-                                {tabLabel(tab, values, i)}
+                                {tabLabel(tab, values, i, t)}
                             </Text>
                         </Pressable>
                     );

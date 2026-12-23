@@ -6,6 +6,17 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- F634: a page sheet closes while the app must be updated
+- F778: an option list opens above an edit sheet or a page sheet
+- F779: a button with its own colour has a label that can be read on it, also in dark mode
+- Changed: a second save of a one-record form keeps the typed values; after a password reset the app signs out and the login page shows the text
+- F754: a form keeps one submission key, so a lost answer and a second Send store one record
+- F751: after a password reset the app signs out
+- Pins `@tpfwb/shared` 0.1.10; every text field an editor left empty takes a system text; the note about a plugin section that is not in the build is one whole sentence again
+- The history of a list entry draws option labels and is cached per language (D341)
+- A guest's language follows the device (F617); a signed-in person reads the language saved on their account, as on the website; the app shows only system texts
+- The profile sheet carries the title of the profile page, else the profile section's title, in the person's language (F725).
+- Activity and the push prompt follow the page on screen: a sheet before the page under it, the focused route before others; events queued during a send are kept
 - Pins `@tpfwb/shared` 0.1.2: generated permissions and true auth/plugin types; session user is `TSessionUser` so login's five fields fit without a cast.
 - A page the person may not see answers 404: a guest gets "Page not found" with Login (`redirect`); a signed-in person gets Back to home (D307).
 - Login on a page with parameters in its address returns to the same record

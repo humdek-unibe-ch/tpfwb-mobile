@@ -3,8 +3,9 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * i18next bootstrap with `expo-localization` for device defaults and
- * `expo-secure-store` to remember the user's choice.
+ * Locale bootstrap with `expo-localization` for device defaults and
+ * `expo-secure-store` to remember the user's choice. i18next stays
+ * installed for `changeLanguage`; visitor labels come from system texts.
  *
  * Locale changes invalidate every TanStack Query so page content
  * refetches with the new language.
@@ -20,43 +21,11 @@ import { secureStore } from '@/services/secureStore';
 import { SECURE_STORE_KEYS } from '@/constants/secureStore';
 import { getWebPreviewRuntime } from '@/config/webPreview';
 import { resolveInitialLocale } from '@/services/previewPreferenceSync';
+import { matchLanguage } from '@/services/languageService';
+import { useLanguages } from '@/hooks/useLanguages';
 import { useLanguageStore } from '@/stores/languageStore';
 
-const resources = {
-    en: {
-        common: {
-            loading: 'Loading…',
-            error: 'Something went wrong',
-            retry: 'Retry',
-            login: 'Log in',
-            logout: 'Log out',
-            register: 'Register',
-            email: 'Email',
-            password: 'Password',
-            close: 'Close',
-            theme: {
-                title: 'Appearance',
-                light: 'Light',
-                dark: 'Dark',
-                auto: 'Auto',
-            },
-            language: {
-                title: 'Language',
-            },
-            account: {
-                guest: 'Guest',
-                notSignedIn: 'Not signed in',
-                viewProfile: 'View profile',
-                switchServer: 'Switch server',
-            },
-            profile: {
-                title: 'Profile',
-                username: 'Username',
-                email: 'Email',
-            },
-        },
-    },
-} as const;
+const resources = { en: { common: {} } } as const;
 
 if (!i18n.isInitialized) {
     void i18n
@@ -78,6 +47,16 @@ interface II18nProviderProps {
 
 export function I18nProvider({ children }: II18nProviderProps): ReactNode {
     const queryClient = useQueryClient();
+    const languages = useLanguages();
+    const locale = useLanguageStore((s) => s.locale);
+    const languageId = useLanguageStore((s) => s.languageId);
+
+    useEffect(() => {
+        if (!locale || languageId !== null) return;
+        if (!languages.data) return;
+        const match = matchLanguage(locale, languages.data);
+        if (match) useLanguageStore.getState().setLocale(match.locale, match.id);
+    }, [locale, languageId, languages.data]);
 
     useEffect(() => {
         let cancelled = false;

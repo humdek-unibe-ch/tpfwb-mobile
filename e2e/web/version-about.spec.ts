@@ -23,7 +23,7 @@ test.describe('mobile web: version about', () => {
         await signInAs(page, creds);
         await page.goto('/impressum');
         // Product badge always names TPF Workbench and a version; guest and signed-in both get it.
-        await expect(page.getByText(/Tpfwb\s+\S+/).first()).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText(/TPF Workbench\s+\S+/).first()).toBeVisible({ timeout: 30_000 });
         // At least one server group heading from the style fields (German seed) or its English fallback.
         await expect(
             page.getByText(/Frameworks|Plugins|Bibliotheken|Libraries|Mobile App|Mobile app/i).first(),

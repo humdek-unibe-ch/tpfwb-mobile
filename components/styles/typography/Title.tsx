@@ -8,6 +8,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, useInterpolatedField, withPlaceholder } from '@/components/renderer/useField';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 const ORDER_TO_GEOMETRY: Record<string, { fontSize: number; lineHeight: number; weight: '700' | '600'; letterSpacing: number; mt: number; mb: number }> = {
     '1': { fontSize: 34, lineHeight: 42, weight: '700', letterSpacing: -0.5, mt: 12, mb: 8 },
@@ -22,8 +23,8 @@ export function Title({ section, values }: IStyleProps): React.ReactElement {
     const order = readField<string>(section, 'title_order') ?? '2';
     const contentField = useInterpolatedField(section, 'content', values);
     const textField = useInterpolatedField(section, 'text', values);
-    // Mirrors the web renderer's `|| 'Title'` fallback.
-    const content = withPlaceholder(contentField || textField, 'Title');
+    const t = useSystemText();
+    const content = withPlaceholder(contentField || textField, t('mobile.title.title'));
     const colors = useAppColors();
 
     // `color` drives the heading colour on both platforms. A Mantine palette

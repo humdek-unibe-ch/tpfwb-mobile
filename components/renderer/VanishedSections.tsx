@@ -8,9 +8,8 @@ SPDX-License-Identifier: MPL-2.0
  * place of the sections that disappeared.
  */
 import { createContext, useContext, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-
 import { PageNotice } from '@/components/feedback/PageNotice';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 import type { IPageDirtyRegistry, IVanishedSection } from './vanishedSectionLogic';
 
@@ -29,15 +28,12 @@ export function useVanishedSections(): readonly IVanishedSection[] {
 
 /** The notice drawn where a section with unsaved input was removed. */
 export function VanishedSectionNotice({ ghost }: { ghost: IVanishedSection }): React.ReactElement {
-    const { t } = useTranslation();
+    const t = useSystemText();
     return (
         <PageNotice
             testID={`vanished-section-${ghost.id}`}
-            title={t('page.sectionRemoved.title', 'A part of this page was removed')}
-            message={t(
-                'page.sectionRemoved.message',
-                'A form you were filling in is no longer part of this page. What you entered there was not saved.',
-            )}
+            title={t('mobile.vanished_sections.part_page_was_removed')}
+            message={t('mobile.vanished_sections.form_were_filling_no')}
         />
     );
 }

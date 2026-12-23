@@ -7,6 +7,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import type { IFormListSelected, IFormListState, IFormStaleVersionData } from '@tpfwb/shared';
 
 import { BasicStyle } from '@/components/renderer/BasicStyle';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import type { TSectionLike } from '@/components/renderer/types';
 import { FormListFormContext, type IFormListFormContext } from '../../forms/FormListFormContext';
 
@@ -69,6 +70,7 @@ interface IConflictProps {
  * version on purpose, or load the latest version (discarding their input).
  */
 function Conflict({ conflict, pageId, sectionId, onKeep, onReload, palette, text }: IConflictProps): React.ReactElement {
+    const t = useSystemText();
     const [review, setReview] = useState(false);
     const comparison = useFormListCompare(
         { pageId, sectionId, recordId: conflict.record_id },
@@ -81,7 +83,7 @@ function Conflict({ conflict, pageId, sectionId, onKeep, onReload, palette, text
             <View style={{ gap: 10 }}>
                 <ListText palette={palette}>{text.conflictBody}</ListText>
                 <ListText palette={palette} muted size={13}>
-                    {`You started from version ${conflict.expected_version}; the entry is now at version ${conflict.current_version}.`}
+                    {t('mobile.list.started_version_entry_now', { expected: conflict.expected_version, current: conflict.current_version })}
                 </ListText>
                 <View style={styles.actions}>
                     <ListButton label={text.conflictReview} onPress={() => setReview((open) => !open)} selected={review} palette={palette} testID="form-list-conflict-review" />
@@ -104,16 +106,17 @@ function Conflict({ conflict, pageId, sectionId, onKeep, onReload, palette, text
 
 /** One record, read-only: each configured column as a label and its value. */
 function RecordView({ state, selected, palette, text }: { state: IFormListState; selected: IFormListSelected; palette: IListPalette; text: TFormListText }): React.ReactElement {
+    const t = useSystemText();
     return (
         <View style={{ gap: 12 }} testID="form-list-record-view">
             {state.columns.map((column) => (
                 <View key={column.field} style={styles.cell}>
                     <Text style={[styles.detailLabel, { color: palette.textMuted }]}>{column.label}</Text>
-                    <FormListCell value={cellOf(selected.values, column)} column={column} palette={palette} text={text} />
+                    <FormListCell value={cellOf(selected, column)} column={column} palette={palette} text={text} />
                 </View>
             ))}
             <View style={styles.cell}>
-                <Text style={[styles.detailLabel, { color: palette.textMuted }]}>Entry date</Text>
+                <Text style={[styles.detailLabel, { color: palette.textMuted }]}>{t('mobile.list.entry_date')}</Text>
                 <ListText palette={palette}>{formatEntryDate(selected.entry_date)}</ListText>
             </View>
         </View>

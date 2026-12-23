@@ -131,14 +131,14 @@ test('the registry withdraws the check of a form that unmounts', () => {
 
 const listState = (version) => ({
     rows: [
-        { record_id: 7, version },
-        { record_id: 8, version: 1 },
+        { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version },
+        { record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', version: 1 },
     ],
-    selected: { record_id: 7, version },
+    selected: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version },
 });
 
 test('F186: a record that a quick action changed names its new version in the rows and the open record', () => {
-    const updated = withRecordVersion(listState(2), 7, 3);
+    const updated = withRecordVersion(listState(2), '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 3);
     assert.equal(updated.rows[0].version, 3);
     assert.equal(updated.rows[1].version, 1);
     assert.equal(updated.selected.version, 3);
@@ -146,8 +146,8 @@ test('F186: a record that a quick action changed names its new version in the ro
 
 test('F186: a list that does not show the record, or already has the version, is returned unchanged', () => {
     const state = listState(2);
-    assert.equal(withRecordVersion(state, 99, 5), state);
-    assert.equal(withRecordVersion(state, 7, 2), state);
+    assert.equal(withRecordVersion(state, '5b4d8e2a-1c6f-4d9a-8b43-2e8f7c6d5a41', 5), state);
+    assert.equal(withRecordVersion(state, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 2), state);
 });
 
 test('F186: the new version is written into every cached list, and the quick action does it before the read', () => {
@@ -163,7 +163,7 @@ test('F186: the new version is written into every cached list, and the quick act
             }
         },
     };
-    rememberRecordVersion(cache, 7, 3);
+    rememberRecordVersion(cache, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', 3);
     const [[, first], [, second]] = [...cached];
     assert.equal(first.rows[0].version, 3);
     assert.equal(second, undefined);

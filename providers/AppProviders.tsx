@@ -13,11 +13,13 @@ SPDX-License-Identifier: MPL-2.0
  *                 └─ ThemeProvider     (HeroUI Native)
  *                    └─ AuthProvider   (refresh-token bootstrap)
  *                       └─ SessionSyncProvider
- *                          └─ children (router)
+ *                          └─ ActivityProvider
+ *                             └─ children (router)
  */
 
 import { type ReactNode } from 'react';
 
+import { ActivityProvider } from './ActivityProvider';
 import { AuthProvider } from './AuthProvider';
 import { ErrorBoundary } from './ErrorBoundary';
 import { I18nProvider } from './I18nProvider';
@@ -42,8 +44,10 @@ export function AppProviders({ children }: IAppProvidersProps): ReactNode {
                             <ThemeProvider>
                                 <AuthProvider>
                                     <SessionSyncProvider>
-                                        <NativeBootstrap />
-                                        {children}
+                                        <ActivityProvider>
+                                            <NativeBootstrap />
+                                            {children}
+                                        </ActivityProvider>
                                     </SessionSyncProvider>
                                 </AuthProvider>
                             </ThemeProvider>

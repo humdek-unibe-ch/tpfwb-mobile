@@ -46,7 +46,7 @@ export async function fetchFormListState(sectionId: number, request: IFormListSt
 /** Run a configured quick action on one record. The body carries nothing but the page and the version seen. */
 export async function runFormListQuickAction(
     sectionId: number,
-    recordId: number,
+    recordId: string,
     actionId: string,
     body: IFormListQuickActionRequest,
 ): Promise<IFormListQuickActionData> {
@@ -60,7 +60,7 @@ export async function runFormListQuickAction(
 /** One page of a record's revisions, newest first. */
 export async function fetchFormListHistory(
     sectionId: number,
-    recordId: number,
+    recordId: string,
     query: IFormListHistoryQuery,
 ): Promise<IFormListHistoryData> {
     const response = await getApiClient().get<IFormListHistoryResponse>(
@@ -73,7 +73,7 @@ export async function fetchFormListHistory(
 /** One revision with its changes and the record as it stood after it (`preview`: the draft of the page is shown). */
 export async function fetchFormListVersion(
     sectionId: number,
-    recordId: number,
+    recordId: string,
     version: number,
     pageId: number,
     preview = false,
@@ -88,7 +88,7 @@ export async function fetchFormListVersion(
 /** The changes between two versions of a record. */
 export async function fetchFormListCompare(
     sectionId: number,
-    recordId: number,
+    recordId: string,
     query: IFormListCompareQuery,
 ): Promise<IFormListCompareData> {
     const response = await getApiClient().get<IFormListCompareResponse>(
@@ -101,7 +101,7 @@ export async function fetchFormListCompare(
 /** Preview (`dry_run`) or perform a restore of an earlier version as a new revision. */
 export async function restoreFormListVersion(
     sectionId: number,
-    recordId: number,
+    recordId: string,
     body: IFormListRestoreRequest,
 ): Promise<TFormListRestoreData> {
     const response = await getApiClient().post<IFormListRestoreResponse>(

@@ -3,17 +3,16 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Unit tests for the pure deep-link classifier (`native/deepLinkRouting.ts`,
- * issue #30). This is the decision layer `native/deepLinks.ts` builds on:
- * auth flows + single keywords route locally, parameterized / nested paths are
- * handed off to the DB-driven resolver. Kept free of `expo-*` imports so it runs
- * under the repo's `node --test` wiring with native TypeScript stripping.
+ * Unit tests for the pure deep-link classifier (`native/deepLinkRouting.ts`).
  */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { classifyDeepLink } from '../../native/deepLinkRouting.ts';
+
+const VALIDATE = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+const RESET = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
 
 test('empty / nullish paths classify as none', () => {
     assert.deepEqual(classifyDeepLink(''), { kind: 'none' });
@@ -27,46 +26,35 @@ test('a single static segment routes locally by keyword', () => {
     assert.deepEqual(classifyDeepLink('/home'), { kind: 'keyword', keyword: 'home' });
 });
 
-test('validate links capture snake_case user_id + token as an auth plan', () => {
-    assert.deepEqual(classifyDeepLink('/validate/42/abc123'), {
+test('validate and reset by token', () => {
+    assert.deepEqual(classifyDeepLink(`/validate/${VALIDATE}`), {
         kind: 'auth',
         keyword: 'validate',
-        routeParams: { user_id: '42', token: 'abc123' },
+        routeParams: { token: VALIDATE },
     });
-});
-
-test('canonical reset link maps to the reset-password keyword', () => {
-    assert.deepEqual(classifyDeepLink('/reset/7/tok'), {
+    assert.deepEqual(classifyDeepLink(`/reset/${RESET}`), {
         kind: 'auth',
         keyword: 'reset-password',
-        routeParams: { user_id: '7', token: 'tok' },
+        routeParams: { token: RESET },
     });
+    assert.equal('user_id' in classifyDeepLink(`/validate/${VALIDATE}`).routeParams, false);
+    assert.equal('user_id' in classifyDeepLink(`/reset/${RESET}`).routeParams, false);
 });
 
 test('the /reset-password/... alias also maps to reset-password', () => {
-    assert.deepEqual(classifyDeepLink('/reset-password/7/tok'), {
+    assert.deepEqual(classifyDeepLink(`/reset-password/${RESET}`), {
         kind: 'auth',
         keyword: 'reset-password',
-        routeParams: { user_id: '7', token: 'tok' },
+        routeParams: { token: RESET },
     });
 });
 
-test('an auth keyword without enough segments is not treated as auth', () => {
-    // `/validate` alone is just a keyword; `/reset/7` is missing the token.
+test('an auth keyword without a token is not treated as auth', () => {
     assert.deepEqual(classifyDeepLink('/validate'), { kind: 'keyword', keyword: 'validate' });
     assert.deepEqual(classifyDeepLink('/reset/7'), { kind: 'resolve', path: '/reset/7' });
-});
-
-test('encoded and dotted tokens are preserved as path segments', () => {
-    assert.deepEqual(classifyDeepLink('/validate/42/abc.def~1'), {
-        kind: 'auth',
-        keyword: 'validate',
-        routeParams: { user_id: '42', token: 'abc.def~1' },
-    });
-    assert.deepEqual(classifyDeepLink('/reset/7/a%2Fb'), {
-        kind: 'auth',
-        keyword: 'reset-password',
-        routeParams: { user_id: '7', token: 'a%2Fb' },
+    assert.deepEqual(classifyDeepLink(`/validate/42/${VALIDATE}`), {
+        kind: 'resolve',
+        path: `/validate/42/${VALIDATE}`,
     });
 });
 

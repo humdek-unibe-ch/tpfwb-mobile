@@ -10,9 +10,11 @@ import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, readField } from '@/components/renderer/useField';
 import { useAssetSource } from '@/components/renderer/useAssetSource';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 export function VideoStyle({ section }: IStyleProps): React.ReactElement | null {
     const colors = useAppColors();
+    const t = useSystemText();
     const src = useAssetSource(readField<string>(section, 'video_src'));
 
     // Playback toggles (common fields, '0' | '1'); controls default ON.
@@ -34,7 +36,7 @@ export function VideoStyle({ section }: IStyleProps): React.ReactElement | null 
     if (!src) {
         return (
             <View className={buildSectionClasses(section)} style={{ padding: 12, backgroundColor: colors.surfaceMuted, borderRadius: 4 }}>
-                <Text style={{ color: colors.textFaint }}>No video source</Text>
+                <Text style={{ color: colors.textFaint }}>{t('mobile.video.no_source')}</Text>
             </View>
         );
     }

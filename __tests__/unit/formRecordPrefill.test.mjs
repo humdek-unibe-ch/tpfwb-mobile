@@ -21,11 +21,11 @@ test('shared parseFormRecordPrefill returns empty create state when section_data
 test('shared parseFormRecordPrefill + flatten matches mobile form hydration', () => {
     const result = parseFormRecordPrefill({
         section_data: [
-            { record_id: 42, id_languages: 1, name: 'Ada', role: 'Lead' },
+            { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', id_languages: 1, name: 'Ada', role: 'Lead' },
         ],
         children: [{ name: { content: 'name' } }],
     });
-    assert.equal(result.recordId, 42);
+    assert.equal(result.recordId, '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19');
     assert.deepEqual(flattenFormRecordPrefillValues(result.values), {
         name: 'Ada',
         role: 'Lead',
@@ -35,11 +35,11 @@ test('shared parseFormRecordPrefill + flatten matches mobile form hydration', ()
 test('shared flatten prefers a public-language value for translatable fields', () => {
     const result = parseFormRecordPrefill({
         section_data: [
-            { record_id: 9, id_languages: 1, bio: 'seed' },
-            { record_id: 9, id_languages: 2, bio: 'Hallo' },
+            { record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', id_languages: 1, bio: 'seed' },
+            { record_id: '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20', id_languages: 2, bio: 'Hallo' },
         ],
         children: [{ name: { content: 'bio' }, translatable: { content: '1' } }],
     });
-    assert.equal(result.recordId, 9);
+    assert.equal(result.recordId, '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20');
     assert.equal(flattenFormRecordPrefillValues(result.values, 2).bio, 'Hallo');
 });

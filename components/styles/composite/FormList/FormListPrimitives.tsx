@@ -10,6 +10,7 @@ SPDX-License-Identifier: MPL-2.0
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { styles, type IListPalette } from './FormList.styles';
 
 export type TListButtonTone = 'default' | 'primary' | 'danger';
@@ -80,7 +81,8 @@ interface IListBannerProps {
 export function ListBanner({ tone, title, children, palette, testID }: IListBannerProps): React.ReactElement {
     const surface = tone === 'error' ? palette.dangerSurface : tone === 'warning' ? palette.warningSurface : palette.infoSurface;
     const edge = tone === 'error' ? palette.dangerText : tone === 'warning' ? palette.warningBorder : palette.infoBorder;
-    const word = tone === 'error' ? 'Error' : tone === 'warning' ? 'Warning' : 'Note';
+    const t = useSystemText();
+    const word = tone === 'error' ? t('mobile.entry_table.error_title') : tone === 'warning' ? t('mobile.form_list_primitives.warning') : t('mobile.form_list_primitives.note');
 
     return (
         <View

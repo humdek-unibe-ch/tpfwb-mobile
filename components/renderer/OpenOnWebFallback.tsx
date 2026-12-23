@@ -27,6 +27,8 @@ import { usePathname } from 'expo-router';
 import { runtimeConfig } from '@/config/runtime';
 import { getWebPreviewRuntime } from '@/config/webPreview';
 
+import { useSystemText } from '@/providers/SystemTextsProvider';
+
 import type { IStyleProps } from './types';
 
 export interface IOpenOnWebFallbackProps extends IStyleProps {
@@ -35,6 +37,8 @@ export interface IOpenOnWebFallbackProps extends IStyleProps {
 
 export function OpenOnWebFallback({ section, pluginId }: IOpenOnWebFallbackProps): React.ReactElement | null {
     const pathname = usePathname();
+    const t = useSystemText();
+    const openOnWeb = t('mobile.page.open_on_web');
 
     const href = useMemo(() => {
         // In a web preview the open-on-web link must target the web FRONTEND
@@ -71,11 +75,10 @@ export function OpenOnWebFallback({ section, pluginId }: IOpenOnWebFallbackProps
             }}
         >
             <Text style={{ color: '#495057', fontWeight: '600', marginBottom: 4 }}>
-                Available on the web version
+                {t('mobile.page.available_web_version')}
             </Text>
             <Text style={{ color: '#495057', marginBottom: 8 }}>
-                This section is provided by the &quot;{pluginId}&quot; plugin and is not bundled in the current
-                mobile build. Open the web app to continue.
+                {t('mobile.page.section_from_plugin', { plugin: pluginId })}
             </Text>
             {href ? (
                 <Pressable
@@ -88,13 +91,13 @@ export function OpenOnWebFallback({ section, pluginId }: IOpenOnWebFallbackProps
                         alignSelf: 'flex-start',
                     })}
                     accessibilityRole="link"
-                    accessibilityLabel="Open on web"
+                    accessibilityLabel={openOnWeb}
                 >
-                    <Text style={{ color: '#fff', fontWeight: '600' }}>Open on web</Text>
+                    <Text style={{ color: '#fff', fontWeight: '600' }}>{openOnWeb}</Text>
                 </Pressable>
             ) : (
                 <Text style={{ color: '#868e96', fontStyle: 'italic' }}>
-                    Web base URL is not configured for this build.
+                    {t('mobile.page.web_base_url_not')}
                 </Text>
             )}
         </View>

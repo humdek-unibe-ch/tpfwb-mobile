@@ -6,7 +6,7 @@ import type { IFormListHistoricalFile, IFormListQuickActionInfo, IFormListRow } 
 
 /** The record a delete dialog is asking about. */
 export interface IFormListDeleteTarget {
-    recordId: number;
+    recordId: string;
     /** The version the person saw; sent back so a stale delete is refused. */
     version: number;
     /** The record's short name for the question and the buttons. */

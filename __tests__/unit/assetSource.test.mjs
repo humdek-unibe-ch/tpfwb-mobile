@@ -39,12 +39,12 @@ test('non-asset backend paths get no header', () => {
 });
 
 test('a section-scoped list file URL carries the bearer token (F165)', () => {
-    const path = '/cms-api/v1/lists/12/records/34/files/portrait?page_id=5&index=0';
+    const path = '/cms-api/v1/lists/12/records/3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19/files/portrait?page_id=5&index=0';
     assert.deepEqual(assetSource(path, BASE, 'tok'), {
         uri: `${BASE}${path}`,
         headers: { Authorization: 'Bearer tok' },
     });
-    const historical = '/cms-api/v1/lists/12/records/34/versions/2/files/portrait';
+    const historical = '/cms-api/v1/lists/12/records/3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19/versions/2/files/portrait';
     assert.deepEqual(assetSource(historical, BASE, 'tok'), {
         uri: `${BASE}${historical}`,
         headers: { Authorization: 'Bearer tok' },

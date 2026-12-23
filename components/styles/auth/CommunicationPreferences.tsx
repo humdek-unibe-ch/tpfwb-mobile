@@ -3,23 +3,23 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Communication preferences toggles (issue #29).
+ * Communication preference toggles (issue #29).
  *
  * Lets the signed-in user control whether the backend may send them scheduled
  * notifications and (non-system) emails. The backend delivery preference is
- * independent of the OS push-notification permission: turning "Receive
- * notifications" on here does NOT request OS permission, and turning it off
+ * independent of the OS push-notification permission: turning the notifications
+ * switch on here does NOT request OS permission, and turning it off
  * does NOT delete the device push token — the scheduled-job executor enforces
  * the preference at send time.
  */
 
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Switch, Text, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
 
 import { updateCommunicationPreferences } from '@/services/userService';
 import { useAuthStore } from '@/stores/authStore';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 interface ICommunicationPreferencesProps {
     /** Optional section title override (CMS copy). */
@@ -36,7 +36,7 @@ export function CommunicationPreferences({
     notificationsLabel,
     emailsLabel,
 }: ICommunicationPreferencesProps): React.ReactElement | null {
-    const { t } = useTranslation();
+    const t = useSystemText();
     const user = useAuthStore((s) => s.user);
     const setUser = useAuthStore((s) => s.setUser);
     const [saving, setSaving] = useState(false);
@@ -63,46 +63,42 @@ export function CommunicationPreferences({
     };
 
     return (
-        <View style={styles.container} accessible accessibilityLabel={title ?? t('profile.communication.title', 'Communication preferences')}>
+        <View style={styles.container} accessible accessibilityLabel={title ?? t('mobile.communication_preferences.communication_preferences')}>
             <Text style={[styles.title, { color: colors.text }]}>
-                {title ?? t('profile.communication.title', 'Communication preferences')}
+                {title ?? t('mobile.communication_preferences.communication_preferences')}
             </Text>
             <Text style={[styles.description, { color: colors.textMuted }]}>
-                {description ??
-                    t(
-                        'profile.communication.description',
-                        'Choose which messages you receive. Account and security messages are always delivered.'
-                    )}
+                {description ?? t('mobile.communication_preferences.choose_which_messages_receive')}
             </Text>
 
             <View style={styles.row}>
                 <Text style={[styles.label, { color: colors.text }]}>
-                    {notificationsLabel ?? t('profile.communication.notifications', 'Receive notifications')}
+                    {notificationsLabel ?? t('mobile.communication_preferences.receive_notifications')}
                 </Text>
                 <Switch
                     value={user.receives_notifications ?? false}
                     disabled={saving}
                     onValueChange={(value) => persist(value, user.receives_emails ?? false)}
-                    accessibilityLabel={notificationsLabel ?? t('profile.communication.notifications', 'Receive notifications')}
+                    accessibilityLabel={notificationsLabel ?? t('mobile.communication_preferences.receive_notifications')}
                 />
             </View>
 
             <View style={styles.row}>
                 <Text style={[styles.label, { color: colors.text }]}>
-                    {emailsLabel ?? t('profile.communication.emails', 'Receive emails')}
+                    {emailsLabel ?? t('mobile.communication_preferences.receive_emails')}
                 </Text>
                 <Switch
                     value={user.receives_emails ?? false}
                     disabled={saving}
                     onValueChange={(value) => persist(user.receives_notifications ?? false, value)}
-                    accessibilityLabel={emailsLabel ?? t('profile.communication.emails', 'Receive emails')}
+                    accessibilityLabel={emailsLabel ?? t('mobile.communication_preferences.receive_emails')}
                 />
             </View>
 
-            {saving ? <ActivityIndicator accessibilityLabel={t('saving', 'Saving')} /> : null}
+            {saving ? <ActivityIndicator accessibilityLabel={t('mobile.communication_preferences.saving')} /> : null}
             {error ? (
                 <Text style={[styles.error, { color: colors.danger }]} accessibilityLiveRegion="polite">
-                    {t('profile.communication.error', 'Could not update preferences. Please try again.')}
+                    {t('mobile.communication_preferences.could_not_update_preferences')}
                 </Text>
             ) : null}
         </View>

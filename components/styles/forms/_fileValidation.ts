@@ -11,6 +11,8 @@ SPDX-License-Identifier: MPL-2.0
  * unit-testable under `node --test`.
  */
 
+import { currentSystemText } from '@/services/systemTexts';
+
 export interface IPickedFile {
     name?: string;
     /** Size in bytes (expo-image-picker `fileSize`). */
@@ -89,10 +91,10 @@ export function validateFile(
 ): { ok: boolean; error?: string } {
     const list = parseAcceptList(constraints.accept);
     if (!fileMatchesAccept(file, list)) {
-        return { ok: false, error: 'This file type is not allowed.' };
+        return { ok: false, error: currentSystemText('mobile.file_validation.file_type_not_allowed') };
     }
     if (constraints.maxSizeBytes && file.size && file.size > constraints.maxSizeBytes) {
-        return { ok: false, error: 'This file is too large.' };
+        return { ok: false, error: currentSystemText('mobile.file_validation.file_too_large') };
     }
     return { ok: true };
 }

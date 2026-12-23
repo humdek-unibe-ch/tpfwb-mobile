@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Mobile developers, technical operators, build maintainers, and AI coding agents.
 Status: active.
 Applies to: TPF Workbench Expo/React Native mobile app (`tpfwb-mobile`).
-Last verified: 2026-12-10.
+Last verified: 2026-12-21 (guest language follows the device locale; visitor labels are system texts).
 Source of truth: Mobile source code, `AGENTS.md`, shared package contracts, and backend API schemas.
 
 Navigation entrypoint for the mobile documentation, organized by audience and purpose per the Documentation Rules in `AGENTS.md`. The root [../README.md](../README.md) is the short overview and quick start.
@@ -46,7 +46,7 @@ Navigation entrypoint for the mobile documentation, organized by audience and pu
 | [operations/setup.md](operations/setup.md) | Install, prerequisites, and first run on web/iOS/Android. |
 | [operations/server-selection.md](operations/server-selection.md) | Multi-tenant strategy: dev picker vs baked URL, Expo Go and LAN setup. |
 | [operations/builds.md](operations/builds.md) | EAS Build profiles, signing, store submission, and OTA updates. |
-| [operations/push-notifications.md](operations/push-notifications.md) | APNs, FCM, and Expo push end-to-end. |
+| [operations/push-notifications.md](operations/push-notifications.md) | Firebase Cloud Messaging on iOS and Android, per-profile files, CMS keys. |
 | [operations/deep-linking.md](operations/deep-linking.md) | Custom scheme, universal links, app links, and tests. |
 
 ## Cookbook
@@ -61,9 +61,9 @@ Navigation entrypoint for the mobile documentation, organized by audience and pu
 
 ## Texts, language and errors
 
-- **System texts.** Every built-in word of the app (buttons, empty states, alerts, the update screens) is a `mobile.*` system text. [`providers/SystemTextsProvider.tsx`](../providers/SystemTextsProvider.tsx) reads `GET /cms-api/v1/texts/mobile` once per server and language (sync tag `texts`), and components call `useSystemText()(key, params)`. A key the answer lacks falls back to the generated English default of `@tpfwb/shared` (`resolveSystemText` in [`services/systemTexts.ts`](../services/systemTexts.ts)). `__tests__/unit/noBuiltInLabels.test.mjs` fails on a new English literal in the converted screens.
-- **Filled labels.** Lists, selects, radios and entry tables draw the labels the server filled for the language (`label`, column and choice labels). The app keeps no locale map of its own; a missing label shows the field name or code.
-- **Language on requests.** Once the person picks a language in the account menu, `languageId` (in `stores/languageStore.ts`) goes with every visitor request (not `/admin/`) as `language_id`, sign-in and the system texts included (`withVisitorLanguage` in `services/apiClient.ts`). Before that the server answers in its default language. The id lives in memory, so a full page reload on web forgets it.
+- **System texts.** Every built-in word of the app (buttons, empty states, alerts, the update screens) is a `mobile.*` system text. [`providers/SystemTextsProvider.tsx`](../providers/SystemTextsProvider.tsx) reads `GET /cms-api/v1/texts/mobile` once per server and language (sync tag `texts`), and components call `useSystemText()(key, params)`. A key the answer lacks falls back to the generated English default of `@tpfwb/shared` (`resolveSystemText` in [`services/systemTexts.ts`](../services/systemTexts.ts)). i18next stays installed for locale state; its resource table is empty. `__tests__/unit/noBuiltInLabels.test.mjs` fails on a new English literal in the converted screens.
+- **Filled labels.** Lists, selects, radios and entry tables draw the labels the server filled for the language (`label`, column and choice labels). List option cells draw `row.labels[field]` when the server sent one, else the stored code. Empty list labels stay `""` and the app draws the matching `mobile.form_list.*` / `mobile.data_view.*` text. The app keeps no locale map of its own; a missing label shows the field name or code.
+- **Language on requests.** On boot, `I18nProvider` matches the device (or stored) locale to `GET /languages` (`matchLanguage` in [`services/languageService.ts`](../services/languageService.ts): exact locale, then the same base, else `isDefault`) and stores the language id. That `languageId` (in `stores/languageStore.ts`) goes with every visitor request (not `/admin/`) as `language_id`, sign-in and the system texts included (`withVisitorLanguage` in `services/apiClient.ts`). A later pick in the account menu replaces it. The id lives in memory, so a full page reload on web matches the locale again.
 - **Error display.** `error` of an answer is a code and is never shown; the app shows `message` (already in the person's language), and field errors come from `data.errors[]`. See `apiErrorText` in [`services/authFailure.ts`](../services/authFailure.ts) and `describeFormFailure` in [`services/formResults.ts`](../services/formResults.ts).
 - **Update screens.** The 426 blocking screen and the soft-update banner read `data.texts` from the server; their fallback is the English of the nine `mobile.update_*` system texts ([`services/clientUpdate.ts`](../services/clientUpdate.ts), `CLIENT_UPDATE_TEXT_SYSTEM_KEYS`).
 - **Plugins.** A mobile plugin reads its own system text through `host.text('<pluginId>.<key>', params)` (plugin API 0.6.0, `IMobileHostServices.text` in `@tpfwb/shared`); an unknown key returns the key.

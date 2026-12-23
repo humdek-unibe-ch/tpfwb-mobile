@@ -15,6 +15,16 @@
     "license": "MIT"
   },
   {
+    "name": "@react-native-firebase/app",
+    "version": "27.2.0",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "@react-native-firebase/messaging",
+    "version": "27.2.0",
+    "license": "Apache-2.0"
+  },
+  {
     "name": "@react-navigation/drawer",
     "version": "7.12.8",
     "license": "MIT"
@@ -41,7 +51,7 @@
   },
   {
     "name": "@tpfwb/shared",
-    "version": "0.1.2",
+    "version": "0.1.10",
     "license": "MPL-2.0"
   },
   {
@@ -52,6 +62,11 @@
   {
     "name": "expo",
     "version": "55.0.27",
+    "license": "MIT"
+  },
+  {
+    "name": "expo-application",
+    "version": "55.0.19",
     "license": "MIT"
   },
   {
@@ -72,6 +87,11 @@
   {
     "name": "expo-constants",
     "version": "55.0.16",
+    "license": "MIT"
+  },
+  {
+    "name": "expo-crypto",
+    "version": "55.0.19",
     "license": "MIT"
   },
   {

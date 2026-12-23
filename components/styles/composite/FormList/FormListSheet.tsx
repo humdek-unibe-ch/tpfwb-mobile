@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ModalPortalProvider } from '@/components/ui/ModalPortalProvider';
 import { ListButton } from './FormListPrimitives';
 import { styles, type IListPalette } from './FormList.styles';
 
@@ -32,23 +33,25 @@ export function FormListSheet({ visible, title, closeLabel, onRequestClose, pale
             presentationStyle="fullScreen"
             onRequestClose={onRequestClose}
         >
-            <SafeAreaView style={[styles.sheet, { backgroundColor: palette.background }]} testID="form-list-sheet">
-                <View style={[styles.sheetHeader, { borderColor: palette.border, backgroundColor: palette.surface }]}>
-                    <Text accessibilityRole="header" numberOfLines={2} style={[styles.sheetTitle, { color: palette.text }]}>
-                        {title}
-                    </Text>
-                    <ListButton label={closeLabel} onPress={onRequestClose} palette={palette} testID="form-list-sheet-close" />
-                </View>
-                <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-                    <ScrollView
-                        keyboardShouldPersistTaps="handled"
-                        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-                        contentContainerStyle={styles.sheetBody}
-                    >
-                        {children}
-                    </ScrollView>
-                </KeyboardAvoidingView>
-            </SafeAreaView>
+            <ModalPortalProvider>
+                <SafeAreaView style={[styles.sheet, { backgroundColor: palette.background }]} testID="form-list-sheet">
+                    <View style={[styles.sheetHeader, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+                        <Text accessibilityRole="header" numberOfLines={2} style={[styles.sheetTitle, { color: palette.text }]}>
+                            {title}
+                        </Text>
+                        <ListButton label={closeLabel} onPress={onRequestClose} palette={palette} testID="form-list-sheet-close" />
+                    </View>
+                    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                        <ScrollView
+                            keyboardShouldPersistTaps="handled"
+                            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+                            contentContainerStyle={styles.sheetBody}
+                        >
+                            {children}
+                        </ScrollView>
+                    </KeyboardAvoidingView>
+                </SafeAreaView>
+            </ModalPortalProvider>
         </Modal>
     );
 }

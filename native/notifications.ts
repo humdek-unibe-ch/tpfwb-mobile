@@ -3,25 +3,30 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Expo Notifications integration.
- *
- * - Sets up a foreground handler so notifications also display while
- *   the app is open.
- * - Requests permission on first call.
- * - Returns the Expo push token (FCM-on-Android, APNs-on-iOS via the
- *   Expo push service).
- *
- * On Android we additionally create a default channel; without it,
- * heads-up notifications and sound will not work on Android 8+.
- *
- * Tokens are reported to the backend via `services/devicesService.ts`
- * once the user is authenticated.
+ * Native push: permission and the Android channel through expo-notifications,
+ * then the Firebase Cloud Messaging token (`@react-native-firebase/messaging`).
+ * Expo push tokens are not requested. Registration with the backend is
+ * `services/devicesService.ts`.
  */
 
 import * as Notifications from 'expo-notifications';
+import { currentSystemText } from '@/services/systemTexts';
 import * as Device from 'expo-device';
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import {
+    getMessaging,
+    getToken,
+    onNotificationOpenedApp,
+    onTokenRefresh,
+    getInitialNotification,
+    registerDeviceForRemoteMessages,
+} from '@react-native-firebase/messaging';
+
+import { debugLogger } from '@/services/debugLogger';
+import {
+    registerForPushNotificationsWith,
+    type IPushRegistrationResult,
+} from '@/native/pushRegistration';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -32,62 +37,68 @@ Notifications.setNotificationHandler({
     }),
 });
 
-export interface IPushRegistrationResult {
-    token: string | null;
-    permissionGranted: boolean;
-    reason?: string;
+export type { IPushRegistrationResult };
+
+/**
+ * The messaging instance. Firebase 27 exposes the modular API only
+ * (`getMessaging()`, not a default `messaging()` factory).
+ */
+function messaging() {
+    return getMessaging();
 }
 
-export async function registerForPushNotifications(): Promise<IPushRegistrationResult> {
-    if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('default', {
-            name: 'default',
-            importance: Notifications.AndroidImportance.DEFAULT,
-            vibrationPattern: [0, 250, 250, 250],
-            lightColor: '#228be6',
-        });
-    }
-
-    if (!Device.isDevice) {
-        return { token: null, permissionGranted: false, reason: 'simulator' };
-    }
-
-    const existing = await Notifications.getPermissionsAsync();
-    let status = existing.status;
-    if (status !== 'granted') {
-        const ask = await Notifications.requestPermissionsAsync();
-        status = ask.status;
-    }
-    if (status !== 'granted') {
-        return { token: null, permissionGranted: false, reason: 'denied' };
-    }
-
-    const projectId =
-        (Constants.expoConfig?.extra?.eas as { projectId?: string } | undefined)?.projectId ??
-        (Constants.easConfig as { projectId?: string } | undefined)?.projectId;
-
-    if (!projectId) {
-        return { token: null, permissionGranted: true, reason: 'no_project_id' };
-    }
-
+export async function registerForPushNotifications(): Promise<IPushRegistrationResult | null> {
     try {
-        const tokenObj = await Notifications.getExpoPushTokenAsync({ projectId });
-        return { token: tokenObj.data, permissionGranted: true };
-    } catch (e) {
-        return { token: null, permissionGranted: true, reason: (e as Error).message };
+        return await registerForPushNotificationsWith({
+            platform: Platform.OS,
+            isDevice: Device.isDevice,
+            setAndroidChannel: async () => {
+                await Notifications.setNotificationChannelAsync('default', {
+                    name: currentSystemText('mobile.notifications.default'),
+                    importance: Notifications.AndroidImportance.DEFAULT,
+                    vibrationPattern: [0, 250, 250, 250],
+                    lightColor: '#228be6',
+                });
+            },
+            getPermissionStatus: async () => (await Notifications.getPermissionsAsync()).status,
+            requestPermission: async () => (await Notifications.requestPermissionsAsync()).status,
+            registerDeviceForRemoteMessages: async () => {
+                await registerDeviceForRemoteMessages(messaging());
+            },
+            getToken: async () => getToken(messaging()),
+        });
+    } catch (error) {
+        debugLogger.warn(
+            `push registration failed: ${(error as Error).message}`,
+            'notifications',
+        );
+        return null;
     }
+}
+
+export function subscribeTokenRefresh(onToken: (token: string) => void): () => void {
+    return onTokenRefresh(messaging(), onToken);
+}
+
+export function subscribeNotificationOpened(
+    onOpened: (message: { data?: Record<string, string> }) => void,
+): () => void {
+    return onNotificationOpenedApp(messaging(), (message) => {
+        onOpened({ data: message.data as Record<string, string> | undefined });
+    });
+}
+
+export async function readInitialPush(): Promise<{ data?: Record<string, string> } | null> {
+    const initial = await getInitialNotification(messaging());
+    if (!initial) {
+        return null;
+    }
+    return { data: initial.data as Record<string, string> | undefined };
 }
 
 export function addForegroundNotificationListener(
-    fn: (n: Notifications.Notification) => void
+    fn: (n: Notifications.Notification) => void,
 ): () => void {
     const sub = Notifications.addNotificationReceivedListener(fn);
-    return () => sub.remove();
-}
-
-export function addNotificationResponseListener(
-    fn: (r: Notifications.NotificationResponse) => void
-): () => void {
-    const sub = Notifications.addNotificationResponseReceivedListener(fn);
     return () => sub.remove();
 }

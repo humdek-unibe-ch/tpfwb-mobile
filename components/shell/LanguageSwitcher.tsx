@@ -19,9 +19,11 @@ import { setLanguage } from '@/services/languageService';
 import { useAppColors } from '@/hooks/useAppColors';
 import { getWebPreviewRuntime } from '@/config/webPreview';
 import { isPreviewLanguageControlLocked } from '@/services/previewPreferenceSync';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 export function LanguageSwitcher(): React.ReactElement | null {
     useLanguages();
+    const t = useSystemText();
     const available = useLanguageStore((s) => s.available);
     const current = useLanguageStore((s) => s.locale);
     const colors = useAppColors();
@@ -44,7 +46,7 @@ export function LanguageSwitcher(): React.ReactElement | null {
                         fontSize: 12,
                     }}
                 >
-                    Controlled by the web preview
+                    {t('mobile.language_switcher.controlled_web_preview')}
                 </Text>
             ) : null}
             {available.map((lang) => {
@@ -65,7 +67,7 @@ export function LanguageSwitcher(): React.ReactElement | null {
                         accessibilityState={{ selected: active, disabled: previewLocked }}
                         accessibilityLabel={
                             previewLocked
-                                ? `${lang.language}, controlled by the web preview`
+                                ? `${lang.language}${t('mobile.language_switcher.controlled_web_preview_2')}`
                                 : lang.language
                         }
                         style={({ pressed }) => ({

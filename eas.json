@@ -9,7 +9,9 @@
             "distribution": "internal",
             "channel": "development",
             "env": {
-                "APP_INSTANCE_SLUG": "dev"
+                "APP_INSTANCE_SLUG": "dev",
+                "APP_GOOGLE_SERVICES_JSON": "./firebase/dev/google-services.json",
+                "APP_GOOGLE_SERVICE_INFO_PLIST": "./firebase/dev/GoogleService-Info.plist"
             },
             "android": {
                 "buildType": "apk",
@@ -23,7 +25,9 @@
             "distribution": "internal",
             "channel": "preview",
             "env": {
-                "APP_INSTANCE_SLUG": "preview"
+                "APP_INSTANCE_SLUG": "preview",
+                "APP_GOOGLE_SERVICES_JSON": "./firebase/preview/google-services.json",
+                "APP_GOOGLE_SERVICE_INFO_PLIST": "./firebase/preview/GoogleService-Info.plist"
             },
             "android": { "buildType": "apk" },
             "ios": {
@@ -34,7 +38,9 @@
             "channel": "production",
             "autoIncrement": true,
             "env": {
-                "APP_INSTANCE_SLUG": "dev"
+                "APP_INSTANCE_SLUG": "dev",
+                "APP_GOOGLE_SERVICES_JSON": "./firebase/dev/google-services.json",
+                "APP_GOOGLE_SERVICE_INFO_PLIST": "./firebase/dev/GoogleService-Info.plist"
             },
             "android": { "buildType": "app-bundle" }
         },
@@ -50,7 +56,9 @@
                 "APP_SCHEME": "tpfwb-tpf",
                 "APP_UNIVERSAL_LINK_DOMAIN": "tpf.example.com",
                 "APP_STORE_URL_IOS": "https://apps.apple.com/app/idPLACEHOLDER",
-                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=com.tpfwb.tpf"
+                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=com.tpfwb.tpf",
+                "APP_GOOGLE_SERVICES_JSON": "./firebase/tpf/google-services.json",
+                "APP_GOOGLE_SERVICE_INFO_PLIST": "./firebase/tpf/GoogleService-Info.plist"
             }
         },
         "production-unibe": {
@@ -65,7 +73,9 @@
                 "APP_SCHEME": "tpfwb-unibe",
                 "APP_UNIVERSAL_LINK_DOMAIN": "selfhelp.unibe.ch",
                 "APP_STORE_URL_IOS": "https://apps.apple.com/app/idPLACEHOLDER",
-                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=ch.unibe.tpfwb"
+                "APP_STORE_URL_ANDROID": "https://play.google.com/store/apps/details?id=ch.unibe.tpfwb",
+                "APP_GOOGLE_SERVICES_JSON": "./firebase/unibe/google-services.json",
+                "APP_GOOGLE_SERVICE_INFO_PLIST": "./firebase/unibe/GoogleService-Info.plist"
             }
         }
     },

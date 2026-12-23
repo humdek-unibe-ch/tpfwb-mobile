@@ -74,8 +74,10 @@ export interface IFormListHistoryScope {
     apiBase: string;
     /** The signed-in account's id; null for a guest. */
     account: string | number | null;
+    /** The visitor's language (0: not chosen yet): the answers name fields and options in it. */
+    languageId: number;
     sectionId: number;
-    recordId: number;
+    recordId: string;
     /** The draft of the page is shown: a history read acts on the same page version as the list. */
     preview?: boolean;
 }
@@ -85,6 +87,7 @@ function historyHead(scope: IFormListHistoryScope): TFormListQueryKey {
         FORM_LIST_HISTORY_ROOT,
         scope.apiBase,
         scope.account === null ? 'guest' : String(scope.account),
+        scope.languageId,
         scope.sectionId,
         scope.recordId,
     ];
@@ -129,7 +132,7 @@ export function invalidateFormListQueries(cache: IFormListQueryCache, options: {
  * The list state with one record's version replaced, in its row and in the open record. The same object comes
  * back when the record is not in the state, so nothing re-renders for a list that does not show it.
  */
-export function withRecordVersion(state: IFormListState, recordId: number, version: number): IFormListState {
+export function withRecordVersion(state: IFormListState, recordId: string, version: number): IFormListState {
     const rowShown = state.rows.some((row) => row.record_id === recordId && row.version !== version);
     const selectedShown = state.selected !== null && state.selected.record_id === recordId && state.selected.version !== version;
     if (!rowShown && !selectedShown) {
@@ -155,7 +158,7 @@ export interface IFormListVersionCache {
  * changes the record, and the list is read again afterwards; until that read returns, a Delete or Edit pressed
  * on the same row would still name the old version and be refused as a conflict with the person's own change.
  */
-export function rememberRecordVersion(cache: IFormListVersionCache, recordId: number, version: number): void {
+export function rememberRecordVersion(cache: IFormListVersionCache, recordId: string, version: number): void {
     cache.setQueriesData({ queryKey: [FORM_LIST_ROOT] }, (data) =>
         data !== undefined && Array.isArray(data.rows) ? withRecordVersion(data, recordId, version) : data,
     );

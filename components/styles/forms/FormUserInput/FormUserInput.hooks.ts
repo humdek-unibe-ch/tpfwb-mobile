@@ -35,13 +35,22 @@ import { navigateToPage } from '@/services/pageNavigation';
 import { useWritePreview } from '@/hooks/useWritePreview';
 import type { IPickedFile, TPickedFiles } from '@/services/formRequests';
 import { submitForm, updateForm, type TFormResult } from '@/services/formsService';
+import { pagePrompt } from '@/services/pagePrompt';
+import { currentSystemText } from '@/services/systemTexts';
+import {
+    keepAfterUnsure,
+    shouldSaveAsChange,
+    startAttempt,
+    submissionFingerprint,
+    type ISubmissionAttempt,
+} from '@/services/submissionKey';
 
 interface IUseFormControllerArgs {
     sectionId: number;
     pageId: number;
     formName: string;
     isLog: boolean;
-    existingRecordId?: number | null;
+    existingRecordId?: string | null;
     /**
      * The version of the record when the page was built (outside a list). A save names it; the server refuses a
      * save without one (400) and one based on an old version (409, the draft stays in the form).
@@ -58,10 +67,10 @@ interface IUseFormControllerArgs {
     /** The list that draws this form, when it is the inline form of one. */
     listForm?: IFormListFormContext | null;
     /**
-     * Participant this write is for (contract C6). Sent as `on_behalf_of_user_id`
-     * when set; omitted when writing as oneself.
+     * Participant this write is for (contract C6). Sent as `on_behalf_of`
+     * (the user's public id) when set; omitted when writing as oneself.
      */
-    onBehalfOfUserId?: number | null;
+    onBehalfOfUserId?: string | null;
 }
 
 const NO_FIELDS: readonly IFormFieldInfo[] = [];
@@ -122,6 +131,11 @@ export function useFormController(args: IUseFormControllerArgs): {
     // `isSubmitting` is visible only after the next render, so a double tap would
     // otherwise write the record twice.
     const submittingRef = useRef(false);
+    // One id per opened form. Kept across a lost answer so a second Send is the same submit.
+    // The set-up effect below starts it, so no render makes an id it throws away.
+    const attemptRef = useRef<ISubmissionAttempt>({ key: '', fingerprint: null });
+    // After `409 record_exists` the next save is an update of the remembered record.
+    const existsRef = useRef<{ recordId: string; version: number } | null>(null);
     // What the inputs show while the person has not touched them: the form sends it too.
     const defaultsRef = useRef<Record<string, string>>({});
     // The banner that names the missing fields goes away when the last one is filled.
@@ -144,6 +158,8 @@ export function useFormController(args: IUseFormControllerArgs): {
         setResultMessage(null);
         setResultIsError(false);
         requiredBannerRef.current = false;
+        attemptRef.current = startAttempt();
+        existsRef.current = null;
     }, [hydrationKey, initialValuesKey]);
 
     useEffect(() => {
@@ -242,24 +258,27 @@ export function useFormController(args: IUseFormControllerArgs): {
         requiredBannerRef.current = false;
 
         // A list edits the record it opened whatever style the form has; outside
-        // a list only a record form updates.
-        const isUpdate = existingRecordId !== null && (insideList || !isLog);
+        // a list only a record form updates. After `record_exists` the next save
+        // is an update of the remembered record.
+        const heldExists = existsRef.current;
+        const updateRecordId = heldExists?.recordId ?? existingRecordId;
+        const isUpdate = (existingRecordId !== null && (insideList || !isLog)) || heldExists !== null;
 
         // The version the save is based on: the list names the one of the record it opened; a record form the one
         // its page was built with, or the one its last save returned.
         let expectedVersion: number | null = null;
-        if (isUpdate && existingRecordId !== null) {
+        if (isUpdate && updateRecordId !== null) {
             expectedVersion = saveBasedOnVersion({
                 insideList,
                 listVersion: listExpectedVersion,
-                recordId: existingRecordId,
-                pageVersion: existingRecordVersion,
+                recordId: updateRecordId,
+                pageVersion: existingRecordVersion ?? heldExists?.version ?? null,
                 saved: savedVersionRef.current,
             });
             // The server refuses an update that names no version. A page that offered none (an old server) cannot save.
             if (expectedVersion === null) {
                 const message = errorMessage
-                    || 'This entry cannot be saved because the page did not say which version of it you are editing. Reload the page and try again.';
+                    || currentSystemText('mobile.form_user_input_hooks.entry_cannot_saved_because');
                 setResultIsError(true);
                 setResultMessage(message);
                 say(message);
@@ -272,32 +291,60 @@ export function useFormController(args: IUseFormControllerArgs): {
         setResultMessage(null);
         setErrors({});
 
+        const prompt = pagePrompt();
         const basePayload = {
             section_id: sectionId,
             page_id: pageId,
             form_data: buildFormData(submitted, fields, insideList),
             ...(preview ? { preview: true } : {}),
-            ...(onBehalfOfUserId !== null ? { on_behalf_of_user_id: onBehalfOfUserId } : {}),
+            ...(onBehalfOfUserId !== null ? { on_behalf_of: onBehalfOfUserId } : {}),
+            ...(prompt !== null ? { prompt } : {}),
         };
 
         let result: TFormResult;
-        if (isUpdate && expectedVersion !== null) {
+        let createdNow: string | null = null;
+        if (isUpdate && expectedVersion !== null && updateRecordId !== null) {
             result = await updateForm(
                 {
                     ...basePayload,
-                    update_based_on: { record_id: existingRecordId },
+                    update_based_on: { record_id: updateRecordId },
                     expected_version: expectedVersion,
                 },
                 files,
             );
         } else {
-            result = await submitForm(basePayload, files);
+            if (attemptRef.current.key === '') {
+                attemptRef.current = startAttempt();
+            }
+            const createPayload = { ...basePayload, submission_key: attemptRef.current.key };
+            createdNow = submissionFingerprint(createPayload, files);
+            result = await submitForm(createPayload, files);
+            if (result.kind === 'ok' && createdNow !== null && shouldSaveAsChange(attemptRef.current, createdNow, result.data as { repeated?: boolean; record_id?: string; version?: number } | undefined)) {
+                const saved = result.data as { record_id?: string; version?: number } | undefined;
+                if (typeof saved?.record_id === 'string' && typeof saved.version === 'number') {
+                    result = await updateForm(
+                        {
+                            ...basePayload,
+                            update_based_on: { record_id: saved.record_id },
+                            expected_version: saved.version,
+                        },
+                        files,
+                    );
+                }
+            }
+            if (result.kind === 'ok') {
+                attemptRef.current = startAttempt();
+            } else if (result.kind === 'exists') {
+                existsRef.current = { recordId: result.record.record_id, version: result.record.version };
+            } else if (result.kind === 'error' && result.unsure && createdNow !== null) {
+                attemptRef.current = keepAfterUnsure(attemptRef.current, createdNow);
+            }
         }
         submittingRef.current = false;
         setSubmitting(false);
 
         if (result.kind === 'validation') {
-            const message = errorMessage || result.message || 'Please review the highlighted fields.';
+            const message = errorMessage || result.message || currentSystemText('mobile.form_user_input_hooks.please_review_highlighted_fields');
             setErrors(result.fieldErrors);
             setResultIsError(true);
             setResultMessage(message);
@@ -310,7 +357,14 @@ export function useFormController(args: IUseFormControllerArgs): {
                 onListStale(result.stale);
                 return;
             }
-            const message = errorMessage || 'This entry was changed by someone else. Reload the page and try again.';
+            const message = errorMessage || currentSystemText('mobile.form_user_input_hooks.entry_was_changed_someone');
+            setResultIsError(true);
+            setResultMessage(message);
+            say(message);
+            return;
+        }
+        if (result.kind === 'exists') {
+            const message = currentSystemText('mobile.form_user_input_hooks.record_exists');
             setResultIsError(true);
             setResultMessage(message);
             say(message);
@@ -327,9 +381,9 @@ export function useFormController(args: IUseFormControllerArgs): {
         // Inside a list the list owns what happens next: it closes the form,
         // reads its rows again and says the entry was saved.
         if (onListSaved) {
-            const saved = result.data as { record_id?: number; version?: number } | undefined;
+            const saved = result.data as { record_id?: string; version?: number } | undefined;
             onListSaved({
-                recordId: saved?.record_id ?? existingRecordId,
+                recordId: saved?.record_id ?? updateRecordId,
                 version: typeof saved?.version === 'number' ? saved.version : null,
                 created: !isUpdate,
             });
@@ -338,12 +392,15 @@ export function useFormController(args: IUseFormControllerArgs): {
 
         // The next save of this record is based on the version this one wrote.
         const savedVersion = (result.data as { version?: number } | undefined)?.version;
-        if (isUpdate && existingRecordId !== null && typeof savedVersion === 'number') {
-            savedVersionRef.current = { recordId: existingRecordId, version: savedVersion };
+        if (isUpdate && updateRecordId !== null && typeof savedVersion === 'number') {
+            savedVersionRef.current = { recordId: updateRecordId, version: savedVersion };
+        }
+        if (heldExists !== null) {
+            existsRef.current = null;
         }
 
         setResultIsError(false);
-        const message = successMessage || 'Saved';
+        const message = successMessage || currentSystemText('mobile.form_user_input_hooks.saved');
         setResultMessage(message);
         say(message);
         if (!isUpdate) {

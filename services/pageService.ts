@@ -20,6 +20,7 @@ import {
     transformPagesData,
     type IGetPageResponse,
     type IGetPagesResponse,
+    type IPageActivity,
     type IPageContent,
     type IPageItem,
     type IResolvePageResponse,
@@ -27,6 +28,9 @@ import {
 
 import { getApiClient } from '@/services/apiClient';
 import { pageViewHeaders } from '@/services/pageViewPolicy';
+
+/** Cached page plus the activity block the envelope puts next to `sync`. */
+export type TPageWithActivity = IPageContent & { activity?: IPageActivity };
 
 /**
  * A 2xx page answer without a page. A refusal never arrives as a 2xx (its code is in `error`, its text in `message`,
@@ -44,7 +48,7 @@ interface IFetchPageOptions {
     view?: boolean;
 }
 
-export async function fetchPageByKeyword(keyword: string, options: IFetchPageOptions = {}): Promise<IPageContent> {
+export async function fetchPageByKeyword(keyword: string, options: IFetchPageOptions = {}): Promise<TPageWithActivity> {
     const client = getApiClient();
     const params: Record<string, string> = {};
     if (options.languageId) params.language_id = String(options.languageId);
@@ -56,13 +60,13 @@ export async function fetchPageByKeyword(keyword: string, options: IFetchPageOpt
     });
     const page = pageFromPayload(resp.data.data);
     if (!page) throw new Error(PAGE_PAYLOAD_MISSING);
-    return page;
+    return withPageActivity(page, resp.data.data);
 }
 
 /**
  * Resolve a full public URL path via the shared resolve contract (issue #30).
  */
-export async function resolvePageByPath(path: string, options: IFetchPageOptions = {}): Promise<IPageContent> {
+export async function resolvePageByPath(path: string, options: IFetchPageOptions = {}): Promise<TPageWithActivity> {
     const client = getApiClient();
     const url = buildPagesResolveUrl({
         path,
@@ -72,7 +76,18 @@ export async function resolvePageByPath(path: string, options: IFetchPageOptions
     const resp = await client.get<IResolvePageResponse>(url, { headers: pageViewHeaders(options.view) });
     const page = pageFromPayload(resp.data.data);
     if (!page) throw new Error(PAGE_PAYLOAD_MISSING);
-    return page;
+    return withPageActivity(page, resp.data.data);
+}
+
+/** The envelope's `activity` sits next to `page` and `sync`; the cached page carries it. */
+export function withPageActivity(
+    page: IPageContent,
+    payload: { activity?: IPageActivity } | null | undefined,
+): TPageWithActivity {
+    if (!payload?.activity) {
+        return page;
+    }
+    return { ...page, activity: payload.activity };
 }
 
 export async function fetchPages(languageId?: number): Promise<IPageItem[]> {

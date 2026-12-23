@@ -11,6 +11,8 @@ SPDX-License-Identifier: MPL-2.0
 import { Component, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import { systemTextOf } from '@/services/systemTexts';
+
 interface IErrorBoundaryProps {
     children: ReactNode;
     fallback?: (error: Error, reset: () => void) => ReactNode;
@@ -43,7 +45,7 @@ export class ErrorBoundary extends Component<IErrorBoundaryProps, IErrorBoundary
             if (this.props.fallback) return this.props.fallback(this.state.error, this.reset);
             return (
                 <View style={{ flex: 1, padding: 24, justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 18, fontWeight: '600', marginBottom: 8 }}>Something went wrong</Text>
+                    <Text style={{ fontSize: 18, fontWeight: '600', marginBottom: 8 }}>{systemTextOf(null)('mobile.error.generic')}</Text>
                     <Text style={{ color: '#666' }}>{this.state.error.message}</Text>
                 </View>
             );

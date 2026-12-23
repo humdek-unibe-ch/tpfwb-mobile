@@ -35,7 +35,7 @@ test('pins @tpfwb/shared to one exact published version', () => {
         '$@tpfwb/shared',
         'the override must follow the dependency pin (a literal version makes `npm install --no-save <packed artifact>` fail with EOVERRIDE)',
     );
-    assert.equal(pinned, '0.1.2');
+    assert.equal(pinned, '0.1.10');
 });
 
 test('lockfile resolves the pinned @tpfwb/shared from the npm registry', () => {

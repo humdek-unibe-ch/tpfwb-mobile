@@ -5,19 +5,34 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Web no-op implementation for native push notifications.
  *
- * Keeping this module free of `expo-notifications` is intentional. Importing
- * that package on web installs an unsupported push-token listener as a module
+ * Keeping this module free of `expo-notifications` and Firebase is intentional:
+ * importing those packages on web installs unsupported listeners as a module
  * side effect, even when the app never calls the registration helpers.
  */
 
+export type TPushPlatform = 'ios' | 'android';
+
 export interface IPushRegistrationResult {
-    token: string | null;
-    permissionGranted: boolean;
-    reason?: string;
+    token: string;
+    platform: TPushPlatform;
 }
 
-export async function registerForPushNotifications(): Promise<IPushRegistrationResult> {
-    return { token: null, permissionGranted: false, reason: 'web' };
+export async function registerForPushNotifications(): Promise<null> {
+    return null;
+}
+
+export function subscribeTokenRefresh(_onToken: (token: string) => void): () => void {
+    return () => undefined;
+}
+
+export function subscribeNotificationOpened(
+    _onOpened: (message: { data?: Record<string, string> }) => void,
+): () => void {
+    return () => undefined;
+}
+
+export async function readInitialPush(): Promise<null> {
+    return null;
 }
 
 export function addForegroundNotificationListener(

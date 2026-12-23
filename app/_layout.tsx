@@ -58,6 +58,7 @@ import { PreviewSyncBridge } from '@/components/preview/PreviewSyncBridge';
 import { ClientUpdateAvailableBanner } from '@/components/feedback/ClientUpdateAvailableBanner';
 import { ClientUpdateRequiredScreen } from '@/components/feedback/ClientUpdateRequiredScreen';
 import { ErrorScreen } from '@/components/feedback/ErrorScreen';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { LoadingScreen } from '@/components/feedback/LoadingScreen';
 import { PluginVersionMismatchBanner } from '@/components/plugin-runtime/PluginVersionMismatchBanner';
 import { useClientUpdateRequired } from '@/hooks/useClientUpdateRequired';
@@ -205,6 +206,7 @@ function RootStackInner(): React.ReactElement {
     const serverUrl = useServerStore((s) => s.serverUrl);
     const canSwitchServers = useServerStore((s) => s.canSwitchServers);
     const updateRequired = useClientUpdateRequired();
+    const t = useSystemText();
 
     // The Stack mounts as soon as the server is hydrated. If a server
     // is selected we *also* wait for the auth bootstrap so the first
@@ -233,7 +235,7 @@ function RootStackInner(): React.ReactElement {
         );
     }
 
-    if (!ready) return <LoadingScreen message="Starting up…" />;
+    if (!ready) return <LoadingScreen message={t('mobile.server.starting_up')} />;
     return (
         <>
             <ThemedStatusBar />
@@ -263,6 +265,7 @@ function ServerStatusGate({
     canSwitchServers,
     serverUrl,
 }: IServerStatusGateProps): React.ReactElement {
+    const t = useSystemText();
     const router = useRouter();
     const pathname = usePathname();
     const inDev = (useSegments() as readonly string[])[0] === '(dev)';
@@ -282,12 +285,12 @@ function ServerStatusGate({
     if (health.error) {
         return (
             <ErrorScreen
-                title="Cannot reach selected server"
+                title={t('mobile.server.unreachable')}
                 message={`${serverUrl ?? ''}\n\n${health.error.message}`}
                 onRetry={() => {
                     void health.refetch();
                 }}
-                actionLabel={canSwitchServers ? 'Change server' : undefined}
+                actionLabel={canSwitchServers ? t('mobile.server.change_server') : undefined}
                 onAction={
                     canSwitchServers
                         ? () =>

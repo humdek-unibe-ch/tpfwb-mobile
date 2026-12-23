@@ -7,8 +7,8 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers / QA verifying the extended HeroUI Native catalog end-to-end.
 Status: active.
 Applies to: TPF Workbench backend (`tpfwb-backend`), web frontend (`tpfwb-frontend`), mobile app (`tpfwb-mobile`), shared (`@tpfwb/shared`).
-Last verified: 2026-06-18.
-Source of truth: The seed migration `Version20260618143218`, the shared registry `BASE_STYLE_REGISTRY`, and the web/mobile renderers wired in this change.
+Last verified: 2026-12-23 (where the catalog is seeded); 2026-06-18.
+Source of truth: The backend seed file `db/seed/styles.sql`, the shared registry `BASE_STYLE_REGISTRY`, and the web/mobile renderers wired in this change.
 
 The extended catalog adds these CMS styles. All are `both` (Mantine on web,
 HeroUI Native on mobile) except the mobile-only ones noted below.
@@ -34,7 +34,7 @@ HeroUI Native on mobile) except the mobile-only ones noted below.
 
 ## 0. Prerequisites
 
-- Backend migrated through `Version20260618143218` (seeds the catalog) and cache
+- Backend installed (`db/seed/styles.sql` holds the catalog) and cache
   cleared. Verify in the CMS the styles appear in the "Add section" picker.
 - Shared built and synced to both consumers (`@tpfwb/shared` >= 1.9.0).
 - A CMS admin login for the web frontend.

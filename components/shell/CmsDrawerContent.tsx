@@ -24,6 +24,7 @@ import {
 
 import { useNavigation } from '@/hooks/useNavigation';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { useAssetSource } from '@/components/renderer/useAssetSource';
 import {
     getDrawerMenuItems,
@@ -34,6 +35,7 @@ import {
 import { PageMenuIcon } from './PageMenuIcon';
 
 export function CmsDrawerContent(props: DrawerContentComponentProps): React.ReactElement {
+    const t = useSystemText();
     const pathname = usePathname();
     const colors = useAppColors();
     const { data: navigation, isLoading, error } = useNavigation();
@@ -43,7 +45,7 @@ export function CmsDrawerContent(props: DrawerContentComponentProps): React.Reac
     // keeps logo_size / logo_variant in lockstep with the web header.
     const branding = navigation?.branding ?? null;
     const presentation = resolveBrandingPresentation(branding);
-    const brandTitle = branding?.logo_alt?.trim() || 'Menu';
+    const brandTitle = branding?.logo_alt?.trim() || t('mobile.common.menu');
     const brandLogo = useAssetSource(branding?.logo_url);
     const showLogo = presentation.showLogo && Boolean(brandLogo);
     const showName = presentation.showName;
@@ -111,7 +113,7 @@ export function CmsDrawerContent(props: DrawerContentComponentProps): React.Reac
                 ) : null}
             </View>
             {isLoading ? (
-                <Text style={{ paddingHorizontal: 16, color: colors.textFaint }}>Loading…</Text>
+                <Text style={{ paddingHorizontal: 16, color: colors.textFaint }}>{t('mobile.common.loading')}</Text>
             ) : null}
             {error ? (
                 <Text style={{ paddingHorizontal: 16, color: colors.danger }}>{error.message}</Text>
@@ -128,7 +130,7 @@ export function CmsDrawerContent(props: DrawerContentComponentProps): React.Reac
                 />
             ))}
             {!isLoading && !error && tree.length === 0 ? (
-                <Text style={{ paddingHorizontal: 16, color: colors.textFaint }}>No menu pages.</Text>
+                <Text style={{ paddingHorizontal: 16, color: colors.textFaint }}>{t('mobile.menu.empty')}</Text>
             ) : null}
         </DrawerContentScrollView>
     );
@@ -153,6 +155,7 @@ function DrawerEntry({
 }: IDrawerEntryProps): React.ReactElement {
     const active = isMenuItemActiveOnMobile(item, pathname);
     const colors = useAppColors();
+    const t = useSystemText();
     const page = menuItemToPageItem(item);
     const children = item.children ?? [];
     const hasChildren = children.length > 0;
@@ -217,7 +220,7 @@ function DrawerEntry({
                     <Pressable
                         onPress={() => onToggle(item.id)}
                         accessibilityRole="button"
-                        accessibilityLabel={expanded ? `Collapse ${label}` : `Expand ${label}`}
+                        accessibilityLabel={expanded ? `${t('mobile.common.collapse')} ${label}` : `${t('mobile.common.expand')} ${label}`}
                         accessibilityState={{ expanded }}
                         hitSlop={8}
                         style={({ pressed }) => ({

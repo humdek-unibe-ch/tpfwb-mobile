@@ -14,14 +14,30 @@ SPDX-License-Identifier: MPL-2.0
  *
  * No React Native imports, so `node --test` covers it.
  */
-import { parseSyncMessageJson, syncRefetchDelayMs } from '@tpfwb/shared';
+import { parseSyncMessageJson, REALTIME_EVENTS, syncRefetchDelayMs } from '@tpfwb/shared';
 
 import type { ISyncApplyResult } from '@/services/syncApply';
+
+/** Event names this app listens to on the one stream. */
+export const MOBILE_STREAM_EVENTS = [
+    REALTIME_EVENTS.CHANGED,
+    REALTIME_EVENTS.IMPERSONATION_STATUS,
+    REALTIME_EVENTS.PLUGIN,
+] as const;
+
+export type TMobileStreamEvent = (typeof MOBILE_STREAM_EVENTS)[number];
+
+export interface IAuthEventsTopic {
+    topic: string;
+    events: string[];
+}
 
 export interface ISyncBootstrap {
     hubUrl: string;
     /** Sync topics to subscribe to: `[user, groups, roles, public]`, or `[public]` for a guest. */
     syncTopics: string[];
+    /** Every topic the token grants, with the event names each carries. */
+    topics: IAuthEventsTopic[];
     token: string | null;
     expiresIn: number;
 }
@@ -49,20 +65,80 @@ export function parseBootstrap(data: unknown): ISyncBootstrap | null {
     const syncTopics = Array.isArray(raw.syncTopics)
         ? [...new Set((raw.syncTopics as unknown[]).filter((t): t is string => typeof t === 'string' && t !== ''))]
         : [];
-    if (syncTopics.length === 0) {
+    const topics = parseTopics(raw.topics, syncTopics, raw);
+    if (syncTopics.length === 0 && topics.length === 0) {
         return null;
     }
 
     return {
         hubUrl,
-        syncTopics,
+        syncTopics: syncTopics.length > 0 ? syncTopics : topics.map((item) => item.topic),
+        topics,
         token: typeof raw.token === 'string' ? raw.token : null,
         expiresIn: typeof raw.expiresIn === 'number' && raw.expiresIn > 0 ? raw.expiresIn : DEFAULT_EXPIRES_IN_S,
     };
 }
 
-/** The topics to listen to, as the server named them in `syncTopics`. */
+function parseTopics(
+    rawTopics: unknown,
+    syncTopics: string[],
+    raw: Record<string, unknown>,
+): IAuthEventsTopic[] {
+    if (Array.isArray(rawTopics)) {
+        const parsed: IAuthEventsTopic[] = [];
+        for (const item of rawTopics) {
+            if (typeof item !== 'object' || item === null) {
+                continue;
+            }
+            const row = item as Record<string, unknown>;
+            if (typeof row.topic !== 'string' || row.topic === '') {
+                continue;
+            }
+            const events = Array.isArray(row.events)
+                ? row.events.filter((name): name is string => typeof name === 'string' && name !== '')
+                : [];
+            parsed.push({ topic: row.topic, events });
+        }
+        if (parsed.length > 0) {
+            return parsed;
+        }
+    }
+
+    // Older answers name only the sync topics, the plugin topics and the impersonation topic.
+    const derived: IAuthEventsTopic[] = syncTopics.map((topic) => ({
+        topic,
+        events: [REALTIME_EVENTS.CHANGED],
+    }));
+    const pluginTopics = Array.isArray(raw.pluginTopics)
+        ? (raw.pluginTopics as unknown[]).filter((t): t is string => typeof t === 'string' && t !== '')
+        : [];
+    for (const topic of pluginTopics) {
+        derived.push({ topic, events: [REALTIME_EVENTS.PLUGIN, REALTIME_EVENTS.CHANGED] });
+    }
+    if (typeof raw.impersonationTopic === 'string' && raw.impersonationTopic !== '') {
+        derived.push({ topic: raw.impersonationTopic, events: [REALTIME_EVENTS.IMPERSONATION_STATUS] });
+    }
+    return derived;
+}
+
+/** Topics whose events this app handles: `changed`, `impersonation-status`, `plugin`. */
 export function streamTopics(bootstrap: ISyncBootstrap): string[] {
+    const handled = new Set<string>(MOBILE_STREAM_EVENTS);
+    const seen = new Set<string>();
+    const topics: string[] = [];
+    for (const item of bootstrap.topics) {
+        if (!item.events.some((name) => handled.has(name))) {
+            continue;
+        }
+        if (seen.has(item.topic)) {
+            continue;
+        }
+        seen.add(item.topic);
+        topics.push(item.topic);
+    }
+    if (topics.length > 0) {
+        return topics;
+    }
     return bootstrap.syncTopics;
 }
 

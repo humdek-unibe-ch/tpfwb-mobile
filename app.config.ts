@@ -40,6 +40,9 @@ const BRAND_ASSETS = {
  *   - APP_STORE_URL / APP_STORE_URL_IOS / APP_STORE_URL_ANDROID — store
  *      links for the update-required / update-available screens (production
  *      instance profiles only).
+ *   - APP_GOOGLE_SERVICES_JSON / APP_GOOGLE_SERVICE_INFO_PLIST — Firebase
+ *      files of this profile (`firebase/<slug>/…`). Set only when the files
+ *      exist; a local start without them still loads the config.
  */
 
 const slug = process.env.APP_INSTANCE_SLUG ?? 'dev';
@@ -74,6 +77,9 @@ const config: ExpoConfig = {
         supportsTablet: true,
         bundleIdentifier:
             process.env.APP_BUNDLE_ID ?? (isDevInstance ? 'com.tpfwb.dev' : `com.tpfwb.${slug}`),
+        ...(process.env.APP_GOOGLE_SERVICE_INFO_PLIST
+            ? { googleServicesFile: process.env.APP_GOOGLE_SERVICE_INFO_PLIST }
+            : {}),
         infoPlist: {
             ITSAppUsesNonExemptEncryption: false,
             // The purpose texts name what the permissions are for: photos, videos and recorded audio as
@@ -86,6 +92,10 @@ const config: ExpoConfig = {
                 'TPF Workbench can read photos from your library when you attach them to forms.',
             NSPhotoLibraryAddUsageDescription:
                 'TPF Workbench saves photos to your library when you download an attachment.',
+            UIBackgroundModes: ['remote-notification'],
+        },
+        entitlements: {
+            'aps-environment': 'production',
         },
         associatedDomains: process.env.APP_UNIVERSAL_LINK_DOMAIN
             ? [`applinks:${process.env.APP_UNIVERSAL_LINK_DOMAIN}`]
@@ -94,6 +104,9 @@ const config: ExpoConfig = {
     android: {
         package:
             process.env.APP_PACKAGE_NAME ?? (isDevInstance ? 'com.tpfwb.dev' : `com.tpfwb.${slug}`),
+        ...(process.env.APP_GOOGLE_SERVICES_JSON
+            ? { googleServicesFile: process.env.APP_GOOGLE_SERVICES_JSON }
+            : {}),
         adaptiveIcon: {
             foregroundImage: BRAND_ASSETS.adaptiveIcon,
             backgroundColor: '#ffffff',
@@ -143,6 +156,8 @@ const config: ExpoConfig = {
         ],
         'expo-asset',
         'expo-splash-screen',
+        '@react-native-firebase/app',
+        '@react-native-firebase/messaging',
     ],
     experiments: {
         typedRoutes: true,

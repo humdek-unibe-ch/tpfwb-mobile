@@ -26,10 +26,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDevModeStore } from '@/stores/devModeStore';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 
 export function PreviewDraftBanner(): React.ReactElement | null {
     const previewMode = useDevModeStore((s) => s.previewMode);
+    const t = useSystemText();
     if (!previewMode) return null;
+    const banner = t('mobile.preview.draft_banner');
 
     return (
         <SafeAreaView edges={['top']} style={styles.safe}>
@@ -37,10 +40,10 @@ export function PreviewDraftBanner(): React.ReactElement | null {
                 style={styles.banner}
                 accessible
                 accessibilityRole="alert"
-                accessibilityLabel="Preview mode. This page shows draft content."
+                accessibilityLabel={banner}
             >
                 <Text style={styles.text} numberOfLines={1}>
-                    PREVIEW MODE - This page shows draft content
+                    {banner}
                 </Text>
             </View>
         </SafeAreaView>

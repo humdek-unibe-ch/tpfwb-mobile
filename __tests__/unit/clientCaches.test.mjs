@@ -42,6 +42,9 @@ function steps(calls, overrides = {}) {
         pluginStorage: async () => {
             calls.push('pluginStorage');
         },
+        activityQueue: async () => {
+            calls.push('activityQueue');
+        },
         ...overrides,
     };
 }
@@ -50,7 +53,7 @@ test('every cache is emptied: queries (memory and persisted), images (disk and m
     const calls = [];
     const failed = await clearClientCaches(steps(calls));
 
-    assert.deepEqual([...calls].sort(), ['historyFiles', 'imageDisk', 'imageMemory', 'pluginStorage', 'queryMemory', 'queryStorage']);
+    assert.deepEqual([...calls].sort(), ['activityQueue', 'historyFiles', 'imageDisk', 'imageMemory', 'pluginStorage', 'queryMemory', 'queryStorage']);
     assert.deepEqual(failed, []);
 });
 
@@ -65,7 +68,7 @@ test('a step that throws does not stop the others and is reported', async () => 
         }),
     );
 
-    assert.deepEqual([...calls].sort(), ['historyFiles', 'imageDisk', 'imageMemory', 'pluginStorage', 'queryMemory', 'queryStorage']);
+    assert.deepEqual([...calls].sort(), ['activityQueue', 'historyFiles', 'imageDisk', 'imageMemory', 'pluginStorage', 'queryMemory', 'queryStorage']);
     assert.deepEqual(failed, ['queryMemory']);
 });
 
@@ -78,7 +81,7 @@ test('a step that rejects does not stop the others and failures are listed in a 
         }),
     );
 
-    assert.deepEqual([...calls].sort(), ['historyFiles', 'imageDisk', 'pluginStorage', 'queryMemory']);
+    assert.deepEqual([...calls].sort(), ['activityQueue', 'historyFiles', 'imageDisk', 'pluginStorage', 'queryMemory']);
     assert.deepEqual(failed, ['queryStorage', 'imageMemory']);
 });
 
@@ -93,9 +96,10 @@ test('signing out never throws, even when every cache step fails', async () => {
         imageMemory: fail,
         historyFiles: fail,
         pluginStorage: fail,
+        activityQueue: fail,
     });
 
-    assert.deepEqual(failed, ['queryMemory', 'queryStorage', 'imageDisk', 'imageMemory', 'historyFiles', 'pluginStorage']);
+    assert.deepEqual(failed, ['queryMemory', 'queryStorage', 'imageDisk', 'imageMemory', 'historyFiles', 'pluginStorage', 'activityQueue']);
 });
 
 test('a cache that reports false (the web build cannot clear the image cache) is not a failure', async () => {
@@ -144,6 +148,7 @@ test('clearAuthSession feeds the image caches into the cache step', () => {
     assert.match(source, /historyFiles: \(\) => clearHistoricalFiles\(\)/);
     // So is a draft a plugin saved on the device (`host.getPluginStorage`).
     assert.match(source, /pluginStorage: \(\) => clearAllPluginStorage\(AsyncStorage\)/);
+    assert.match(source, /activityQueue: \(\) => clearActivityQueue\(AsyncStorage\)/);
 });
 
 test('a failing plugin storage step is reported like the others and does not stop them', async () => {
@@ -152,7 +157,7 @@ test('a failing plugin storage step is reported like the others and does not sto
         steps(calls, { pluginStorage: () => Promise.reject(new Error('storage unavailable')) }),
     );
 
-    assert.deepEqual([...calls].sort(), ['historyFiles', 'imageDisk', 'imageMemory', 'queryMemory', 'queryStorage']);
+    assert.deepEqual([...calls].sort(), ['activityQueue', 'historyFiles', 'imageDisk', 'imageMemory', 'queryMemory', 'queryStorage']);
     assert.deepEqual(failed, ['pluginStorage']);
 });
 

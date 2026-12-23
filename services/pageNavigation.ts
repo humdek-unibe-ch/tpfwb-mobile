@@ -55,6 +55,7 @@ import { useDevModeStore } from '@/stores/devModeStore';
 import { useLanguageStore } from '@/stores/languageStore';
 import { usePageModalStore } from '@/stores/pageModalStore';
 import { useServerStore } from '@/stores/serverStore';
+import { currentSystemText } from '@/services/systemTexts';
 
 /**
  * Read the menu pages currently cached for the active server / language / auth
@@ -149,8 +150,8 @@ export async function navigateToResolvedPath(path: string, queryParams: Record<s
             const message =
                 error instanceof Error && error.message.trim() !== ''
                     ? error.message
-                    : 'This page could not be loaded.';
-            Alert.alert('Page not found', message);
+                    : currentSystemText('mobile.page_navigation.page_could_not_loaded');
+            Alert.alert(currentSystemText('mobile.system_surfaces.not_found_title'), message);
             return;
         }
         const action = resolvePageNavigation(path, getCachedPages(), getCachedNavigation());

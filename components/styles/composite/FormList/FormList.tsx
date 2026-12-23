@@ -35,6 +35,7 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { readBooleanField, readStringField, useInterpolatedField } from '@/components/renderer/useField';
 import { navigateToPage } from '@/services/pageNavigation';
 import { useAppColors } from '@/hooks/useAppColors';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { FORM_LIST_ROOT } from '@/services/formListQueryKeys';
 import type { IFormListFormContext, IFormListFormSaved } from '../../forms/FormListFormContext';
 
@@ -107,6 +108,8 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
     const colors = useAppColors();
     const palette = useMemo(() => listPalette(colors), [colors]);
     const text = useFormListText();
+    const systemText = useSystemText();
+    const dataViewEmpty = systemText('mobile.data_view.empty');
     const queryClient = useQueryClient();
     const { announcement, announce } = useAnnouncer();
 
@@ -402,7 +405,7 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
         if (!row) {
             return (
                 <View style={styles.root} testID={`form-list-${listKey}-not-found`}>
-                    <ListText palette={palette}>{notFoundText(state)}</ListText>
+                    <ListText palette={palette}>{(notFoundText(state) ?? '') !== '' ? notFoundText(state) : systemText('mobile.data_view.not_found')}</ListText>
                 </View>
             );
         }
@@ -421,7 +424,7 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
                 {state.columns.map((column) => (
                     <View key={column.field} style={styles.cell}>
                         <Text style={[styles.detailLabel, { color: palette.textMuted }]}>{column.label}</Text>
-                        <FormListCell value={cellOf(row.values, column)} column={column} palette={palette} text={text} />
+                        <FormListCell value={cellOf(row, column)} column={column} palette={palette} text={text} />
                     </View>
                 ))}
             </View>
@@ -429,10 +432,14 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
     }
 
     const labels = state.list.labels;
-    const addLabel = labels.add ?? text.add;
-    const searchLabel = labels.search ?? text.search;
-    const emptyLabel = labels.empty ?? text.empty;
-    const deleteQuestion = labels.confirm_delete ?? text.confirmDelete;
+    const addAuthor = labels.add ?? '';
+    const searchAuthor = labels.search ?? '';
+    const emptyAuthor = labels.empty ?? '';
+    const deleteAuthor = labels.confirm_delete ?? '';
+    const addLabel = addAuthor !== '' ? addAuthor : text.add;
+    const searchLabel = searchAuthor !== '' ? searchAuthor : text.search;
+    const emptyLabel = emptyAuthor !== '' ? emptyAuthor : (isEntryFormList ? text.empty : dataViewEmpty);
+    const deleteQuestion = deleteAuthor !== '' ? deleteAuthor : text.confirmDelete;
     const canCreate = isEntryFormList && state.capabilities.create;
     const narrowed = isNarrowed(urlState);
     const pagination = state.pagination;
@@ -535,7 +542,7 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
         />
     );
 
-    const statusLine = announcement !== '' ? announcement : resultsText(pagination);
+    const statusLine = announcement !== '' ? announcement : resultsText(pagination, systemText);
 
     return (
         <View style={styles.root} testID={`form-list-${listKey}`} accessibilityState={{ busy }}>
@@ -638,7 +645,7 @@ export function FormList({ section, values }: IStyleProps): React.ReactElement {
                             style={{ color: palette.textMuted, fontSize: 13 }}
                             testID="form-list-status"
                         >
-                            {pagination.total_pages > 1 ? rangeText(pagination, state.rows.length) : statusLine}
+                            {pagination.total_pages > 1 ? rangeText(pagination, state.rows.length, systemText) : statusLine}
                         </Text>
                         {pagination.total_pages > 1 ? (
                             <View style={styles.pager}>

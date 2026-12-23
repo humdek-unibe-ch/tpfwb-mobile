@@ -47,6 +47,8 @@ eas.build[profileKey] = {
         APP_BUNDLE_ID: `com.tpfwb.${slug}`,
         APP_PACKAGE_NAME: `com.tpfwb.${slug}`,
         APP_SCHEME: `tpfwb-${slug}`,
+        APP_GOOGLE_SERVICES_JSON: `./firebase/${slug}/google-services.json`,
+        APP_GOOGLE_SERVICE_INFO_PLIST: `./firebase/${slug}/GoogleService-Info.plist`,
         ...(universalDomain ? { APP_UNIVERSAL_LINK_DOMAIN: universalDomain } : {}),
     },
 };

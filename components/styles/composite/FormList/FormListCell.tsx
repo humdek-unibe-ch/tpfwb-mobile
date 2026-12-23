@@ -7,6 +7,7 @@ import { Image } from 'expo-image';
 import type { IFormListColumn, TFormListCellValue } from '@tpfwb/shared';
 
 import { useAssetSource } from '@/components/renderer/useAssetSource';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { styles, type IListPalette } from './FormList.styles';
 import { formatListCell, isFileCell, type TFormListText } from './FormList.logic';
 
@@ -24,6 +25,7 @@ interface IFormListCellProps {
  * columns name the files; image columns load through {@link useAssetSource}.
  */
 export function FormListCell({ value, column, palette, text }: IFormListCellProps): React.ReactElement {
+    const t = useSystemText();
     if (isFileCell(value)) {
         const files = value.files;
         if (files.length === 0) {
@@ -35,7 +37,7 @@ export function FormListCell({ value, column, palette, text }: IFormListCellProp
         return (
             <View style={{ gap: 2 }}>
                 {files.map((file) => (
-                    <Text key={file.index} style={[styles.cellValue, { color: palette.text }]} accessibilityLabel={`File ${file.name}`}>
+                    <Text key={file.index} style={[styles.cellValue, { color: palette.text }]} accessibilityLabel={`${t('mobile.form_list_cell.file')} ${file.name}`}>
                         {file.name}
                     </Text>
                 ))}
@@ -58,9 +60,10 @@ export function FormListCell({ value, column, palette, text }: IFormListCellProp
 }
 
 function ImageThumb({ url, name }: { url: string; name: string }): React.ReactElement {
+    const t = useSystemText();
     const source = useAssetSource(url);
     if (!source) {
-        return <Text accessibilityLabel={`Image ${name}`}>{name}</Text>;
+        return <Text accessibilityLabel={`${t('mobile.form_list_cell.image')} ${name}`}>{name}</Text>;
     }
     return (
         <Image
