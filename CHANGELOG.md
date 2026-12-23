@@ -6,7 +6,10 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
-- Pins `@tpfwb/shared` 0.1.9; every text field an editor left empty takes a system text; the note about a plugin section that is not in the build is one whole sentence again
+- Changed: a second save of a one-record form keeps the typed values; after a password reset the app signs out and the login page shows the text
+- F754: a form keeps one submission key, so a lost answer and a second Send store one record
+- F751: after a password reset the app signs out
+- Pins `@tpfwb/shared` 0.1.10; every text field an editor left empty takes a system text; the note about a plugin section that is not in the build is one whole sentence again
 - The history of a list entry draws option labels and is cached per language (D341)
 - A guest's language follows the device (F617); a signed-in person reads the language saved on their account, as on the website; the app shows only system texts
 - The profile sheet carries the title of the profile page, else the profile section's title, in the person's language (F725).
