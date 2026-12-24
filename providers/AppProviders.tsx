@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  *   ErrorBoundary
  *     └─ ServerProvider                (sets baseURL)
  *        └─ QueryProvider              (TanStack Query)
- *           └─ I18nProvider            (i18next, depends on QueryClient)
+ *           └─ I18nProvider            (locale match, depends on QueryClient)
  *              └─ SystemTextsProvider  (built-in labels, `GET /texts/mobile`)
  *                 └─ ThemeProvider     (HeroUI Native)
  *                    └─ AuthProvider   (refresh-token bootstrap)
