@@ -12,7 +12,6 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { Drawer } from 'expo-router/drawer';
-import { DrawerActions } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 
@@ -41,7 +40,12 @@ export default function AppLayout(): React.ReactElement {
                         header: () => (
                             <AppHeader
                                 showDrawer={showDrawer}
-                                onOpenDrawer={() => nav.dispatch(DrawerActions.toggleDrawer())}
+                                onOpenDrawer={() => {
+                                    const drawerNav = nav as {
+                                        dispatch: (action: { type: string }) => void;
+                                    };
+                                    drawerNav.dispatch({ type: 'TOGGLE_DRAWER' });
+                                }}
                             />
                         ),
                         drawerType: 'front',

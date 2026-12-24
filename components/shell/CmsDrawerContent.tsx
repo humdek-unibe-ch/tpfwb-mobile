@@ -10,11 +10,11 @@ SPDX-License-Identifier: MPL-2.0
  * Pressing a row with a page navigates; group rows (no page) toggle instead.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router, usePathname } from 'expo-router';
 import { Image, Pressable, Text, View } from 'react-native';
-import type { DrawerContentComponentProps } from '@react-navigation/drawer';
-import { DrawerContentScrollView } from '@react-navigation/drawer';
+import type { DrawerContentComponentProps } from 'expo-router/drawer';
+import { DrawerContentScrollView } from 'expo-router/drawer';
 import type { INavigationMenuItem } from '@tpfwb/shared';
 import {
     expandedIdsForActiveTrail,
@@ -55,21 +55,19 @@ export function CmsDrawerContent(props: DrawerContentComponentProps): React.Reac
         () => expandedIdsForActiveTrail(tree, pathname, 'mobile'),
         [tree, pathname],
     );
-    const [expandedIds, setExpandedIds] = useState<Set<number>>(activeTrailIds);
-
+    const [manualExpandedIds, setManualExpandedIds] = useState<Set<number>>(() => new Set());
     // Auto-expand the trail to the current page; keep manually opened branches open.
-    useEffect(() => {
-        setExpandedIds((previous) => {
-            const merged = new Set(previous);
-            for (const id of activeTrailIds) {
-                merged.add(id);
-            }
-            return merged.size === previous.size ? previous : merged;
-        });
-    }, [activeTrailIds]);
+    const expandedIds = useMemo(() => {
+        const merged = new Set(manualExpandedIds);
+        for (const id of activeTrailIds) {
+            merged.add(id);
+        }
+        return merged;
+    }, [manualExpandedIds, activeTrailIds]);
 
     const toggleExpanded = (id: number): void => {
-        setExpandedIds((previous) => {
+        setManualExpandedIds(() => {
+            const previous = expandedIds;
             const next = new Set(previous);
             if (next.has(id)) {
                 next.delete(id);
