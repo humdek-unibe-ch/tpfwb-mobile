@@ -22,6 +22,13 @@ const projectRoot = __dirname;
 const sharedRoot = path.resolve(projectRoot, '..', 'tpfwb-shared');
 const fs = require('fs');
 
+/*
+ * Keep Tailwind's native module loaded in the main process. Metro loads it (through Uniwind) in worker
+ * threads and ends them after bundling; Windows then unloads the DLL while its own threads still run,
+ * and about one web build in three died with 0xC0000005 before `dist/index.html` was written.
+ */
+require(require.resolve('@tailwindcss/oxide', { paths: [path.dirname(require.resolve('uniwind/metro'))] }));
+
 const config = getDefaultConfig(projectRoot);
 
 /*
