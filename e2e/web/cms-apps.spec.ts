@@ -163,8 +163,22 @@ async function deleteImported(request: APIRequestContext, token: string, created
         await request.delete(`${api}/admin/cms-apps/${app.id}`, { headers });
     }
     for (const entry of created) {
-        await request.delete(`${api}/admin/pages/${entry.page_id}`, { headers });
+        await deleteAdminPage(request, token, entry.page_id);
     }
+}
+
+/** The server refuses a page delete without `X-Page-Version` (`400 page_version_required`). */
+async function deleteAdminPage(request: APIRequestContext, token: string, pageId: number): Promise<void> {
+    const api = `${backendUrl()}/cms-api/v1`;
+    const headers = { Authorization: `Bearer ${token}` };
+    const read = await request.get(`${api}/admin/pages/${pageId}`, { headers });
+    if (read.status() !== 200) {
+        return;
+    }
+    const version = ((await read.json()) as { data: { draft_version?: number } }).data.draft_version ?? 1;
+    await request.delete(`${api}/admin/pages/${pageId}`, {
+        headers: { ...headers, 'X-Page-Version': String(version) },
+    });
 }
 
 function firstMarker(pageText: string, markers: string[]): string {
@@ -191,7 +205,8 @@ test.describe('mobile web: CMS apps', () => {
             let sawNotFound = false;
             for (const template of TEMPLATES) {
                 const created = await importBundle(request, token, template.file);
-                cleanups.push({ created, slug: template.id });
+                // The imported app slug ends with the public list keyword (`contacts`), not the template id (`contact-directory`).
+                cleanups.push({ created, slug: template.listKeyword });
 
                 // Mobile routes by CMS keyword (`/[keyword]`), not the public web path.
                 const listKeyword = pageKeyword(created, template.listKeyword);
@@ -211,7 +226,7 @@ test.describe('mobile web: CMS apps', () => {
                     await shots.take(`mobile-cms-${template.id}`, 'phone', 'faq-open');
                 } else if (template.detail && template.detailKeyword) {
                     // Open the record: templates use different CTA labels (Weiterlesen / Profil ansehen / …).
-                    const openLabel = /Weiterlesen|Read more|Profil ansehen|View profile|View event|Ansehen/i;
+                    const openLabel = /Weiterlesen|Read more|Profil ansehen|View profile|View details|View event|Ansehen/i;
                     const markerNode = page.getByText(marker).first();
                     await markerNode.scrollIntoViewIfNeeded();
                     const nearOpen = markerNode
@@ -315,7 +330,7 @@ test.describe('mobile web: CMS apps', () => {
 
                 await request.delete(`${api}/admin/cms-apps/${app.id}`, { headers });
                 for (const pageId of pageIds) {
-                    await request.delete(`${api}/admin/pages/${pageId}`, { headers });
+                    await deleteAdminPage(request, token, pageId);
                 }
             }
         } finally {

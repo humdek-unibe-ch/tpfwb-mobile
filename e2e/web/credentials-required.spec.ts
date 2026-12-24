@@ -13,6 +13,7 @@ import { runNested } from './utils/nested';
 
 const SIGN_IN_TESTS = [
     'a visitor sees the sign-in form',
+    'in dark mode the label of the sign-in button can be read',
     'a wrong password is refused, shown on the screen, and the visitor stays on the sign-in screen',
     'qa.user signs in and reaches the start page',
 ];

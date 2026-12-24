@@ -483,6 +483,11 @@ async function deleteImported(
     const app = list.find((entry) => entry.slug === slug || entry.slug.includes(suffix));
     if (app) await request.delete(api(`/admin/cms-apps/${app.id}`), { headers });
     for (const entry of created) {
-        await request.delete(api(`/admin/pages/${entry.page_id}`), { headers });
+        const read = await request.get(api(`/admin/pages/${entry.page_id}`), { headers });
+        if (read.status() !== 200) continue;
+        const version = ((await read.json()) as { data: { draft_version?: number } }).data.draft_version ?? 1;
+        await request.delete(api(`/admin/pages/${entry.page_id}`), {
+            headers: { ...headers, 'X-Page-Version': String(version) },
+        });
     }
 }
