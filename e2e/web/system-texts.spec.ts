@@ -250,7 +250,8 @@ test.describe('mobile web: system texts and filled labels', () => {
 
             // The form of the list: the select shows the filled label of its value and lists the other filled labels.
             await page.getByRole('button', { name: words.add }).first().click();
-            const select = page.getByRole('combobox', { name: 'Status' }).first();
+            // The trigger's spoken name is "Status: Open", so a substring "Status" would also match "Sort by Status".
+            const select = page.getByRole('button', { name: /^Status:/ }).first();
             await expect(select).toContainText('Open', { timeout: 15_000 });
             // The editor left the button labels empty: the app draws its system texts, no English style default.
             await expect(page.getByRole('button', { name: locale === 'de-CH' ? 'Speichern' : 'Save', exact: true }).first()).toBeVisible();
@@ -385,11 +386,11 @@ test.describe('mobile web: system texts and filled labels', () => {
             await page.getByTestId('form-list-record-edit').click();
             const sheet = page.getByTestId('form-list-sheet');
             await expect(sheet).toBeVisible({ timeout: 15_000 });
-            await sheet.getByRole('combobox', { name: 'Kategorie' }).click();
+            await sheet.getByRole('button', { name: /^Kategorie:/ }).click();
             const release = page.getByRole('option', { name: 'Freigabe', exact: true });
             await expect(release).toBeVisible({ timeout: 15_000 });
             await release.click();
-            await expect(sheet.getByRole('combobox', { name: 'Kategorie' })).toContainText('Freigabe');
+            await expect(sheet.getByRole('button', { name: /^Kategorie:/ })).toContainText('Freigabe');
             await sheet.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
             await expect(sheet).toBeHidden({ timeout: 20_000 });
             // Saving returns to the list; history is opened from the row.

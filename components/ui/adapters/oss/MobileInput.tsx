@@ -68,6 +68,9 @@ export function MobileInput({
                 accessibilityLabel={accessibilityLabel ?? label}
                 testID={testID}
                 style={{
+                    // F570: HeroUI draws the field with a shadow, which react-native-web does not paint,
+                    // so the two sign-in inputs had no visible edge in light mode.
+                    borderWidth: isFilled && !isInvalid ? 0 : 1,
                     borderColor: isInvalid ? colors.danger : isFilled ? 'transparent' : colors.border,
                     backgroundColor: isFilled ? colors.surfaceMuted : colors.surface,
                     color: colors.text,

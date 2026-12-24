@@ -26,6 +26,7 @@ import { useNavigation } from '@/hooks/useNavigation';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useSystemText } from '@/providers/SystemTextsProvider';
 import { useAssetSource } from '@/components/renderer/useAssetSource';
+import { drawerTrailKey, openTrail, toggleBranch } from '@/services/drawerExpansion';
 import {
     getDrawerMenuItems,
     getNavigationItemHref,
@@ -55,27 +56,14 @@ export function CmsDrawerContent(props: DrawerContentComponentProps): React.Reac
         () => expandedIdsForActiveTrail(tree, pathname, 'mobile'),
         [tree, pathname],
     );
-    const [manualExpandedIds, setManualExpandedIds] = useState<Set<number>>(() => new Set());
-    // Auto-expand the trail to the current page; keep manually opened branches open.
-    const expandedIds = useMemo(() => {
-        const merged = new Set(manualExpandedIds);
-        for (const id of activeTrailIds) {
-            merged.add(id);
-        }
-        return merged;
-    }, [manualExpandedIds, activeTrailIds]);
+    const trailKey = drawerTrailKey(pathname, activeTrailIds);
+    const [expansion, setExpansion] = useState(() => openTrail(new Set(), activeTrailIds, trailKey));
+    if (expansion.trailKey !== trailKey) {
+        setExpansion(openTrail(expansion.expandedIds, activeTrailIds, trailKey));
+    }
 
     const toggleExpanded = (id: number): void => {
-        setManualExpandedIds(() => {
-            const previous = expandedIds;
-            const next = new Set(previous);
-            if (next.has(id)) {
-                next.delete(id);
-            } else {
-                next.add(id);
-            }
-            return next;
-        });
+        setExpansion((previous) => toggleBranch(previous, id));
     };
 
     const handleNavigate = (item: INavigationMenuItem): void => {
@@ -122,7 +110,7 @@ export function CmsDrawerContent(props: DrawerContentComponentProps): React.Reac
                     item={item}
                     pathname={pathname}
                     depth={0}
-                    expandedIds={expandedIds}
+                    expandedIds={expansion.expandedIds}
                     onNavigate={handleNavigate}
                     onToggle={toggleExpanded}
                 />
@@ -138,7 +126,7 @@ interface IDrawerEntryProps {
     item: INavigationMenuItem;
     pathname: string;
     depth: number;
-    expandedIds: Set<number>;
+    expandedIds: ReadonlySet<number>;
     onNavigate: (item: INavigationMenuItem) => void;
     onToggle: (id: number) => void;
 }

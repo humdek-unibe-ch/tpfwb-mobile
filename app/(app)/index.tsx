@@ -9,6 +9,7 @@ import { resolveMobileStartupKeyword, resolveMobileStartupRoute } from '@tpfwb/s
 
 import { CmsPageScreen } from '@/components/renderer/CmsPageScreen';
 import { useNavigation } from '@/hooks/useNavigation';
+import { useSystemText } from '@/providers/SystemTextsProvider';
 import { useAuthStore } from '@/stores/authStore';
 
 /**
@@ -20,6 +21,8 @@ export default function HomeScreen(): React.ReactElement {
     const { data: navigation, isLoading } = useNavigation();
     const accessToken = useAuthStore((s) => s.accessToken);
     const isLoggedIn = Boolean(accessToken);
+    const t = useSystemText();
+    const loadingLabel = t('mobile.common.loading');
 
     const targetRoute = navigation
         ? resolveMobileStartupRoute(navigation.startup, isLoggedIn)
@@ -38,7 +41,7 @@ export default function HomeScreen(): React.ReactElement {
     if (isLoading || !navigation) {
         return (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                <ActivityIndicator />
+                <ActivityIndicator accessibilityLabel={loadingLabel} />
             </View>
         );
     }
@@ -46,7 +49,7 @@ export default function HomeScreen(): React.ReactElement {
     if (targetRoute !== '/index') {
         return (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                <ActivityIndicator />
+                <ActivityIndicator accessibilityLabel={loadingLabel} />
             </View>
         );
     }

@@ -9,19 +9,18 @@ import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readBooleanField, readField } from '@/components/renderer/useField';
 import { useAssetSource } from '@/components/renderer/useAssetSource';
+import { MediaTranscript } from '@/components/styles/media/MediaTranscript';
+import { firstAudioSource } from '@/components/styles/media/audioSource';
+import { playButtonName } from '@/components/styles/media/playButtonName';
 import { useAppColors } from '@/hooks/useAppColors';
 import { useSystemText } from '@/providers/SystemTextsProvider';
-
-interface ISource {
-    src?: string;
-    type?: string;
-}
 
 export function AudioStyle({ section }: IStyleProps): React.ReactElement | null {
     const colors = useAppColors();
     const t = useSystemText();
-    const sources = readField<ISource[]>(section, 'sources') ?? [];
-    const src = useAssetSource(sources[0]?.src);
+    const src = useAssetSource(firstAudioSource(readField<unknown>(section, 'sources')));
+    const transcript = readField<string>(section, 'transcript');
+    const alt = readField<string>(section, 'alt');
 
     // Playback toggles (common fields, '0' | '1'); controls default ON.
     const controls = readBooleanField(section, 'has_controls', true);
@@ -40,11 +39,14 @@ export function AudioStyle({ section }: IStyleProps): React.ReactElement | null 
     if (!src) return null;
 
     const playing = status?.playing === true;
+    const action = playing ? t('mobile.audio.pause') : t('mobile.audio.play');
 
     return (
         <View className={buildSectionClasses(section)} style={{ padding: 12, backgroundColor: colors.surfaceMuted, borderRadius: 6, marginVertical: 8 }}>
             {controls ? (
                 <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={playButtonName(action, alt)}
                     onPress={() => {
                         if (playing) player.pause();
                         else player.play();
@@ -57,9 +59,10 @@ export function AudioStyle({ section }: IStyleProps): React.ReactElement | null 
                         alignSelf: 'flex-start',
                     }}
                 >
-                    <Text style={{ color: '#ffffff', fontWeight: '600' }}>{playing ? t('mobile.audio.pause') : t('mobile.audio.play')}</Text>
+                    <Text style={{ color: '#ffffff', fontWeight: '600' }}>{action}</Text>
                 </Pressable>
             ) : null}
+            <MediaTranscript html={transcript} />
         </View>
     );
 }

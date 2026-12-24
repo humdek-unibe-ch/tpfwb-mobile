@@ -68,6 +68,8 @@ export function MobileSelect({
         .map((o) => ({ value: o.value, label: o.label }));
     const hasValue = selectedOptions.length > 0;
     const displayText = hasValue ? selectedOptions.map((o) => o.label).join(', ') : resolvedPlaceholder;
+    // The visible value must be part of the accessible name (WCAG 2.5.3). The field label alone hides it.
+    const triggerName = accessibilityLabel ? `${accessibilityLabel}: ${displayText}` : displayText;
 
     const items = buildItems(options, colors.text);
 
@@ -128,7 +130,9 @@ export function MobileSelect({
                 isDisabled={isDisabled}
                 className={className || undefined}
             >
-                <Select.Trigger accessibilityLabel={accessibilityLabel ?? resolvedPlaceholder} testID={testID}>
+                {/* HeroUI sets role=combobox without aria-expanded or aria-controls. The trigger
+                    opens a sheet of options, so a button is the role that matches what it does. */}
+                <Select.Trigger accessibilityLabel={triggerName} testID={testID} role="button">
                     {triggerChildren}
                 </Select.Trigger>
                 {portal}
@@ -144,7 +148,7 @@ export function MobileSelect({
             isDisabled={isDisabled}
             className={className || undefined}
         >
-            <Select.Trigger accessibilityLabel={accessibilityLabel ?? resolvedPlaceholder} testID={testID}>
+            <Select.Trigger accessibilityLabel={triggerName} testID={testID} role="button">
                 {triggerChildren}
             </Select.Trigger>
             {portal}
