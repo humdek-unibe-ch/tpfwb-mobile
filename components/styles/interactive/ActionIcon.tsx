@@ -2,14 +2,14 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { Linking, Pressable, Text } from 'react-native';
+import { Linking, Pressable } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { navigateToPage } from '@/services/pageNavigation';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField, readBooleanField, useInterpolatedField } from '@/components/renderer/useField';
 import type { TMantineSize } from '@tpfwb/shared';
 import { mobileStyleProps, mobileIntentPalette } from '@/components/ui/mobileStyleProps';
-import { resolveGlyphIcon, looksLikeIconName } from '@/components/ui/glyphIcon';
+import { GlyphMark } from '@/components/ui/glyphIcon';
 
 const SIZE_PX: Record<TMantineSize, { box: number; icon: number }> = {
     xs: { box: 24, icon: 12 },
@@ -31,9 +31,6 @@ export function ActionIcon({ section, values }: IStyleProps): React.ReactElement
     const ariaLabel = useInterpolatedField(section, 'aria_label', values) || undefined;
 
     const dims = SIZE_PX[size] ?? SIZE_PX.md;
-    const IconCmp = resolveGlyphIcon(icon);
-    const glyph = !IconCmp && looksLikeIconName(icon) ? '●' : icon;
-
     return (
         <Pressable
             disabled={disabled}
@@ -60,11 +57,12 @@ export function ActionIcon({ section, values }: IStyleProps): React.ReactElement
                 opacity: disabled ? 0.4 : 1,
             })}
         >
-            {IconCmp ? (
-                <IconCmp size={dims.icon} color={v.foreground} />
-            ) : (
-                <Text style={{ color: v.foreground, fontSize: dims.icon, fontWeight: '600' }}>{glyph}</Text>
-            )}
+            <GlyphMark
+                name={icon}
+                size={dims.icon}
+                color={v.foreground}
+                fallbackStyle={{ color: v.foreground, fontSize: dims.icon, fontWeight: '600' }}
+            />
         </Pressable>
     );
 }

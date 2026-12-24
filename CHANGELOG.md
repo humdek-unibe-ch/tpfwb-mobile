@@ -6,6 +6,13 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Fixed: an audio section is drawn and plays; the app did not read the format its sources arrive in
+- Fixed: the menu branch of the open page can be closed again; the audio button says Play or Pause before the description; captions stay above the video's controls
+- Fixed: `npm run web:build` no longer crashes at random on Windows (Tailwind's native module stays loaded)
+- `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
+- Videos draw captions from the captions file and an expandable transcript; audio draws the same transcript. The play button and the video carry the alternative text as their name. Sign-in fields have a visible border in light mode, primary buttons and the Impressum warning title meet WCAG AA contrast, and form fields, selects and loading spinners have accessible names. Playwright with axe checks five screens. A pull request runs every web journey against the QA stack (`.github/workflows/e2e-web.yml`).
+- Live updates subscribe with `match` (Mercure 1.0, D375)
+- The app runs Expo SDK 58 with React Native 0.88.2 and pins `@tpfwb/shared` 0.1.11. Expo decides the bundled package versions. `i18next` and `react-i18next` are gone; `I18nProvider` still matches the language. A bottom-sheet option list opens above a record sheet on the web build. Native behaviour on a device was not tested.
 - F634: a page sheet closes while the app must be updated
 - F778: an option list opens above an edit sheet or a page sheet
 - F779: a button with its own colour has a label that can be read on it, also in dark mode

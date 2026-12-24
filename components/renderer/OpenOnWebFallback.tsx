@@ -54,7 +54,7 @@ export function OpenOnWebFallback({ section, pluginId }: IOpenOnWebFallbackProps
         const sectionId = section?.id ? String(section.id) : '';
         const hash = sectionId ? `#section-${sectionId}` : '';
         return `${normalizedBase}${normalizedPath}${hash}`;
-    }, [pathname, section?.id]);
+    }, [pathname, section]);
 
     const onOpen = (): void => {
         if (href) {

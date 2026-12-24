@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-18 (the signed-in person's id is the public id, D329); 2026-12-17 (one stream `topics`; activity queue cleared with the other caches).
+Last verified: 2026-12-24 (Mercure 1.0: access tokens, `match`, hub 1.1.9, D375); 2026-12-18 (the signed-in person's id is the public id, D329); 2026-12-17 (one stream `topics`; activity queue cleared with the other caches).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 ## Boot Order
@@ -210,8 +210,8 @@ GET /cms-api/v1/auth/events
 `topics` is the list the token grants, each with the event names it carries.
 The app keeps `topics` whose `events` include `changed`, `impersonation-status`
 or `plugin`. `syncTopics` remains `[sync/users/<public id>, sync/groups/<id>…, sync/roles/<id>…, sync/public]`
-for a signed-in person and `[sync/public]` for a guest (`token` is `null` for a
-guest, who needs no subscriber JWT for the public topic). When an older answer
+for a signed-in person and `[sync/public]` for a guest (a guest
+gets a token for that topic; `token` is `null` only with `transport=cookie`). When an older answer
 omits `topics`, the client derives them from `syncTopics`, `pluginTopics` and
 `impersonationTopic`.
 
@@ -221,14 +221,16 @@ implementation that supports custom headers. That matters because
 Mercure authenticates subscribers with a JWT in
 `Authorization: Bearer …`, and the standard browser `EventSource`
 cannot set headers. Expo Web uses the browser `EventSource` with the
-Mercure cookie instead.
+hub cookie instead: `GET /auth/events?transport=cookie` sets it, HttpOnly, as
+`__Secure-mercure_access_token` over HTTPS and `mercure_access_token` over
+plain HTTP.
 
 ### Wire flow (`hooks/useAclEventStream.ts`)
 
 1. When the app is open (**foreground only**: it closes in the background
    and opens again on return) and not in the CMS preview, call
    `GET /cms-api/v1/auth/events`, signed in or as a guest.
-2. Open an SSE connection to the hub with one `topic=` parameter per
+2. Open an SSE connection to the hub with one `match=` parameter per
    handled granted topic (and the `Authorization: Bearer ${token}` header when
    there is a token). The grants are stored for `realtimeHost`.
 3. On `changed` (`{ v: 1, tags: [...] }`, names and ids only), merge what
@@ -278,7 +280,7 @@ Mercure's Caddy module enforces CORS for browser subscribers. For the
 Expo Web preview to subscribe directly, the browser origin must be on
 the hub's `cors_origins` allow-list and on Symfony API CORS for the
 bootstrap/API requests. The backend
-`docker-compose.mercure.yml` already includes:
+`docker-compose.yml` (service `mercure`) already includes:
 
 ```
 cors_origins http://localhost:3000 http://127.0.0.1:3000 \
@@ -396,6 +398,6 @@ to inspect the SecureStore artefact.
   render would re-trigger the suspense fallback and remount the tree).
 - `hooks/useAclEventStream.ts` — Mercure subscription hook.
 - `app/_layout.tsx` — splash gate + `ServerStatusGate`.
-- `docker-compose.mercure.yml` in the backend repo
-  (`tpfwb-backend/docker-compose.mercure.yml`) — Mercure hub
+- `docker-compose.yml` in the backend repo
+  (`tpfwb-backend/docker-compose.yml`, service `mercure`) — Mercure hub
   CORS allow-list (Expo Web origin must be listed).

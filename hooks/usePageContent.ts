@@ -117,7 +117,9 @@ export function usePageContent(
     // The page's own clock: one read at `sync.valid_until` (plus up to 2 s), while the page is open.
     const validUntil = q.data?.sync?.valid_until ?? null;
     const refetchRef = useRef(q.refetch);
-    refetchRef.current = q.refetch;
+    useEffect(() => {
+        refetchRef.current = q.refetch;
+    }, [q.refetch]);
     const lastFiredAtRef = useRef<number | null>(null);
     useEffect(
         () =>

@@ -30,6 +30,7 @@ import {
     Text,
     TextInput,
     View,
+    type ScrollViewInstance,
 } from 'react-native';
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 
@@ -116,7 +117,7 @@ function LogsTab(): React.ReactElement {
     const [logs, setLogs] = useState<readonly IDebugLogEntry[]>(() => debugLogger.snapshot());
     const [filter, setFilter] = useState<TDebugLevel | 'all'>('all');
     const [query, setQuery] = useState('');
-    const scrollRef = useRef<ScrollView | null>(null);
+    const scrollRef = useRef<ScrollViewInstance | null>(null);
 
     useEffect(() => debugLogger.subscribe(setLogs), []);
 

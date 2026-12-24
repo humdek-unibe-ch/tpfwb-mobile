@@ -67,7 +67,7 @@ export async function downloadHistoricalFile(target: IHistoricalFileTarget, name
     directory.create({ idempotent: true, intermediates: true });
     const file = new File(directory, cachedFileName(target.version, name));
     file.create({ overwrite: true });
-    file.write(new Uint8Array(response.data));
+    await file.write(new Uint8Array(response.data));
 
     if (!(await Sharing.isAvailableAsync())) {
         return { kind: 'saved', uri: file.uri };
@@ -95,7 +95,7 @@ export async function downloadCurrentFile(target: ICurrentFileTarget, name: stri
     const safeName = downloadFileName(name);
     const file = new File(directory, `current-${target.recordId}-${target.index}-${safeName}`);
     file.create({ overwrite: true });
-    file.write(new Uint8Array(response.data));
+    await file.write(new Uint8Array(response.data));
 
     if (!(await Sharing.isAvailableAsync())) {
         return { kind: 'saved', uri: file.uri };

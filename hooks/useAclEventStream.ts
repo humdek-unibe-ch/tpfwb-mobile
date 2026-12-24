@@ -242,7 +242,7 @@ export function useAclEventStream(): void {
                 'aclEvents',
                 transport === 'cookie'
                     ? {
-                          note: 'mercureAuthorization is HttpOnly; check browser storage/network headers, not document.cookie',
+                          note: 'the hub cookie is HttpOnly; check browser storage/network headers, not document.cookie',
                       }
                     : { hasToken: Boolean(bootstrap.token), topics: bootstrap.topics.length }
             );

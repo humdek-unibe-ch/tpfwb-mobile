@@ -44,6 +44,7 @@ export function Textarea({ section, values }: IStyleProps): React.ReactElement {
                 maxLength={maxLength}
                 autoCapitalize={autoCapitalize}
                 variant={variant}
+                accessibilityLabel={label}
             />
         </FieldShell>
     );

@@ -67,11 +67,6 @@ const config: ExpoConfig = {
     icon: BRAND_ASSETS.icon,
     scheme: process.env.APP_SCHEME ?? 'tpfwb',
     userInterfaceStyle: 'automatic',
-    splash: {
-        image: BRAND_ASSETS.splash,
-        resizeMode: 'contain',
-        backgroundColor: '#ffffff',
-    },
     assetBundlePatterns: ['**/*'],
     ios: {
         supportsTablet: true,
@@ -155,7 +150,17 @@ const config: ExpoConfig = {
             },
         ],
         'expo-asset',
-        'expo-splash-screen',
+        'expo-image',
+        'expo-sharing',
+        [
+            'expo-splash-screen',
+            {
+                image: BRAND_ASSETS.splash,
+                resizeMode: 'contain',
+                backgroundColor: '#ffffff',
+            },
+        ],
+        'expo-status-bar',
         '@react-native-firebase/app',
         '@react-native-firebase/messaging',
     ],

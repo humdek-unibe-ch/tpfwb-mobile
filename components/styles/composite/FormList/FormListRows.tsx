@@ -28,17 +28,17 @@ interface IRowsProps {
 
 interface IRowFrameProps {
     row: IFormListRow;
-    label: string;
     palette: IListPalette;
-    text: TFormListText;
     onOpenRow: IRowsProps['onOpenRow'];
     style: object;
     children: ReactNode;
     actions: ReactNode;
 }
 
-/** The frame of one record: its content opens it, its actions stay separate buttons. */
-function RowFrame({ row, label, palette, text, onOpenRow, style, children, actions }: IRowFrameProps): React.ReactElement {
+/** The frame of one record: its content opens it, its actions stay separate buttons.
+ * The opener has no separate spoken name: the card shows more than the record name,
+ * and WCAG 2.5.3 requires the accessible name to contain that visible text. */
+function RowFrame({ row, palette, onOpenRow, style, children, actions }: IRowFrameProps): React.ReactElement {
     return (
         <View
             style={[style, { borderColor: palette.border, backgroundColor: palette.surface }]}
@@ -48,7 +48,6 @@ function RowFrame({ row, label, palette, text, onOpenRow, style, children, actio
                 <Pressable
                     onPress={() => onOpenRow(row)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${text.view} ${label}`}
                     style={({ pressed }) => [styles.cardBody, pressed ? { opacity: 0.7 } : null]}
                 >
                     {children}
@@ -75,9 +74,7 @@ export function FormListCards({ state, palette, text, busy, onOpenRow, renderAct
                     <RowFrame
                         key={row.record_id}
                         row={row}
-                        label={label}
                         palette={palette}
-                        text={text}
                         onOpenRow={onOpenRow}
                         style={styles.card}
                         actions={hasActions(row) ? <ActionsRow>{renderActions(row, label)}</ActionsRow> : null}
@@ -112,11 +109,10 @@ interface ITemplateRowsProps extends Pick<IRowsProps, 'state' | 'text' | 'busy' 
  * page) is one target for the whole record; no generic "View" button is added below it, as on the web, because
  * the author's own sections (a link button, for instance) are what the visitor sees.
  */
-export function FormListTemplateRows({ state, text, busy, onOpenRow, values }: ITemplateRowsProps): React.ReactElement {
+export function FormListTemplateRows({ state, busy, onOpenRow, values }: ITemplateRowsProps): React.ReactElement {
     return (
         <View style={{ gap: 12, opacity: busy ? 0.7 : 1 }} testID="form-list-custom">
             {state.rows.map((row) => {
-                const label = rowLabel(row, state.columns, text);
                 const card = (
                     <View testID={`form-list-row-${row.record_id}`}>
                         {rowTemplateSections(row).map((section) => (
@@ -130,7 +126,6 @@ export function FormListTemplateRows({ state, text, busy, onOpenRow, values }: I
                         key={row.record_id}
                         onPress={() => onOpenRow(row)}
                         accessibilityRole="button"
-                        accessibilityLabel={`${text.view} ${label}`}
                         style={({ pressed }) => (pressed ? { opacity: 0.7 } : null)}
                     >
                         {card}
@@ -166,9 +161,7 @@ export function FormListDenseRows({ state, palette, text, busy, onOpenRow, rende
                     <RowFrame
                         key={row.record_id}
                         row={row}
-                        label={label}
                         palette={palette}
-                        text={text}
                         onOpenRow={onOpenRow}
                         style={styles.denseRow}
                         actions={hasActions(row) ? <ActionsRow>{renderActions(row, label)}</ActionsRow> : null}

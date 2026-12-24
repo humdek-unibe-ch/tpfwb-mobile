@@ -1,12 +1,22 @@
 [
   {
-    "name": "@gorhom/bottom-sheet",
-    "version": "5.2.14",
+    "name": "@hookform/resolvers",
+    "version": "7.0.26",
     "license": "MIT"
   },
   {
-    "name": "@hookform/resolvers",
-    "version": "5.4.0",
+    "name": "@lodev09/react-native-true-sheet",
+    "version": "4.2.3",
+    "license": "MIT"
+  },
+  {
+    "name": "@radix-ui/react-dialog",
+    "version": "1.3.6",
+    "license": "MIT"
+  },
+  {
+    "name": "@radix-ui/react-presence",
+    "version": "1.1.15",
     "license": "MIT"
   },
   {
@@ -25,23 +35,18 @@
     "license": "Apache-2.0"
   },
   {
-    "name": "@react-navigation/drawer",
-    "version": "7.12.8",
-    "license": "MIT"
-  },
-  {
     "name": "@tanstack/query-async-storage-persister",
-    "version": "5.101.2",
+    "version": "5.108.9",
     "license": "MIT"
   },
   {
     "name": "@tanstack/react-query",
-    "version": "5.101.2",
+    "version": "5.108.9",
     "license": "MIT"
   },
   {
     "name": "@tanstack/react-query-persist-client",
-    "version": "5.101.2",
+    "version": "5.108.9",
     "license": "MIT"
   },
   {
@@ -51,172 +56,162 @@
   },
   {
     "name": "@tpfwb/shared",
-    "version": "0.1.10",
+    "version": "0.1.11",
     "license": "MPL-2.0"
   },
   {
     "name": "axios",
-    "version": "1.18.1",
+    "version": "1.23.0",
     "license": "MIT"
   },
   {
     "name": "expo",
-    "version": "55.0.27",
+    "version": "58.1.5",
     "license": "MIT"
   },
   {
     "name": "expo-application",
-    "version": "55.0.19",
+    "version": "58.1.2",
     "license": "MIT"
   },
   {
     "name": "expo-asset",
-    "version": "55.0.17",
+    "version": "58.0.21",
     "license": "MIT"
   },
   {
     "name": "expo-audio",
-    "version": "55.0.15",
+    "version": "58.0.12",
     "license": "MIT"
   },
   {
     "name": "expo-camera",
-    "version": "55.0.20",
+    "version": "58.0.15",
     "license": "MIT"
   },
   {
     "name": "expo-constants",
-    "version": "55.0.16",
+    "version": "58.0.16",
     "license": "MIT"
   },
   {
     "name": "expo-crypto",
-    "version": "55.0.19",
+    "version": "58.0.9",
     "license": "MIT"
   },
   {
     "name": "expo-device",
-    "version": "55.0.18",
+    "version": "58.0.5",
     "license": "MIT"
   },
   {
     "name": "expo-file-system",
-    "version": "55.0.23",
+    "version": "58.0.18",
     "license": "MIT"
   },
   {
     "name": "expo-image",
-    "version": "55.0.11",
+    "version": "58.0.19",
     "license": "MIT"
   },
   {
     "name": "expo-image-picker",
-    "version": "55.0.21",
+    "version": "58.0.10",
     "license": "MIT"
   },
   {
     "name": "expo-linking",
-    "version": "55.0.16",
+    "version": "58.0.18",
     "license": "MIT"
   },
   {
     "name": "expo-localization",
-    "version": "55.0.16",
+    "version": "58.0.5",
     "license": "MIT"
   },
   {
     "name": "expo-media-library",
-    "version": "55.0.18",
+    "version": "58.0.15",
     "license": "MIT"
   },
   {
     "name": "expo-notifications",
-    "version": "55.0.24",
+    "version": "58.1.12",
     "license": "MIT"
   },
   {
     "name": "expo-router",
-    "version": "55.0.16",
+    "version": "58.1.2",
     "license": "MIT"
   },
   {
     "name": "expo-secure-store",
-    "version": "55.0.15",
+    "version": "58.0.4",
     "license": "MIT"
   },
   {
     "name": "expo-sharing",
-    "version": "55.0.21",
+    "version": "58.0.25",
     "license": "MIT"
   },
   {
     "name": "expo-splash-screen",
-    "version": "55.0.22",
+    "version": "58.0.16",
     "license": "MIT"
   },
   {
     "name": "expo-status-bar",
-    "version": "55.0.6",
+    "version": "58.0.6",
     "license": "MIT"
   },
   {
     "name": "expo-system-ui",
-    "version": "55.0.19",
+    "version": "58.0.7",
     "license": "MIT"
   },
   {
     "name": "expo-updates",
-    "version": "55.0.25",
+    "version": "58.0.25",
     "license": "MIT"
   },
   {
     "name": "expo-video",
-    "version": "55.0.18",
+    "version": "58.0.14",
     "license": "MIT"
   },
   {
     "name": "heroui-native",
-    "version": "1.0.5",
+    "version": "1.1.2",
     "license": "Apache-2.0"
   },
   {
-    "name": "i18next",
-    "version": "26.3.6",
-    "license": "MIT"
-  },
-  {
     "name": "lucide-react-native",
-    "version": "1.24.0",
+    "version": "1.96.0",
     "license": "ISC"
   },
   {
     "name": "react",
-    "version": "19.2.0",
+    "version": "19.3.0",
     "license": "MIT"
   },
   {
     "name": "react-dom",
-    "version": "19.2.0",
+    "version": "19.3.0",
     "license": "MIT"
   },
   {
     "name": "react-hook-form",
-    "version": "7.81.0",
-    "license": "MIT"
-  },
-  {
-    "name": "react-i18next",
-    "version": "17.0.9",
+    "version": "7.94.0",
     "license": "MIT"
   },
   {
     "name": "react-native",
-    "version": "0.83.6",
+    "version": "0.88.2",
     "license": "MIT"
   },
   {
     "name": "react-native-gesture-handler",
-    "version": "2.30.1",
+    "version": "3.3.0",
     "license": "MIT"
   },
   {
@@ -226,22 +221,17 @@
   },
   {
     "name": "react-native-reanimated",
-    "version": "4.2.1",
+    "version": "4.7.1",
     "license": "MIT"
   },
   {
-    "name": "react-native-render-html",
-    "version": "6.3.4",
-    "license": "BSD-2-Clause"
-  },
-  {
     "name": "react-native-safe-area-context",
-    "version": "5.6.2",
+    "version": "5.11.1",
     "license": "MIT"
   },
   {
     "name": "react-native-screens",
-    "version": "4.23.0",
+    "version": "4.31.0",
     "license": "MIT"
   },
   {
@@ -251,47 +241,47 @@
   },
   {
     "name": "react-native-svg",
-    "version": "15.15.3",
+    "version": "15.16.0",
     "license": "MIT"
   },
   {
     "name": "react-native-web",
-    "version": "0.21.2",
+    "version": "0.21.4",
     "license": "MIT"
   },
   {
     "name": "react-native-webview",
-    "version": "13.16.0",
+    "version": "14.0.1",
     "license": "MIT"
   },
   {
     "name": "react-native-worklets",
-    "version": "0.7.4",
+    "version": "0.13.3",
     "license": "MIT"
   },
   {
     "name": "tailwind-merge",
-    "version": "3.6.0",
+    "version": "3.7.3",
     "license": "MIT"
   },
   {
     "name": "tailwind-variants",
-    "version": "3.2.2",
+    "version": "4.2.0",
     "license": "MIT"
   },
   {
     "name": "uniwind",
-    "version": "1.10.0",
+    "version": "1.14.1",
     "license": "MIT"
   },
   {
     "name": "zod",
-    "version": "4.4.3",
+    "version": "4.6.7",
     "license": "MIT"
   },
   {
     "name": "zustand",
-    "version": "5.0.14",
+    "version": "5.1.1",
     "license": "MIT"
   }
 ]

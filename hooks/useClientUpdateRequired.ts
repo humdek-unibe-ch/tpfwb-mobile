@@ -13,7 +13,6 @@ export function useClientUpdateRequired(): IClientVersionInfo | null {
     const [info, setInfo] = useState<IClientVersionInfo | null>(() => controller.getUpdateRequired());
 
     useEffect(() => {
-        setInfo(controller.getUpdateRequired());
         return controller.subscribe(() => {
             setInfo(controller.getUpdateRequired());
         });

@@ -123,11 +123,13 @@ export function useFormController(args: IUseFormControllerArgs): {
     // What the latest render knows, for callbacks that must not change identity
     // (the dirty check the list holds, the submit guard).
     const initialRef = useRef(initialValues);
-    initialRef.current = initialValues;
     const valuesRef = useRef(formValues);
-    valuesRef.current = formValues;
     const filesRef = useRef(files);
-    filesRef.current = files;
+    useEffect(() => {
+        initialRef.current = initialValues;
+        valuesRef.current = formValues;
+        filesRef.current = files;
+    }, [initialValues, formValues, files]);
     // `isSubmitting` is visible only after the next render, so a double tap would
     // otherwise write the record twice.
     const submittingRef = useRef(false);

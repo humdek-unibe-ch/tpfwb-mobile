@@ -19,7 +19,9 @@ SPDX-License-Identifier: MPL-2.0
  *      a node process running its Expo CLI), else starts `expo start` (Metro, so an edit of a component
  *      shows in the next run without a rebuild) detached and waits until its web bundle is built (the first
  *      start takes minutes, later ones seconds). Any other program on the port is an error that names it,
- *      before a journey runs (`scripts/web-app-process.mjs`);
+ *      before a journey runs (`scripts/web-app-process.mjs`). When `TPFWB_MOBILE_WEB_DIST` names the
+ *      folder of `npm run web:build`, that export is served on the same port instead of Metro: a cold
+ *      GitHub runner is slow to bundle, and CI already has the export;
  *   3. runs Playwright (Chromium, phone size) on the named specs with the app's address, the stack's backend
  *      and the QA persona credentials in the environment. It resets nothing.
  *
@@ -30,6 +32,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
@@ -54,6 +57,28 @@ const WEB_PORT = Number(process.env.TPFWB_E2E_MOBILE_PORT || 8190);
 const WEB_URL = `http://localhost:${WEB_PORT}`;
 const START_TIMEOUT_MS = 15 * 60 * 1000;
 const EXPO_CLI = requireFromHere.resolve('expo/bin/cli');
+const STATIC_DIST = process.env.TPFWB_MOBILE_WEB_DIST
+    ? path.resolve(MOBILE_ROOT, process.env.TPFWB_MOBILE_WEB_DIST)
+    : null;
+
+const STATIC_TYPES = {
+    '.css': 'text/css; charset=utf-8',
+    '.gif': 'image/gif',
+    '.html': 'text/html; charset=utf-8',
+    '.ico': 'image/x-icon',
+    '.jpeg': 'image/jpeg',
+    '.jpg': 'image/jpeg',
+    '.js': 'text/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.map': 'application/json; charset=utf-8',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml',
+    '.ttf': 'font/ttf',
+    '.txt': 'text/plain; charset=utf-8',
+    '.webp': 'image/webp',
+    '.woff': 'font/woff',
+    '.woff2': 'font/woff2',
+};
 
 function fail(message, code = 1) {
     process.stderr.write(`${message}\n`);
@@ -262,24 +287,61 @@ async function warmUp(html) {
     }
 }
 
-// Reuse only this checkout's own web app. Any other program on the port (a different project's dev server, a
-// stale one, something unrelated) is an error that names it, before any journey runs.
-const holder = listenerPid(WEB_PORT);
-const decision = decideWebApp({
-    answers: await answers(WEB_URL),
-    holder,
-    holderInfo: holder ? processInfo(holder) : null,
-    expoCli: EXPO_CLI,
-    port: WEB_PORT,
-});
-if (decision.action === 'refuse') {
-    fail(decision.message);
-} else if (decision.action === 'reuse') {
-    process.stdout.write(`Using the mobile web app that already runs on ${WEB_URL} (pid ${holder}).\n`);
+/** Serve the Expo web export, with `index.html` for a path that is not a file (client routes). */
+function startStaticExport(distDir) {
+    if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+        fail(`TPFWB_MOBILE_WEB_DIST=${distDir} has no index.html; run \`npm run web:build\` first.`);
+    }
+    const root = path.resolve(distDir);
+    const server = http.createServer((req, res) => {
+        const urlPath = decodeURIComponent((req.url ?? '/').split('?')[0]);
+        const relative = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+        const candidate = path.resolve(root, relative);
+        if (!candidate.startsWith(root + path.sep) && candidate !== root) {
+            res.writeHead(403);
+            res.end();
+            return;
+        }
+        const file = fs.existsSync(candidate) && fs.statSync(candidate).isFile()
+            ? candidate
+            : path.join(root, 'index.html');
+        const type = STATIC_TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
+        res.writeHead(200, { 'Content-Type': type });
+        fs.createReadStream(file).pipe(res);
+    });
+    return new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(WEB_PORT, '127.0.0.1', () => resolve(server));
+    });
+}
+
+let staticServer = null;
+if (STATIC_DIST) {
+    if (listenerPid(WEB_PORT)) {
+        fail(`Port ${WEB_PORT} is already taken; the static export needs it. Stop that program, or set TPFWB_E2E_MOBILE_PORT.`);
+    }
+    staticServer = await startStaticExport(STATIC_DIST);
+    process.stdout.write(`Serving the web export ${STATIC_DIST} on ${WEB_URL}.\n`);
 } else {
-    const html = await startWebApp();
-    await warmUp(html);
-    process.stdout.write('The mobile web app is ready.\n');
+    // Reuse only this checkout's own web app. Any other program on the port (a different project's dev server, a
+    // stale one, something unrelated) is an error that names it, before any journey runs.
+    const holder = listenerPid(WEB_PORT);
+    const decision = decideWebApp({
+        answers: await answers(WEB_URL),
+        holder,
+        holderInfo: holder ? processInfo(holder) : null,
+        expoCli: EXPO_CLI,
+        port: WEB_PORT,
+    });
+    if (decision.action === 'refuse') {
+        fail(decision.message);
+    } else if (decision.action === 'reuse') {
+        process.stdout.write(`Using the mobile web app that already runs on ${WEB_URL} (pid ${holder}).\n`);
+    } else {
+        const html = await startWebApp();
+        await warmUp(html);
+        process.stdout.write('The mobile web app is ready.\n');
+    }
 }
 
 // 3. Playwright.
@@ -299,4 +361,7 @@ const child = spawn(process.execPath, [cli, 'test', '--project=chromium', ...wor
     windowsHide: true,
 });
 child.on('error', (error) => fail(error.message));
-child.on('close', (code) => process.exit(code ?? 1));
+child.on('close', (code) => {
+    if (staticServer) staticServer.close();
+    process.exit(code ?? 1);
+});

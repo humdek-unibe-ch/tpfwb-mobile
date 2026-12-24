@@ -13,7 +13,6 @@
         "moduleResolution": "Bundler",
         "resolveJsonModule": true,
         "jsx": "react-jsx",
-        "baseUrl": ".",
         "paths": {
             "@/*": ["./*"],
             "@tpfwb/mobile_pro_ui": ["./components/ui/adapters/oss/index.ts"],

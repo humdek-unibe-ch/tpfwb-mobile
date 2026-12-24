@@ -38,10 +38,10 @@ export function useFormSubmit<TValues extends FieldValues>(
 ): IUseFormSubmitResult<TValues> {
     const form = useForm<TValues>({
         // zodResolver for both zod 3 and zod 4 — the cast keeps the
-        // generic narrow on the consumer side. @hookform/resolvers v5
+        // generic narrow on the consumer side. @hookform/resolvers v7
         // overloads on zod 3 vs zod 4 internally; we always go through
         // the resolved schema.
-        resolver: zodResolver(schema as never) as Resolver<TValues>,
+        resolver: zodResolver(schema as never) as unknown as Resolver<TValues>,
         defaultValues,
     });
 

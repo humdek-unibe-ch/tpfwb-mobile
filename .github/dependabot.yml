@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+# SPDX-License-Identifier: MPL-2.0
+#
+# One pull request a week with every update of this repository (D373). Nothing merges
+# by itself: who merges it, and in which order, is in tpfwb-backend
+# docs/developer/branch-merge-order.md ("The weekly update").
+
+version: 2
+
+multi-ecosystem-groups:
+  weekly:
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Zurich }
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+    ignore:
+      - { dependency-name: "typescript", versions: [">=6.1.0"] } # until typescript-eslint accepts it
+      - dependency-name: "@tpfwb/shared" # raised by hand with each release of the contract
+      - { dependency-name: "eslint", versions: [">=10.0.0"] } # until eslint-plugin-react works with it
+      - { dependency-name: "@babel/core", versions: [">=8.0.0"] } # babel-preset-expo asks for 7
+      - dependency-name: "expo" # Expo decides these versions: raise them with `npx expo install --fix`
+      - dependency-name: "expo-*"
+      - dependency-name: "@expo/*"
+      - dependency-name: "eslint-config-expo"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "@types/react"
+      - dependency-name: "@types/react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-gesture-handler"
+      - dependency-name: "react-native-reanimated"
+      - dependency-name: "react-native-safe-area-context"
+      - dependency-name: "react-native-screens"
+      - dependency-name: "react-native-svg"
+      - dependency-name: "react-native-web"
+      - dependency-name: "react-native-webview"
+      - dependency-name: "react-native-worklets"
+      - dependency-name: "@react-native-async-storage/async-storage"
+
+  - package-ecosystem: docker
+    directory: /web-preview
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+    ignore:
+      - { dependency-name: "node", update-types: ["version-update:semver-major"] } # Node 26 (D294)
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly

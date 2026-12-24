@@ -21,6 +21,8 @@ SPDX-License-Identifier: MPL-2.0
  * must all exist in `GLYPH_ICONS` (PageMenuIcon relies on it).
  */
 
+import { createElement } from 'react';
+import { Text, type TextStyle } from 'react-native';
 import {
     Activity,
     ArrowRight,
@@ -197,4 +199,22 @@ export function resolveGlyphIcon(name: string | null | undefined): TGlyphIconCom
 /** True when the value looks like an icon NAME (not a text/emoji glyph). */
 export function looksLikeIconName(name: string | null | undefined): boolean {
     return Boolean(name && /^[A-Z][A-Za-z0-9]+$/.test(name) && name.length > 2);
+}
+
+/** Draws a resolved lucide icon, or the text fallback the caller used before. */
+export function GlyphMark({
+    name,
+    size,
+    color,
+    fallbackStyle,
+}: {
+    name: string;
+    size: number;
+    color: string;
+    fallbackStyle: TextStyle;
+}): React.ReactElement {
+    const Cmp = resolveGlyphIcon(name);
+    if (Cmp) return createElement(Cmp, { size, color });
+    const glyph = looksLikeIconName(name) ? '●' : name;
+    return <Text style={fallbackStyle}>{glyph}</Text>;
 }

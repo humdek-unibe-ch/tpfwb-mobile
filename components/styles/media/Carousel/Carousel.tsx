@@ -39,7 +39,7 @@ export function Carousel({ section, values }: IStyleProps): React.ReactElement |
     return (
         <View className={buildSectionClasses(section)} style={{ position: 'relative' }} onLayout={onLayout}>
             {pageWidth > 0 ? (
-                <FlatList
+                <FlatList<IPageSectionWithFields>
                     ref={listRef}
                     data={slides}
                     keyExtractor={(item) => String(item.id)}

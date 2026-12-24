@@ -23,7 +23,8 @@
         "release/mobile-preview-release.template.json",
         "version.json",
         "assets/brand/*.png",
-        "assets/brand/source.sha256"
+        "assets/brand/source.sha256",
+        "e2e/web/fixtures/**"
     ],
     "licenseFormats": {
         "d.ts|md": {

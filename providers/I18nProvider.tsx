@@ -4,8 +4,8 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * Locale bootstrap with `expo-localization` for device defaults and
- * `expo-secure-store` to remember the user's choice. i18next stays
- * installed for `changeLanguage`; visitor labels come from system texts.
+ * `expo-secure-store` to remember the user's choice. Visitor labels
+ * come from system texts.
  *
  * Locale changes invalidate every TanStack Query so page content
  * refetches with the new language.
@@ -13,8 +13,6 @@ SPDX-License-Identifier: MPL-2.0
 
 import { useEffect, type ReactNode } from 'react';
 import * as Localization from 'expo-localization';
-import { initReactI18next } from 'react-i18next';
-import i18n from 'i18next';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { secureStore } from '@/services/secureStore';
@@ -24,22 +22,6 @@ import { resolveInitialLocale } from '@/services/previewPreferenceSync';
 import { matchLanguage } from '@/services/languageService';
 import { useLanguages } from '@/hooks/useLanguages';
 import { useLanguageStore } from '@/stores/languageStore';
-
-const resources = { en: { common: {} } } as const;
-
-if (!i18n.isInitialized) {
-    void i18n
-        .use(initReactI18next)
-        .init({
-            resources,
-            lng: 'en',
-            fallbackLng: 'en',
-            defaultNS: 'common',
-            ns: ['common'],
-            interpolation: { escapeValue: false },
-            returnNull: false,
-        });
-}
 
 interface II18nProviderProps {
     children: ReactNode;
@@ -76,7 +58,6 @@ export function I18nProvider({ children }: II18nProviderProps): ReactNode {
             const locale = resolveInitialLocale(previewLocale, stored, detected);
             if (cancelled) return;
             (globalThis as { __tpfwb_locale?: string }).__tpfwb_locale = locale;
-            await i18n.changeLanguage(locale);
             useLanguageStore.getState().setLocale(locale, null);
         };
 
@@ -87,7 +68,6 @@ export function I18nProvider({ children }: II18nProviderProps): ReactNode {
             if (!state.locale) return;
             (globalThis as { __tpfwb_locale?: string }).__tpfwb_locale = state.locale;
             void secureStore.set(SECURE_STORE_KEYS.LANGUAGE_LOCALE, state.locale);
-            void i18n.changeLanguage(state.locale);
             void queryClient.invalidateQueries();
         });
 

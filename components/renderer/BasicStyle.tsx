@@ -37,7 +37,7 @@ function trackedSection(section: IStyleProps['section'], child: React.ReactEleme
     return (
         <ActivityTapWrapper
             sectionId={section.id}
-            trackClicks={'track_clicks' in section && section.track_clicks === true}
+            trackClicks={section.track_clicks === true}
         >
             {child}
         </ActivityTapWrapper>

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Operators and deployers.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-06-03.
+Last verified: 2026-12-24 (Node 26, Expo 58); the rest 2026-06-03.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
 End-to-end installation guide for the TPF Workbench Mobile app. If you only want to run the app on web for fast iteration, jump straight to **Web preview**.
@@ -16,7 +16,7 @@ End-to-end installation guide for the TPF Workbench Mobile app. If you only want
 
 | Tool | Version | Why |
 | ---- | ------- | --- |
-| Node | 18 LTS or 20 LTS | Required by Expo SDK 54 and the shared package. |
+| Node | 26 | `engines` in `package.json`; the app runs Expo SDK 58. |
 | npm  | 10+ | Default with Node. We don't use Yarn / pnpm in this repo. |
 | Git  | any | For cloning the sibling repos. |
 | Java JDK | 17 | Android build target. |

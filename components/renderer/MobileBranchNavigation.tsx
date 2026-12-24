@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { INavigationPayload } from '@tpfwb/shared';
@@ -40,11 +40,22 @@ export function MobileBranchNavigation({ navigation, currentPageId }: IMobileBra
         ?? segments?.[0]?.keyword
         ?? '';
 
-    const [selectedKeyword, setSelectedKeyword] = useState(initial);
+    const fromUrl = segments?.find((segment) => {
+        const href = pageUrlToMobileRoute(segment.url, segment.keyword);
+        return pathname === href || pathname.endsWith(`/${segment.keyword}`);
+    });
+    const urlKeyword = fromUrl?.keyword ?? initial;
+    const [pressedKeyword, setPressedKeyword] = useState<string | null>(null);
+    const [seenPath, setSeenPath] = useState(pathname);
+    if (seenPath !== pathname) {
+        setSeenPath(pathname);
+        setPressedKeyword(null);
+    }
+    const selectedKeyword = pressedKeyword ?? urlKeyword;
     // Up to 4 tabs share the row; beyond that the strip scrolls horizontally.
     const useFullWidth = (segments?.length ?? 0) <= 4;
 
-    const scrollRef = useRef<ScrollView | null>(null);
+    const scrollRef = useRef<ScrollViewInstance | null>(null);
     const tabLayoutsRef = useRef<Map<string, { x: number; width: number }>>(new Map());
 
     const scrollActiveIntoView = useCallback((keyword: string) => {
@@ -57,17 +68,10 @@ export function MobileBranchNavigation({ navigation, currentPageId }: IMobileBra
     }, [useFullWidth, windowWidth]);
 
     useEffect(() => {
-        const fromUrl = segments?.find((segment) => {
-            const href = pageUrlToMobileRoute(segment.url, segment.keyword);
-            return pathname === href || pathname.endsWith(`/${segment.keyword}`);
-        });
-        const next = fromUrl?.keyword ?? segments?.[0]?.keyword ?? '';
-        setSelectedKeyword(next);
-        if (next) {
-            // Wait one frame so onLayout data exists on first render.
-            requestAnimationFrame(() => scrollActiveIntoView(next));
-        }
-    }, [pathname, segments, scrollActiveIntoView]);
+        if (!selectedKeyword) return;
+        // Wait one frame so onLayout data exists on first render.
+        requestAnimationFrame(() => scrollActiveIntoView(selectedKeyword));
+    }, [selectedKeyword, scrollActiveIntoView]);
 
     if (!segments || segments.length === 0) {
         return null;
@@ -105,7 +109,7 @@ export function MobileBranchNavigation({ navigation, currentPageId }: IMobileBra
                             tabLayoutsRef.current.set(segment.keyword, { x, width });
                         }}
                         onPress={() => {
-                            setSelectedKeyword(segment.keyword);
+                            setPressedKeyword(segment.keyword);
                             scrollActiveIntoView(segment.keyword);
                             router.push(href);
                         }}

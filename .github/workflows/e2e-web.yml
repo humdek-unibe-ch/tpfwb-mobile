@@ -1,0 +1,236 @@
+# SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+# SPDX-License-Identifier: MPL-2.0
+#
+# Mobile web journeys (F782, D378). Playwright drives the Expo web export against
+# the kept-alive QA stack of the frontend. The export is used instead of Metro:
+# a cold runner is slow to bundle, and the job has a 30-minute limit.
+#
+# Same-branch-or-main checkouts of the backend, the web and shared, as in
+# plugin-mobile-check.yml. Services, preparation and failure artifacts follow
+# tpfwb-frontend/.github/workflows/e2e-access.yml. The Mercure hub lists the
+# app origin: a browser refuses a wildcard answer for the credentialed
+# EventSource of the live-notice journey.
+
+name: e2e-web
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  journeys:
+    name: Mobile web journeys (full stack)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: tpfwb_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=5s --health-retries=20
+      mercure:
+        image: dunglas/mercure:v1.1.9
+        env:
+          SERVER_NAME: ":80"
+          MERCURE_PUBLISHER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
+          MERCURE_SUBSCRIBER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
+          MERCURE_TRUSTED_ISSUERS: "https://tpfwb.internal"
+          MERCURE_EXTRA_DIRECTIVES: |
+            resource_identifier http://127.0.0.1:3002/.well-known/mercure
+            cookie_name mercure_access_token
+            anonymous
+            cors_origins http://localhost:3100 http://127.0.0.1:3100 http://localhost:8190 http://127.0.0.1:8190
+            publish_origins *
+            subscriptions
+        ports: ['3002:80']
+        options: >-
+          --health-cmd="wget --quiet --spider http://127.0.0.1:2019/mercure/health/ready"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      APP_ENV: test
+      APP_DEBUG: '0'
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/tpfwb_test?serverVersion=8.4
+      REDIS_URL: redis://127.0.0.1:6379
+      TPFWB_E2E_QUICK_REDIS_URL: redis://127.0.0.1:6379/5
+      MERCURE_URL: http://127.0.0.1:3002/.well-known/mercure
+      MERCURE_PUBLIC_URL: http://127.0.0.1:3002/.well-known/mercure
+      MERCURE_JWT_SECRET: "!ChangeThisTestMercureHubJWTSecretKey!"
+      TPFWB_BACKEND_DIR: ${{ github.workspace }}/tpfwb-backend
+      TPFWB_FRONTEND_DIR: ${{ github.workspace }}/tpfwb-frontend
+      TPFWB_E2E_SKIP_DOCKER: '1'
+      TPFWB_E2E_SKIP_PW_INSTALL: '1'
+
+    steps:
+      - name: Checkout mobile
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tpfwb-mobile
+
+      - name: Resolve backend ref (same branch as this build, else main)
+        id: backend-ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          REF="main"
+          if [ -n "$BRANCH" ] && [ "$BRANCH" != "main" ] && \
+             git ls-remote --exit-code --heads \
+               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/tpfwb-backend.git" \
+               "refs/heads/${BRANCH}" > /dev/null 2>&1; then
+            REF="$BRANCH"
+          fi
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "Resolved tpfwb-backend ref: ${REF} (build branch: ${BRANCH})"
+
+      - name: Checkout backend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: humdek-unibe-ch/tpfwb-backend
+          ref: ${{ steps.backend-ref.outputs.ref }}
+          path: tpfwb-backend
+
+      - name: Resolve frontend ref (same branch as this build, else main)
+        id: frontend-ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          REF="main"
+          if [ -n "$BRANCH" ] && [ "$BRANCH" != "main" ] && \
+             git ls-remote --exit-code --heads \
+               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/tpfwb-frontend.git" \
+               "refs/heads/${BRANCH}" > /dev/null 2>&1; then
+            REF="$BRANCH"
+          fi
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "Resolved tpfwb-frontend ref: ${REF} (build branch: ${BRANCH})"
+
+      - name: Checkout frontend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: humdek-unibe-ch/tpfwb-frontend
+          ref: ${{ steps.frontend-ref.outputs.ref }}
+          path: tpfwb-frontend
+
+      - name: Resolve shared ref (same branch as this build, else main)
+        id: shared-ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          REF="main"
+          if [ -n "$BRANCH" ] && [ "$BRANCH" != "main" ] && \
+             git ls-remote --exit-code --heads \
+               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/tpfwb-shared.git" \
+               "refs/heads/${BRANCH}" > /dev/null 2>&1; then
+            REF="$BRANCH"
+          fi
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "Resolved tpfwb-shared ref: ${REF} (build branch: ${BRANCH})"
+
+      - name: Checkout shared
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: humdek-unibe-ch/tpfwb-shared
+          ref: ${{ steps.shared-ref.outputs.ref }}
+          path: tpfwb-shared
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, redis, intl, mbstring
+
+      - name: Set up Node 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: |
+            tpfwb-mobile/package-lock.json
+            tpfwb-frontend/package-lock.json
+
+      - name: Prepare backend environment (.env)
+        working-directory: tpfwb-backend
+        run: cp .env.default .env
+
+      - name: Locate the Composer download cache
+        id: composer-cache
+        working-directory: tpfwb-backend
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('tpfwb-backend/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('tpfwb-mobile/package-lock.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      - name: Backend install
+        working-directory: tpfwb-backend
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+
+      - name: Frontend install
+        working-directory: tpfwb-frontend
+        run: npm ci
+
+      - name: Mobile install + Chromium
+        working-directory: tpfwb-mobile
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Start the QA stack
+        working-directory: tpfwb-frontend
+        run: npm run e2e:up
+
+      - name: Build the app web export
+        working-directory: tpfwb-mobile
+        env:
+          EXPO_NO_TELEMETRY: '1'
+        run: npm run web:build
+
+      - name: Run every web journey
+        working-directory: tpfwb-mobile
+        env:
+          TPFWB_MOBILE_WEB_DIST: dist
+        run: npm run test:dev -- e2e/web
+
+      - name: Upload reports and logs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-e2e-web-report
+          path: |
+            tpfwb-mobile/playwright-report/
+            tpfwb-mobile/test-results/
+            tpfwb-frontend/.e2e-stack/
+          retention-days: 7

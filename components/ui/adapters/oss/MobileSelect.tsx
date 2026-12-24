@@ -19,10 +19,9 @@ import { useModalPortalHost } from '@/components/ui/ModalPortalProvider';
  * value is then a comma-separated list of option values (single mode keeps the
  * plain string).
  *
- * Theming: HeroUI's bottom-sheet renders through `@gorhom/bottom-sheet`, whose
- * container does NOT pick up the Uniwind dark class on `react-native-web` (it
- * paints white, so the list was invisible in dark mode). We therefore pin a
- * theme-aware sheet background + handle and the item-label colour through
+ * Theming: HeroUI's bottom-sheet is a native TrueSheet whose surface does not
+ * follow the Uniwind dark class on `react-native-web`. We therefore pin a
+ * theme-aware sheet `backgroundColor` and the item-label colour through
  * `useAppColors`, guaranteeing a legible list on every platform and both
  * schemes. The trigger shows the selected label(s) through a themed `Text`
  * (not `Select.Value`) so multi-select shows every pick and the current value
@@ -69,6 +68,8 @@ export function MobileSelect({
         .map((o) => ({ value: o.value, label: o.label }));
     const hasValue = selectedOptions.length > 0;
     const displayText = hasValue ? selectedOptions.map((o) => o.label).join(', ') : resolvedPlaceholder;
+    // The visible value must be part of the accessible name (WCAG 2.5.3). The field label alone hides it.
+    const triggerName = accessibilityLabel ? `${accessibilityLabel}: ${displayText}` : displayText;
 
     const items = buildItems(options, colors.text);
 
@@ -90,8 +91,7 @@ export function MobileSelect({
         content = (
             <Select.Content
                 presentation="bottom-sheet"
-                backgroundStyle={{ backgroundColor: colors.surface }}
-                handleIndicatorStyle={{ backgroundColor: colors.border }}
+                backgroundColor={colors.surface}
             >
                 {items}
             </Select.Content>
@@ -130,7 +130,9 @@ export function MobileSelect({
                 isDisabled={isDisabled}
                 className={className || undefined}
             >
-                <Select.Trigger accessibilityLabel={accessibilityLabel ?? resolvedPlaceholder} testID={testID}>
+                {/* HeroUI sets role=combobox without aria-expanded or aria-controls. The trigger
+                    opens a sheet of options, so a button is the role that matches what it does. */}
+                <Select.Trigger accessibilityLabel={triggerName} testID={testID} role="button">
                     {triggerChildren}
                 </Select.Trigger>
                 {portal}
@@ -146,7 +148,7 @@ export function MobileSelect({
             isDisabled={isDisabled}
             className={className || undefined}
         >
-            <Select.Trigger accessibilityLabel={accessibilityLabel ?? resolvedPlaceholder} testID={testID}>
+            <Select.Trigger accessibilityLabel={triggerName} testID={testID} role="button">
                 {triggerChildren}
             </Select.Trigger>
             {portal}

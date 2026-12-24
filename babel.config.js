@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Babel config for the Expo SDK 55 + Reanimated 4 stack.
+ * Babel config for the Expo SDK 58 + Reanimated 4 stack.
  *
  * Plugin order matters:
  *   1. `react-native-worklets/plugin` — must be LAST. Reanimated 4 moved

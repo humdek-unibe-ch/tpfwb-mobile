@@ -16,3 +16,64 @@ SPDX-License-Identifier: MPL-2.0
 @source './providers/**/*.{ts,tsx}';
 
 @config './tailwind.config.js';
+
+/* HeroUI's tokens are oklch. The web export rewrites many of them to lab(), and
+ * HeroUI's colorKit cannot parse lab() or color-mix(): it logs and falls back to
+ * black. Hex keeps the same colours and stays hex in the export.
+ * Filled primary buttons: the default accent #0485f7 is 3.58:1 against the snow
+ * label. WCAG AA for 16px text needs 4.5:1. #006bdb is about 5.0:1 (D376, D377). */
+@theme {
+  --white: #ffffff;
+  --black: #000000;
+  --snow: #fcfcfc;
+  --eclipse: #18181b;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --background: #f5f5f5;
+      --surface-secondary: #efeff0;
+      --surface-tertiary: #eaeaeb;
+      --backdrop: rgba(0, 0, 0, 0.2);
+      --muted: #71717a;
+      --default: #ebebec;
+      --accent: #006bdb;
+      --field-foreground: #18181b;
+      --success: #17c964;
+      --warning: #f5a524;
+      --danger: #ff383c;
+      --border: #dedee0;
+      --separator: #aaaaad;
+      --color-default-hover: #e1e1e2;
+    }
+    @variant dark {
+      --background: #060607;
+      --surface: #18181b;
+      --surface-secondary: #232325;
+      --surface-tertiary: #262728;
+      --overlay: #18181b;
+      --backdrop: rgba(0, 0, 0, 0.2);
+      --muted: #9f9fa9;
+      --default: #27272a;
+      --accent: #006bdb;
+      --field-background: #18181b;
+      --success: #17c964;
+      --warning: #f7b750;
+      --danger: #db3b3e;
+      --segment: #46464c;
+      --border: #28282c;
+      --separator: #47474b;
+      --color-default-hover: #2e2e31;
+    }
+  }
+}
+
+/* Warning alert titles use HeroUI's warning-soft foreground (#a0702e on white, 4.32:1).
+ * WCAG AA for 16px text needs 4.5:1. Same brown, darker. Light scheme only: the
+ * journeys check light mode, and a dark page needs a lighter title. */
+@media (prefers-color-scheme: light) {
+  .alert__title--status-warning {
+    color: #8a5a20;
+  }
+}

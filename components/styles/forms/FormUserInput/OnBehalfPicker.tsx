@@ -69,11 +69,7 @@ export function OnBehalfPicker({ value, onChange, labels }: IOnBehalfPickerProps
         return () => clearTimeout(handle);
     }, [search]);
 
-    useEffect(() => {
-        if (value === null) {
-            setChosenLabel(null);
-        }
-    }, [value]);
+    const shownChosenLabel = value === null ? null : chosenLabel;
 
     const load = useCallback(async (term: string, pageNumber: number) => {
         setBusy(true);
@@ -98,15 +94,22 @@ export function OnBehalfPicker({ value, onChange, labels }: IOnBehalfPickerProps
 
     useEffect(() => {
         if (!open) {
-            return;
+            return undefined;
         }
-        void load(debounced, 1);
+        let cancelled = false;
+        void (async () => {
+            await Promise.resolve();
+            if (!cancelled) await load(debounced, 1);
+        })();
+        return () => {
+            cancelled = true;
+        };
     }, [open, debounced, load]);
 
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const summary = value === null
         ? labels.self
-        : (chosenLabel ?? `${t('mobile.form_list.history_actor_user')} ${value}`);
+        : (shownChosenLabel ?? `${t('mobile.form_list.history_actor_user')} ${value}`);
 
     return (
         <View style={{ marginBottom: 12, gap: 6 }} testID="on-behalf-picker">

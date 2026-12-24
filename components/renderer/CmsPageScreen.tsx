@@ -89,7 +89,7 @@ export function CmsPageScreen({
             return null;
         }
         return buildPublicPathFromRoute(navPage.url, routeParams);
-    }, [navPage?.url, resolvePathProp, routeParams]);
+    }, [navPage, resolvePathProp, routeParams]);
     // A screen that opens a page: its first read counts as the page view, and every opening reads the page again.
     const { data, isLoading, error, refetch } = usePageContent(keyword, resolvePath, { countView: true });
     const accessToken = useAuthStore((s) => s.accessToken);
