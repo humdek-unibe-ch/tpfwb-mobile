@@ -53,7 +53,7 @@ test('a guest bootstrap names only the public topic and no private one', () => {
     });
     assert.deepEqual(streamTopics(bootstrap), ['sync/public']);
     assert.equal(bootstrap.token, null);
-    assert.equal(subscribeUrl(bootstrap), 'https://hub.test/.well-known/mercure?topic=sync%2Fpublic');
+    assert.equal(subscribeUrl(bootstrap), 'https://hub.test/.well-known/mercure?match=sync%2Fpublic');
 });
 
 test('a signed-in bootstrap subscribes to every sync topic once', () => {
@@ -65,7 +65,7 @@ test('a signed-in bootstrap subscribes to every sync topic once', () => {
     assert.deepEqual(streamTopics(bootstrap), ['sync/users/3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b04', 'sync/groups/2', 'sync/public']);
     assert.equal(
         subscribeUrl(bootstrap),
-        'https://hub.test/h?x=1&topic=sync%2Fusers%2F3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b04&topic=sync%2Fgroups%2F2&topic=sync%2Fpublic',
+        'https://hub.test/h?x=1&match=sync%2Fusers%2F3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b04&match=sync%2Fgroups%2F2&match=sync%2Fpublic',
     );
 });
 

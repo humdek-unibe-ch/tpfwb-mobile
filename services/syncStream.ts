@@ -142,9 +142,9 @@ export function streamTopics(bootstrap: ISyncBootstrap): string[] {
     return bootstrap.syncTopics;
 }
 
-/** The hub URL with one `topic` parameter per topic. */
+/** The hub URL with one `match` parameter per topic (Mercure 1.0: each names exactly one topic). */
 export function subscribeUrl(bootstrap: ISyncBootstrap): string {
-    const topics = streamTopics(bootstrap).map((topic) => `topic=${encodeURIComponent(topic)}`);
+    const topics = streamTopics(bootstrap).map((topic) => `match=${encodeURIComponent(topic)}`);
     const separator = bootstrap.hubUrl.includes('?') ? '&' : '?';
     return `${bootstrap.hubUrl}${separator}${topics.join('&')}`;
 }
