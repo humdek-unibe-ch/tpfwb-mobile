@@ -7,10 +7,16 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-19 (profile sheet title); 2026-12-08 (F576 exception list empty); 2026-12-07 (`test:dev`); the rest 2026-11-14.
+Last verified: 2026-12-24 (radio journey shows Option B); 2026-12-23 (Expo 58); 2026-12-19 (profile sheet title); 2026-12-08 (F576 exception list empty); 2026-12-07 (`test:dev`); the rest 2026-11-14.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Day-to-day workflow for working on the mobile app.
+
+## Expo 58
+
+The app runs Expo SDK 58. Expo decides the version of every package it bundles, including React Native `0.88.2` and React `19.3.0`. A newer version of one of those packages from npm is wrong for this app.
+
+The upgrade is checked by the type check, the unit tests, the web build, the web journeys and a generated Android project. The radio journey of `/qa-wide` shows `Option A`, `Option B` and `Option C`, which that page serves on `radio_options`. Native behaviour on a device was not tested (D371). Camera, microphone, push, secure storage and a plugin WebView stay device checks.
 
 ## npm scripts
 

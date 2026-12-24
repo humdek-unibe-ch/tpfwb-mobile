@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- The app runs Expo SDK 58 with React Native 0.88.2 and pins `@tpfwb/shared` 0.1.11. Expo decides the bundled package versions. `i18next` and `react-i18next` are gone; `I18nProvider` still matches the language. A bottom-sheet option list opens above a record sheet on the web build. Native behaviour on a device was not tested.
 - F634: a page sheet closes while the app must be updated
 - F778: an option list opens above an edit sheet or a page sheet
 - F779: a button with its own colour has a label that can be read on it, also in dark mode

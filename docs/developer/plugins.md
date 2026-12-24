@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-10 (host service `text`); 2026-12-01 (runtime props of a plugin style); the rest 2026-06-03.
+Last verified: 2026-12-23 (React Native and webview versions a plugin must accept); 2026-12-10 (host service `text`); 2026-12-01 (runtime props of a plugin style); the rest 2026-06-03.
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 Plugins are a first-class extension point of the TPF Workbench CMS. The web
@@ -223,6 +223,8 @@ package version. The runtime compares the plugin's declared
 This means a backend operator can safely roll out a plugin minor that
 the current EAS build doesn't yet know about — the app degrades to
 the web fallback until the next mobile release picks the new SDK up.
+
+A plugin's mobile package must accept the versions this app ships: React Native `0.88.2` and `react-native-webview` `14.0.1`. A peer range that stops below those versions does not install cleanly beside the app.
 
 ---
 
