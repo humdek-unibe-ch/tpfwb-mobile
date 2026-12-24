@@ -18,9 +18,11 @@ test('edit and page sheets mount a modal portal host, and the select uses it', (
     const formListSheet = read('../../components/styles/composite/FormList/FormListSheet.tsx');
     const pageModalHost = read('../../components/shell/PageModalHost.tsx');
     const mobileSelect = read('../../components/ui/adapters/oss/MobileSelect.tsx');
+    const modalPortal = read('../../components/ui/ModalPortalProvider.tsx');
 
     assert.match(formListSheet, /<ModalPortalProvider>/);
     assert.match(pageModalHost, /<ModalPortalProvider>/);
+    assert.match(modalPortal, /TrueSheetProvider/);
     assert.match(mobileSelect, /useModalPortalHost\(\)/);
     assert.match(mobileSelect, /hostName/);
     assert.match(mobileSelect, /Select\.Portal/);

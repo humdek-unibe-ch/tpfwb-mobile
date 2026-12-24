@@ -19,10 +19,9 @@ import { useModalPortalHost } from '@/components/ui/ModalPortalProvider';
  * value is then a comma-separated list of option values (single mode keeps the
  * plain string).
  *
- * Theming: HeroUI's bottom-sheet renders through `@gorhom/bottom-sheet`, whose
- * container does NOT pick up the Uniwind dark class on `react-native-web` (it
- * paints white, so the list was invisible in dark mode). We therefore pin a
- * theme-aware sheet background + handle and the item-label colour through
+ * Theming: HeroUI's bottom-sheet is a native TrueSheet whose surface does not
+ * follow the Uniwind dark class on `react-native-web`. We therefore pin a
+ * theme-aware sheet `backgroundColor` and the item-label colour through
  * `useAppColors`, guaranteeing a legible list on every platform and both
  * schemes. The trigger shows the selected label(s) through a themed `Text`
  * (not `Select.Value`) so multi-select shows every pick and the current value
@@ -90,8 +89,7 @@ export function MobileSelect({
         content = (
             <Select.Content
                 presentation="bottom-sheet"
-                backgroundStyle={{ backgroundColor: colors.surface }}
-                handleIndicatorStyle={{ backgroundColor: colors.border }}
+                backgroundColor={colors.surface}
             >
                 {items}
             </Select.Content>
