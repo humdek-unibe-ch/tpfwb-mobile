@@ -57,6 +57,12 @@ export function ImageStyle({ section, values }: IStyleProps): React.ReactElement
 
     const primary = useAssetSource(src);
     const fallbackSource = useAssetSource(fallback);
+    const sourceKey = `${primary?.uri ?? ''}|${fallback ?? ''}`;
+    const [seenSourceKey, setSeenSourceKey] = useState(sourceKey);
+    if (seenSourceKey !== sourceKey) {
+        setSeenSourceKey(sourceKey);
+        setErrored(false);
+    }
 
     // Only preflight when a fallback is configured. `Image.prefetch` resolves on
     // success and rejects when the asset can't load, so a 404 deterministically
@@ -64,7 +70,6 @@ export function ImageStyle({ section, values }: IStyleProps): React.ReactElement
     useEffect(() => {
         if (!fallback || !primary) return undefined;
         let cancelled = false;
-        setErrored(false);
         if (Platform.OS === 'web' && primary.headers) return undefined;
         Image.prefetch(primary.uri, { headers: primary.headers })
             .then((ok) => { if (!cancelled && ok === false) setErrored(true); })

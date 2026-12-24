@@ -20,7 +20,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View, type NativeSyntheticEvent, type TextInputSelectionChangeEventData } from 'react-native';
+import { Pressable, Text, TextInput, View, type TextInputInstance, type TextInputSelectionChangeEvent } from 'react-native';
 
 import type { IStyleProps } from '@/components/renderer/types';
 import { useSystemText } from '@/providers/SystemTextsProvider';
@@ -62,13 +62,13 @@ export function RichTextEditor({ section, values }: IStyleProps): React.ReactEle
     const initial = readField<string>(section, 'value') ?? '';
     const { value, error, setValue } = useFieldBinding(name, initial);
 
-    const inputRef = useRef<TextInput>(null);
+    const inputRef = useRef<TextInputInstance>(null);
     const selection = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
     const [showPreview, setShowPreview] = useState(true);
 
     const previewNodes = useMemo(() => parseInlineRich(value), [value]);
 
-    const onSelectionChange = (e: NativeSyntheticEvent<TextInputSelectionChangeEventData>): void => {
+    const onSelectionChange = (e: TextInputSelectionChangeEvent): void => {
         selection.current = e.nativeEvent.selection;
     };
 

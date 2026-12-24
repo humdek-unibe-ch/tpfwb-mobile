@@ -20,24 +20,25 @@ type TFieldHolder = { fields?: Record<string, unknown> } & object;
 
 /** Read `shared_width` / `shared_height` into an RN style fragment. */
 export function readSizingStyle(section: TFieldHolder): ViewStyle {
-    const style: ViewStyle = {};
     const width = parseDimensionToReactNative(readField<string>(section, 'shared_width'));
     const height = parseDimensionToReactNative(readField<string>(section, 'shared_height'));
-    if (width !== undefined) style.width = width;
-    if (height !== undefined) style.height = height;
-    return style;
+    return {
+        ...(width !== undefined ? { width } : {}),
+        ...(height !== undefined ? { height } : {}),
+    };
 }
 
 /** `center` additionally supports the min/max width + height constraints. */
 export function readConstraintStyle(section: TFieldHolder): ViewStyle {
-    const style = readSizingStyle(section);
     const miw = parseDimensionToReactNative(readField<string>(section, 'miw'));
     const mih = parseDimensionToReactNative(readField<string>(section, 'mih'));
     const maw = parseDimensionToReactNative(readField<string>(section, 'maw'));
     const mah = parseDimensionToReactNative(readField<string>(section, 'mah'));
-    if (miw !== undefined) style.minWidth = miw;
-    if (mih !== undefined) style.minHeight = mih;
-    if (maw !== undefined) style.maxWidth = maw;
-    if (mah !== undefined) style.maxHeight = mah;
-    return style;
+    return {
+        ...readSizingStyle(section),
+        ...(miw !== undefined ? { minWidth: miw } : {}),
+        ...(mih !== undefined ? { minHeight: mih } : {}),
+        ...(maw !== undefined ? { maxWidth: maw } : {}),
+        ...(mah !== undefined ? { maxHeight: mah } : {}),
+    };
 }

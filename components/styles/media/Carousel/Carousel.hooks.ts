@@ -12,19 +12,18 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { useCallback, useRef, useState } from 'react';
-import type { FlatList, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import type { IPageSectionWithFields } from '@tpfwb/shared';
+import type { FlatListInstance, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 export function useCarouselPaging(
     itemCount: number,
     pageWidth: number,
 ): {
-    listRef: React.RefObject<FlatList<IPageSectionWithFields> | null>;
+    listRef: React.RefObject<FlatListInstance | null>;
     index: number;
     onMomentumEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
     goTo: (i: number) => void;
 } {
-    const listRef = useRef<FlatList<IPageSectionWithFields> | null>(null);
+    const listRef = useRef<FlatListInstance | null>(null);
     const [index, setIndex] = useState(0);
 
     const onMomentumEnd = useCallback(

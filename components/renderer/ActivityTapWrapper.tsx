@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View, type ViewInstance } from 'react-native';
 
 import { createActivityTapController } from '@/components/renderer/activityTap';
 import { getActivitySession } from '@/services/activitySession';
@@ -32,7 +32,7 @@ export function ActivityTapWrapper({
         [sectionId],
     );
     const startRef = useRef(controller);
-    const hostRef = useRef<View | null>(null);
+    const hostRef = useRef<ViewInstance | null>(null);
 
     // react-native-web View forwards `onClick` and drops `onClickCapture`
     // (`forwardedProps.clickProps`). A capture listener on the host node is the

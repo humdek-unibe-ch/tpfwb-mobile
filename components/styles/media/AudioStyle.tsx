@@ -33,7 +33,7 @@ export function AudioStyle({ section }: IStyleProps): React.ReactElement | null 
 
     useEffect(() => {
         if (!src) return;
-        player.loop = loop;
+        Object.assign(player, { loop });
         if (autoplay) player.play();
     }, [player, src, loop, autoplay]);
 

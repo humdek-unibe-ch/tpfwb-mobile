@@ -36,11 +36,12 @@ interface IInlineTextProps {
 }
 
 function runStyle(node: IInlineNode, linkColor?: string): TextStyle | undefined {
-    const style: TextStyle = {};
-    if (node.bold) style.fontWeight = 'bold';
-    if (node.italic) style.fontStyle = 'italic';
-    if (node.underline || node.href) style.textDecorationLine = 'underline';
-    if (node.href && linkColor) style.color = linkColor;
+    const style: TextStyle = {
+        ...(node.bold ? { fontWeight: 'bold' as const } : {}),
+        ...(node.italic ? { fontStyle: 'italic' as const } : {}),
+        ...(node.underline || node.href ? { textDecorationLine: 'underline' as const } : {}),
+        ...(node.href && linkColor ? { color: linkColor } : {}),
+    };
     return Object.keys(style).length > 0 ? style : undefined;
 }
 

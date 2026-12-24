@@ -188,5 +188,7 @@ export function navigateToPage(target: string, extraParams: Record<string, strin
 }
 
 export function usePageNavigation(): (target: string) => void {
-    return useCallback(navigateToPage, []);
+    return useCallback((target: string) => {
+        navigateToPage(target);
+    }, []);
 }

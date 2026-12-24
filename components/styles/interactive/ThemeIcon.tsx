@@ -2,13 +2,13 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import type { IStyleProps } from '@/components/renderer/types';
 import { buildSectionClasses } from '@/styles/sectionClasses';
 import { readField } from '@/components/renderer/useField';
 import type { TMantineSize } from '@tpfwb/shared';
 import { mobileStyleProps, mobileIntentPalette } from '@/components/ui/mobileStyleProps';
-import { resolveGlyphIcon, looksLikeIconName } from '@/components/ui/glyphIcon';
+import { GlyphMark } from '@/components/ui/glyphIcon';
 
 const SIZE_PX: Record<TMantineSize, number> = { xs: 16, sm: 20, md: 28, lg: 36, xl: 48 };
 
@@ -32,9 +32,6 @@ export function ThemeIcon({ section }: IStyleProps): React.ReactElement {
     const isFilled = variant === 'filled';
     const foreground = isFilled ? '#fff' : palette.foreground;
 
-    const IconCmp = resolveGlyphIcon(icon);
-    const glyph = !IconCmp && looksLikeIconName(icon) ? '●' : icon;
-
     return (
         <View
             className={buildSectionClasses(section)}
@@ -47,11 +44,12 @@ export function ThemeIcon({ section }: IStyleProps): React.ReactElement {
                 justifyContent: 'center',
             }}
         >
-            {IconCmp ? (
-                <IconCmp size={Math.round(dim * 0.6)} color={foreground} />
-            ) : (
-                <Text style={{ color: foreground, fontSize: dim * 0.55 }}>{glyph}</Text>
-            )}
+            <GlyphMark
+                name={icon}
+                size={Math.round(dim * 0.6)}
+                color={foreground}
+                fallbackStyle={{ color: foreground, fontSize: dim * 0.55 }}
+            />
         </View>
     );
 }

@@ -10,6 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  */
 
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { currentSystemText } from '@/services/systemTexts';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
@@ -55,7 +56,7 @@ export async function registerForPushNotifications(): Promise<IPushRegistrationR
             setAndroidChannel: async () => {
                 await Notifications.setNotificationChannelAsync('default', {
                     name: currentSystemText('mobile.notifications.default'),
-                    importance: Notifications.AndroidImportance.DEFAULT,
+                    importance: AndroidImportance.DEFAULT,
                     vibrationPattern: [0, 250, 250, 250],
                     lightColor: '#228be6',
                 });

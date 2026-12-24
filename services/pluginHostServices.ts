@@ -147,7 +147,7 @@ async function materializeBase64(file: { base64: string; name: string; type: str
     // The name is the host's own: nothing a plugin sent becomes part of the path.
     const temp = new File(directory, `upload-${Date.now()}-${uploadTempCounter}.bin`);
     temp.create({ overwrite: true });
-    temp.write(file.base64, { encoding: 'base64' });
+    await temp.write(file.base64, { encoding: 'base64' });
     return {
         uri: temp.uri,
         cleanup: () => {
