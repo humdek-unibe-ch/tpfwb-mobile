@@ -12,13 +12,13 @@ This repository is the TPF Workbench mobile frontend app. It displays end-user p
 
 ## Tech Stack
 
-- Expo SDK 55, React 19, React Native 0.83, Expo Router.
+- Expo SDK 58, React 19.3, React Native 0.88, Expo Router. Expo decides the version of every package it bundles.
 - TypeScript strict mode with path aliases from `tsconfig.json`.
 - HeroUI Native, Uniwind, Tailwind v4, shared design tokens from `@tpfwb/shared`.
 - TanStack Query v5 with AsyncStorage persistence on native.
 - Zustand stores for auth, server URL, language, and dev preview mode.
 - Axios for HTTP, through the shared `getApiClient()` singleton.
-- i18next / react-i18next for local UI strings and language state.
+- The language match lives in `providers/I18nProvider.tsx`; built-in words are system texts.
 - react-hook-form and zod only for known static forms; CMS forms use dynamic local context.
 - Expo modules for secure storage, notifications, camera/media permissions, deep links, OTA updates, audio, image/video.
 - npm with `package-lock.json`. Do not introduce Yarn or pnpm.
