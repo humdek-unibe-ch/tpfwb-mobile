@@ -174,6 +174,10 @@ async function openProfile(page: Page): Promise<void> {
     await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible({ timeout: 30_000 });
 }
 
+// Both tests switch the instance-wide activity settings and put them back, so they run one after the other, never in
+// two workers (`fullyParallel`): the end of one switched tracking off under the other.
+test.describe.configure({ mode: 'default' });
+
 test.describe('mobile web: activity', () => {
     test.beforeEach(() => {
         requireSignInPreconditions();
