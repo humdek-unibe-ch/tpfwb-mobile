@@ -74,6 +74,14 @@ export function shouldSaveAsChange(
     return data?.repeated === true && attempt.fingerprint !== null && attempt.fingerprint !== now;
 }
 
+/** The version a create writes. The repeat's answer names the current one, which may hold another person's change (rule 2.13). */
+export const CREATED_RECORD_VERSION = 1;
+
+/** A changed retry saves over what the lost create wrote; if someone changed the record since, the server answers 409. */
+export function changeOfCreated(recordId: string): { update_based_on: { record_id: string }; expected_version: number } {
+    return { update_based_on: { record_id: recordId }, expected_version: CREATED_RECORD_VERSION };
+}
+
 /** Keep the key; remember the first fingerprint of an unsure send. */
 export function keepAfterUnsure(attempt: ISubmissionAttempt, now: string): ISubmissionAttempt {
     return { key: attempt.key, fingerprint: attempt.fingerprint ?? now };

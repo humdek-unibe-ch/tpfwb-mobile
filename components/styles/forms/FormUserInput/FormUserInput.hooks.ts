@@ -38,6 +38,7 @@ import { submitForm, updateForm, type TFormResult } from '@/services/formsServic
 import { pagePrompt } from '@/services/pagePrompt';
 import { currentSystemText } from '@/services/systemTexts';
 import {
+    changeOfCreated,
     keepAfterUnsure,
     shouldSaveAsChange,
     startAttempt,
@@ -322,16 +323,9 @@ export function useFormController(args: IUseFormControllerArgs): {
             createdNow = submissionFingerprint(createPayload, files);
             result = await submitForm(createPayload, files);
             if (result.kind === 'ok' && createdNow !== null && shouldSaveAsChange(attemptRef.current, createdNow, result.data as { repeated?: boolean; record_id?: string; version?: number } | undefined)) {
-                const saved = result.data as { record_id?: string; version?: number } | undefined;
-                if (typeof saved?.record_id === 'string' && typeof saved.version === 'number') {
-                    result = await updateForm(
-                        {
-                            ...basePayload,
-                            update_based_on: { record_id: saved.record_id },
-                            expected_version: saved.version,
-                        },
-                        files,
-                    );
+                const saved = result.data as { record_id?: string } | undefined;
+                if (typeof saved?.record_id === 'string') {
+                    result = await updateForm({ ...basePayload, ...changeOfCreated(saved.record_id) }, files);
                 }
             }
             if (result.kind === 'ok') {

@@ -6,6 +6,8 @@ SPDX-License-Identifier: MPL-2.0
 
 ## Unreleased
 
+- Fixed: a form sent again with changed values after a lost answer no longer overwrites a change someone else made in between; the conflict message is shown and the typed values stay (F810)
+- Fixed: links with the app's own scheme (`tpfwb://validate/<token>`, `tpfwb://team/123`) open the right page; their first part was lost (F812)
 - Fixed: an audio section is drawn and plays; the app did not read the format its sources arrive in
 - Fixed: the menu branch of the open page can be closed again; the audio button says Play or Pause before the description; captions stay above the video's controls
 - Fixed: `npm run web:build` no longer crashes at random on Windows (Tailwind's native module stays loaded)

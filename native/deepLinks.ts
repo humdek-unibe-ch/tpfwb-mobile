@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  *   - Custom scheme: `tpfwb://<path>` (configurable via APP_SCHEME)
  *   - Universal links / app links: `https://<APP_UNIVERSAL_LINK_DOMAIN>/<path>`
  *
- * The incoming URL is parsed to a path and classified by the pure
+ * The incoming URL is parsed, `deepLinkPath()` gives its whole path, and it is classified by the pure
  * `classifyDeepLink()` helper (see `deepLinkRouting.ts`). Auth flows and simple
  * single-keyword links route locally (offline, no network). Anything
  * parameterized or nested (`/team/{record_id}`, `/help/getting-started`) is
@@ -29,11 +29,11 @@ import {
     navigateToPage,
     navigateToResolvedPath,
 } from '@/services/pageNavigation';
-import { classifyDeepLink } from './deepLinkRouting';
+import { classifyDeepLink, deepLinkPath } from './deepLinkRouting';
 
 async function routeFromUrl(url: string): Promise<void> {
     const parsed = Linking.parse(url);
-    const plan = classifyDeepLink(parsed.path);
+    const plan = classifyDeepLink(deepLinkPath(parsed));
     // The link's query is part of where it leads: an entry list opens on its page, search, filters or record.
     const query = stringParams(parsed.queryParams);
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-23 (a sheet mounts `TrueSheetProvider` so a bottom-sheet option list opens above the sheet; `I18nProvider` matches the language without i18next); 2026-12-22 (form `submission_key` and `record_exists`; password reset signs out; system texts only; a guest's language follows the device locale, F617; list rows draw option labels beside codes; the public history draws `before_label` / `after_label` / `value_label` before the stored code, D341).
+Last verified: 2026-12-24 (a changed retry is saved with version 1, F810); 2026-12-23 (a sheet mounts `TrueSheetProvider` so a bottom-sheet option list opens above the sheet; `I18nProvider` matches the language without i18next); 2026-12-22 (form `submission_key` and `record_exists`; password reset signs out; system texts only; a guest's language follows the device locale, F617; list rows draw option labels beside codes; the public history draws `before_label` / `after_label` / `value_label` before the stored code, D341).
 Source of truth: Runtime code, configuration, and tests in this repository.
 
 How the mobile app, backend, and shared package fit together.
@@ -122,7 +122,7 @@ A violation message names rule 1.4c and says how to fix it (add a wrapper in `se
 
 A React Native `Modal` (the record sheet of a list, and a page opened as a sheet) lies above the root portal. `ModalPortalProvider` inside that Modal mounts a named HeroUI `PortalHost` for dialog and popover lists, and a `TrueSheetProvider` so a bottom-sheet option list portals inside the Modal. Without that provider the web build draws the TrueSheet under the Modal and a pointer cannot choose an option.
 
-`FormUserInput` keeps one `submission_key` per opened form (`services/submissionKey.ts`, `Crypto.randomUUID()` of `expo-crypto` when Metro can load it). `formsService` / `formRequests` send it on `POST /forms/submit`. A lost answer, a 5xx or `409 submission_in_progress` keeps the key; a success makes a new one. If the first try was stored and the values changed, the next save is an update. `409 record_exists` becomes `{ kind: 'exists' }` in `formResults.ts`; the form shows `mobile.form_user_input_hooks.record_exists`, keeps the typed values, and the next save updates that record.
+`FormUserInput` keeps one `submission_key` per opened form (`services/submissionKey.ts`, `Crypto.randomUUID()` of `expo-crypto` when Metro can load it). `formsService` / `formRequests` send it on `POST /forms/submit`. A lost answer, a 5xx or `409 submission_in_progress` keeps the key; a success makes a new one. If the first try was stored and the values changed, the form saves them as an update with `expected_version` 1, the version a create writes (`changeOfCreated()`), never the version the repeat answered: when someone else changed the record in between, the server answers `409 stale_version`, their change is kept and the form keeps the typed values. `409 record_exists` becomes `{ kind: 'exists' }` in `formResults.ts`; the form shows `mobile.form_user_input_hooks.record_exists`, keeps the typed values, and the next save updates that record.
 
 A password reset ends every session on the server. `ResetPassword` then signs out and opens login with `passwordChanged=1`; `Login` shows `mobile.profile.password_changed_sign_in`.
 
