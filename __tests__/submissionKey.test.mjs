@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { buildSubmitRequest, buildUpdateRequest } from '../services/formRequests.ts';
 import { failureOf } from '../services/formResults.ts';
 import {
+    changeOfCreated,
     keepAfterUnsure,
     shouldSaveAsChange,
     startAttempt,
@@ -70,6 +71,13 @@ test('saves changed values as a change', () => {
     assert.equal(update.body.kind, 'json');
     assert.equal(update.body.data.expected_version, 1);
     assert.equal(update.body.data.form_data.name, 'Grace');
+});
+
+test('a changed retry names the version the create wrote', () => {
+    assert.deepEqual(changeOfCreated(RECORD_ID), {
+        update_based_on: { record_id: RECORD_ID },
+        expected_version: 1,
+    });
 });
 
 test('makes a key without a global crypto, as in a native build', () => {
