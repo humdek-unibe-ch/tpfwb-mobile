@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Operators and deployers.
 Status: active.
 Applies to: TPF Workbench mobile app (tpfwb-mobile).
-Last verified: 2026-12-17 (token-only validate and reset links; a tapped push opens `data.url` with `prompt`).
+Last verified: 2026-12-24 (custom-scheme links keep their first part, F812); 2026-12-17 (token-only validate and reset links; a tapped push opens `data.url` with `prompt`).
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
 The app handles three classes of link, all routed through `native/deepLinks.ts`:
@@ -18,7 +18,7 @@ The app handles three classes of link, all routed through `native/deepLinks.ts`:
 | Custom scheme + auth | `tpfwb://validate/<32 hex token>`       | Email validation / password reset deep-link from emails. |
 | Universal / app link | `https://app.tpfwb.com/messages`        | Tappable URLs that open the app if installed, fall back to web otherwise. |
 
-`deepLinks.ts` classifies each URL with `classifyDeepLink()` and routes through Expo Router. Auth-flow keywords use the live kebab-case CMS keywords (`validate`, `reset-password`). Validate and reset links carry **only the token**. `/validate/<token>` expects a 32-character hex token. `/reset/<token>` expects a 64-character hex token; `/reset-password/<token>` is the same screen. Expo Router receives the param `token`. There is no `user_id` in the path. The two-factor step uses the opaque `challenge` from the login answer, not a user id.
+`deepLinks.ts` classifies each URL with `classifyDeepLink()` and routes through Expo Router. The link parser takes the first part of a custom-scheme link (`validate` in `tpfwb://validate/<token>`) for the host; `deepLinkPath()` in `native/deepLinkRouting.ts` puts it back in front of the path before the link is classified. Auth-flow keywords use the live kebab-case CMS keywords (`validate`, `reset-password`). Validate and reset links carry **only the token**. `/validate/<token>` expects a 32-character hex token. `/reset/<token>` expects a 64-character hex token; `/reset-password/<token>` is the same screen. Expo Router receives the param `token`. There is no `user_id` in the path. The two-factor step uses the opaque `challenge` from the login answer, not a user id.
 
 A tapped push uses the same open path (`openDeepLink` in `native/deepLinks.ts`). The payload's `data.url` is opened as a deep link. When `data.job` is a public id, `prompt=<job>` is added to the query. The page screen reads that `prompt` and a later form save sends it.
 
@@ -131,4 +131,4 @@ adb shell am start -W -a android.intent.action.VIEW -d "https://app.tpfwb.com/me
 
 ## Adding a new auth-style deep link
 
-If you introduce a new style that needs deep-linkable params (e.g. magic-link login), extend the segment parser in `parseLink()` (in `native/deepLinks.ts`). Keep the keyword aligned with the CMS page keyword so routing is consistent.
+If you introduce a new style that needs deep-linkable params (e.g. magic-link login), extend `classifyDeepLink()` in `native/deepLinkRouting.ts`. Keep the keyword aligned with the CMS page keyword so routing is consistent.

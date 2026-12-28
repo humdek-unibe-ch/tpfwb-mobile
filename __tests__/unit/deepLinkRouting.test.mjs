@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { classifyDeepLink } from '../../native/deepLinkRouting.ts';
+import { classifyDeepLink, deepLinkPath } from '../../native/deepLinkRouting.ts';
 
 const VALIDATE = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
 const RESET = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
@@ -76,6 +76,30 @@ test('parameterized / nested non-auth paths defer to the DB-driven resolver', ()
         kind: 'resolve',
         path: '/help/getting-started',
     });
+});
+
+test("a link with the app's own scheme keeps its first part", () => {
+    const planOf = (link) => classifyDeepLink(deepLinkPath(link));
+    const validatePlan = { kind: 'auth', keyword: 'validate', routeParams: { token: VALIDATE } };
+
+    assert.deepEqual(planOf({ scheme: 'tpfwb', hostname: 'validate', path: VALIDATE }), validatePlan);
+    assert.deepEqual(planOf({ scheme: 'tpfwb', hostname: 'reset', path: RESET }), {
+        kind: 'auth',
+        keyword: 'reset-password',
+        routeParams: { token: RESET },
+    });
+    assert.deepEqual(planOf({ scheme: 'tpfwb', hostname: 'home', path: null }), { kind: 'keyword', keyword: 'home' });
+    assert.deepEqual(planOf({ scheme: 'tpfwb', hostname: 'team', path: '123' }), { kind: 'resolve', path: '/team/123' });
+    // A study's own scheme may start with the letters of Expo's.
+    assert.deepEqual(planOf({ scheme: 'experiment', hostname: 'validate', path: VALIDATE }), validatePlan);
+});
+
+test('web, plain and development links are unchanged', () => {
+    assert.equal(deepLinkPath({ scheme: 'https', hostname: 'app.example.com', path: 'messages' }), 'messages');
+    assert.equal(deepLinkPath({ scheme: null, hostname: null, path: '/diary' }), '/diary');
+    assert.equal(deepLinkPath({ scheme: 'exp', hostname: '127.0.0.1', path: 'home' }), 'home');
+    assert.equal(deepLinkPath({ scheme: 'exp+tpfwb', hostname: '127.0.0.1', path: 'home' }), 'home');
+    assert.equal(deepLinkPath({ scheme: 'tpfwb', hostname: 'expo-development-client', path: null }), null);
 });
 
 test('leading and duplicate slashes are tolerated', () => {

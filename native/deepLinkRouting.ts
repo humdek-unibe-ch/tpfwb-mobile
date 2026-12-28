@@ -37,6 +37,18 @@ const VALIDATE_TOKEN = /^[0-9a-f]{32}$/i;
 const RESET_TOKEN = /^[0-9a-f]{64}$/i;
 
 /**
+ * In `tpfwb://validate/<token>` the parser takes `validate` for the host; a web or Expo Go link has a real host.
+ * Only Expo's own `exp`, `exps` and `exp+...`: a study's scheme may start with the same letters.
+ */
+export function deepLinkPath(link: { scheme: string | null; hostname: string | null; path: string | null }): string | null {
+    const { scheme, hostname, path } = link;
+    if (!scheme || !hostname || /^(https?|exps?|exp\+.*)$/i.test(scheme) || hostname === 'expo-development-client') {
+        return path;
+    }
+    return path ? `${hostname}/${path}` : hostname;
+}
+
+/**
  * Classify an already-parsed deep-link path (the part after the scheme/host).
  * Leading slashes are tolerated; the function never throws.
  */
